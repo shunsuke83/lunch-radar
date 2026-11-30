@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-11-27T10:57:19.916Z",
+  "updatedAt": "2026-11-30T11:46:15.694Z",
   "source": "slack-export",
-  "lastMessageTs": "1795744884.376309",
+  "lastMessageTs": "1796021886.124529",
   "restaurants": [
     {
       "slug": "국미당-양재역",
@@ -380,6 +380,58 @@
       "naverReviews": 322,
       "naverScore": 4.73,
       "walkMinutes": 6,
+      "walkFromMap": true
+    },
+    {
+      "slug": "스시썸",
+      "name": "스시썸",
+      "area": "양재",
+      "category": "일식",
+      "priceRange": "11,500~13,900원",
+      "notes": "런치초밥 11,500 / 사케동(연어덮밥) 13,900 · 11:00-22:00 (14:30-16:00 브레이크) · 도보 약 142m",
+      "tags": [
+        "스시",
+        "덮밥"
+      ],
+      "addedAt": "2026-11-06T04:19:30.118Z",
+      "updatedAt": "2026-11-30T11:45:21.462Z",
+      "mentionCount": 4,
+      "subcategory": "스시·덮밥",
+      "menu": [
+        {
+          "name": "런치초밥",
+          "price": 11500
+        },
+        {
+          "name": "사케동(연어덮밥)",
+          "price": 13900
+        }
+      ],
+      "hours": {
+        "open": "11:00",
+        "close": "22:00",
+        "breakStart": "14:30",
+        "breakEnd": "16:00"
+      },
+      "walkMeters": 247,
+      "location": {
+        "lat": 37.4837429695672,
+        "lng": 127.035552193648
+      },
+      "place": {
+        "kakaoId": "873475210",
+        "kakaoUrl": "https://place.map.kakao.com/873475210",
+        "address": "서울 서초구 강남대로 222-4"
+      },
+      "ratingCheckedAt": "2026-11-29T14:32:48.391Z",
+      "naverCheckedAt": "2026-11-27T15:36:19.681Z",
+      "naver": {
+        "placeId": "964119437",
+        "url": "https://map.naver.com/p/entry/place/964119437"
+      },
+      "naverReviews": 1245,
+      "naverScore": 4.54,
+      "walkMinutes": 5,
       "walkFromMap": true
     },
     {
@@ -944,58 +996,6 @@
       "walkFromMap": true
     },
     {
-      "slug": "스시썸",
-      "name": "스시썸",
-      "area": "양재",
-      "category": "일식",
-      "priceRange": "11,500~13,900원",
-      "notes": "런치초밥 11,500 / 사케동(연어덮밥) 13,900 · 11:00-22:00 (14:30-16:00 브레이크) · 도보 약 142m",
-      "tags": [
-        "스시",
-        "덮밥"
-      ],
-      "addedAt": "2026-11-06T04:19:30.118Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
-      "mentionCount": 3,
-      "subcategory": "스시·덮밥",
-      "menu": [
-        {
-          "name": "런치초밥",
-          "price": 11500
-        },
-        {
-          "name": "사케동(연어덮밥)",
-          "price": 13900
-        }
-      ],
-      "hours": {
-        "open": "11:00",
-        "close": "22:00",
-        "breakStart": "14:30",
-        "breakEnd": "16:00"
-      },
-      "walkMeters": 247,
-      "location": {
-        "lat": 37.4837429695672,
-        "lng": 127.035552193648
-      },
-      "place": {
-        "kakaoId": "873475210",
-        "kakaoUrl": "https://place.map.kakao.com/873475210",
-        "address": "서울 서초구 강남대로 222-4"
-      },
-      "ratingCheckedAt": "2026-11-29T14:32:48.391Z",
-      "naverCheckedAt": "2026-11-27T15:36:19.681Z",
-      "naver": {
-        "placeId": "964119437",
-        "url": "https://map.naver.com/p/entry/place/964119437"
-      },
-      "naverReviews": 1245,
-      "naverScore": 4.54,
-      "walkMinutes": 5,
-      "walkFromMap": true
-    },
-    {
       "slug": "신향원양꼬치마라탕-양재역",
       "name": "신향원양꼬치마라탕 양재역",
       "area": "양재",
@@ -1138,6 +1138,64 @@
       },
       "naverReviews": 236,
       "walkMinutes": 5,
+      "walkFromMap": true
+    },
+    {
+      "slug": "이올로화덕피자",
+      "name": "이올로화덕피자",
+      "area": "양재",
+      "category": "양식",
+      "priceRange": "12,000~15,000원",
+      "notes": "마리나라 피자 15,000 / 오리엔탈샐러드 12,000 · 11:00-21:30 (15:00-17:00 브레이크) · 도보 약 217m",
+      "tags": [
+        "피자"
+      ],
+      "addedAt": "2026-11-06T04:20:19.368Z",
+      "updatedAt": "2026-11-30T11:45:22.169Z",
+      "mentionCount": 3,
+      "subcategory": "화덕피자",
+      "menu": [
+        {
+          "name": "마리나라 피자",
+          "price": 15000
+        },
+        {
+          "name": "오리엔탈샐러드",
+          "price": 12000
+        }
+      ],
+      "hours": {
+        "open": "11:00",
+        "close": "21:30",
+        "breakStart": "15:00",
+        "breakEnd": "17:00"
+      },
+      "walkMeters": 381,
+      "location": {
+        "lat": 37.4862449777493,
+        "lng": 127.032753793833
+      },
+      "place": {
+        "kakaoId": "12533122",
+        "kakaoUrl": "https://place.map.kakao.com/12533122",
+        "address": "서울 서초구 강남대로39길 5"
+      },
+      "ratingCheckedAt": "2026-11-27T15:39:36.660Z",
+      "rating": {
+        "score": 3.6,
+        "count": 45,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/12533122",
+        "fetchedAt": "2026-11-27T15:39:36.660Z"
+      },
+      "naverCheckedAt": "2026-11-27T15:39:41.090Z",
+      "naver": {
+        "placeId": "13588839",
+        "url": "https://map.naver.com/p/entry/place/13588839"
+      },
+      "naverReviews": 1242,
+      "naverScore": 4.37,
+      "walkMinutes": 7,
       "walkFromMap": true
     },
     {
@@ -2378,64 +2436,6 @@
       },
       "naverReviews": 129,
       "walkMinutes": 5,
-      "walkFromMap": true
-    },
-    {
-      "slug": "이올로화덕피자",
-      "name": "이올로화덕피자",
-      "area": "양재",
-      "category": "양식",
-      "priceRange": "12,000~15,000원",
-      "notes": "마리나라 피자 15,000 / 오리엔탈샐러드 12,000 · 11:00-21:30 (15:00-17:00 브레이크) · 도보 약 217m",
-      "tags": [
-        "피자"
-      ],
-      "addedAt": "2026-11-06T04:20:19.368Z",
-      "updatedAt": "2026-11-10T09:56:43.994Z",
-      "mentionCount": 2,
-      "subcategory": "화덕피자",
-      "menu": [
-        {
-          "name": "마리나라 피자",
-          "price": 15000
-        },
-        {
-          "name": "오리엔탈샐러드",
-          "price": 12000
-        }
-      ],
-      "hours": {
-        "open": "11:00",
-        "close": "21:30",
-        "breakStart": "15:00",
-        "breakEnd": "17:00"
-      },
-      "walkMeters": 381,
-      "location": {
-        "lat": 37.4862449777493,
-        "lng": 127.032753793833
-      },
-      "place": {
-        "kakaoId": "12533122",
-        "kakaoUrl": "https://place.map.kakao.com/12533122",
-        "address": "서울 서초구 강남대로39길 5"
-      },
-      "ratingCheckedAt": "2026-11-27T15:39:36.660Z",
-      "rating": {
-        "score": 3.6,
-        "count": 45,
-        "source": "kakao",
-        "url": "https://place.map.kakao.com/12533122",
-        "fetchedAt": "2026-11-27T15:39:36.660Z"
-      },
-      "naverCheckedAt": "2026-11-27T15:39:41.090Z",
-      "naver": {
-        "placeId": "13588839",
-        "url": "https://map.naver.com/p/entry/place/13588839"
-      },
-      "naverReviews": 1242,
-      "naverScore": 4.37,
-      "walkMinutes": 7,
       "walkFromMap": true
     },
     {
@@ -5155,6 +5155,62 @@
         "closedDays": [
           "일"
         ]
+      }
+    },
+    {
+      "slug": "kakao-13293236",
+      "name": "의정부부대찌개 된장삼겹살 양재점",
+      "area": "서초구",
+      "district": "서초구",
+      "subcategory": "부대찌개",
+      "tags": [
+        "부대찌개"
+      ],
+      "addedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-11-30T11:46:07.750Z",
+      "mentionCount": 1,
+      "address": "서울 서초구 강남대로37길 58",
+      "location": {
+        "lat": 37.4847895956591,
+        "lng": 127.030329008714
+      },
+      "collections": [
+        "Eat my Seoul"
+      ],
+      "curated": {
+        "by": "eatmyseoul"
+      },
+      "place": {
+        "kakaoId": "13293236",
+        "kakaoUrl": "http://place.map.kakao.com/13293236"
+      },
+      "walkMeters": 558,
+      "walkMinutes": 7,
+      "category": "한식",
+      "ratingCheckedAt": "2026-11-26T15:52:03.454Z",
+      "rating": {
+        "score": 4.6,
+        "count": 10,
+        "source": "kakao",
+        "url": "http://place.map.kakao.com/13293236",
+        "fetchedAt": "2026-11-26T15:52:03.454Z"
+      },
+      "naverCheckedAt": "2026-11-26T15:52:07.798Z",
+      "priceRange": "9,000원",
+      "notes": "부대찌개 9,000 / 제육주물럭 9,000 · 11:30-23:00 · 도보 약 384m",
+      "menu": [
+        {
+          "name": "부대찌개",
+          "price": 9000
+        },
+        {
+          "name": "제육주물럭",
+          "price": 9000
+        }
+      ],
+      "hours": {
+        "open": "11:30",
+        "close": "23:00"
       }
     },
     {
@@ -9087,44 +9143,6 @@
           "월"
         ]
       }
-    },
-    {
-      "slug": "kakao-13293236",
-      "name": "의정부부대찌개 된장삼겹살 양재점",
-      "area": "서초구",
-      "district": "서초구",
-      "subcategory": "쭈꾸미",
-      "tags": [],
-      "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
-      "mentionCount": 0,
-      "address": "서울 서초구 강남대로37길 58",
-      "location": {
-        "lat": 37.4847895956591,
-        "lng": 127.030329008714
-      },
-      "collections": [
-        "Eat my Seoul"
-      ],
-      "curated": {
-        "by": "eatmyseoul"
-      },
-      "place": {
-        "kakaoId": "13293236",
-        "kakaoUrl": "http://place.map.kakao.com/13293236"
-      },
-      "walkMeters": 558,
-      "walkMinutes": 7,
-      "category": "한식",
-      "ratingCheckedAt": "2026-11-26T15:52:03.454Z",
-      "rating": {
-        "score": 4.6,
-        "count": 10,
-        "source": "kakao",
-        "url": "http://place.map.kakao.com/13293236",
-        "fetchedAt": "2026-11-26T15:52:03.454Z"
-      },
-      "naverCheckedAt": "2026-11-26T15:52:07.798Z"
     },
     {
       "slug": "kakao-895068966",
