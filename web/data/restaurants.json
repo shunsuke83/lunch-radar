@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-01T19:26:49.003Z",
+  "updatedAt": "2026-12-03T00:35:54.471Z",
   "source": "slack-export",
-  "lastMessageTs": "1796090423.324339",
+  "lastMessageTs": "1796176814.447379",
   "restaurants": [
     {
       "slug": "국미당-양재역",
@@ -258,7 +258,7 @@
         "kakaoUrl": "https://place.map.kakao.com/420171715",
         "address": "서울 서초구 남부순환로347길 23"
       },
-      "ratingCheckedAt": "2026-12-02T00:19:58.606Z",
+      "ratingCheckedAt": "2026-12-03T00:36:16.192Z",
       "naverCheckedAt": "2026-11-27T15:34:44.634Z",
       "naver": {
         "placeId": "1583880509",
@@ -423,7 +423,7 @@
         "kakaoUrl": "https://place.map.kakao.com/873475210",
         "address": "서울 서초구 강남대로 222-4"
       },
-      "ratingCheckedAt": "2026-12-02T00:20:01.277Z",
+      "ratingCheckedAt": "2026-12-03T00:36:18.869Z",
       "naverCheckedAt": "2026-11-27T15:36:19.681Z",
       "naver": {
         "placeId": "964119437",
@@ -703,7 +703,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1842885713",
         "address": "서울 서초구 남부순환로347길 53"
       },
-      "ratingCheckedAt": "2026-12-02T00:20:04.750Z",
+      "ratingCheckedAt": "2026-12-03T00:36:22.359Z",
       "naverCheckedAt": "2026-11-27T15:35:40.088Z",
       "naver": {
         "placeId": "1925656389",
@@ -1051,6 +1051,64 @@
       "walkFromMap": true
     },
     {
+      "slug": "쇼쿠지-양재점",
+      "name": "쇼쿠지 양재점",
+      "area": "양재",
+      "category": "일식",
+      "priceRange": "13,000~15,000원",
+      "notes": "텐동 15,000 / 명란 우삼겹 덮밥 13,000 · 11:30-21:00 (15:00-17:00 브레이크) · 도보 약 383m",
+      "tags": [
+        "텐동",
+        "일식"
+      ],
+      "addedAt": "2026-11-06T04:19:40.684Z",
+      "updatedAt": "2026-12-03T00:35:51.861Z",
+      "mentionCount": 3,
+      "subcategory": "텐동·사케동",
+      "menu": [
+        {
+          "name": "텐동",
+          "price": 15000
+        },
+        {
+          "name": "명란 우삼겹 덮밥",
+          "price": 13000
+        }
+      ],
+      "hours": {
+        "open": "11:30",
+        "close": "21:00",
+        "breakStart": "15:00",
+        "breakEnd": "17:00"
+      },
+      "walkMeters": 480,
+      "location": {
+        "lat": 37.4858959790192,
+        "lng": 127.030542024475
+      },
+      "place": {
+        "kakaoId": "1565116350",
+        "kakaoUrl": "https://place.map.kakao.com/1565116350",
+        "address": "서울 서초구 서운로6길 19"
+      },
+      "ratingCheckedAt": "2026-11-27T15:38:44.858Z",
+      "rating": {
+        "score": 4.5,
+        "count": 126,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/1565116350",
+        "fetchedAt": "2026-11-27T15:38:44.858Z"
+      },
+      "naverCheckedAt": "2026-11-27T15:38:49.136Z",
+      "naver": {
+        "placeId": "1081029406",
+        "url": "https://map.naver.com/p/entry/place/1081029406"
+      },
+      "naverReviews": 2078,
+      "walkMinutes": 8,
+      "walkFromMap": true
+    },
+    {
       "slug": "신향원양꼬치마라탕-양재역",
       "name": "신향원양꼬치마라탕 양재역",
       "area": "양재",
@@ -1312,6 +1370,64 @@
       "walkFromMap": true
     },
     {
+      "slug": "전주옛날집",
+      "name": "전주옛날집",
+      "area": "양재",
+      "category": "한식",
+      "priceRange": "10,000~13,000원",
+      "notes": "전주비빔밥 10,000 / 코다리정식 13,000 · 11:20-21:30 (15:00-17:00 브레이크) · 도보 약 383m",
+      "tags": [
+        "한정식",
+        "비빔밥"
+      ],
+      "addedAt": "2026-11-06T04:19:37.303Z",
+      "updatedAt": "2026-12-03T00:35:51.429Z",
+      "mentionCount": 3,
+      "subcategory": "한정식·비빔밥",
+      "menu": [
+        {
+          "name": "전주비빔밥",
+          "price": 10000
+        },
+        {
+          "name": "코다리정식",
+          "price": 13000
+        }
+      ],
+      "hours": {
+        "open": "11:20",
+        "close": "21:30",
+        "breakStart": "15:00",
+        "breakEnd": "17:00"
+      },
+      "walkMeters": 465,
+      "location": {
+        "lat": 37.48759307949177,
+        "lng": 127.03204768921393
+      },
+      "place": {
+        "kakaoId": "12446819",
+        "kakaoUrl": "https://place.map.kakao.com/12446819",
+        "address": "서울 서초구 강남대로 273"
+      },
+      "ratingCheckedAt": "2026-11-27T15:39:49.712Z",
+      "rating": {
+        "score": 3.2,
+        "count": 26,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/12446819",
+        "fetchedAt": "2026-11-27T15:39:49.712Z"
+      },
+      "naverCheckedAt": "2026-11-27T15:39:54.203Z",
+      "naver": {
+        "placeId": "11861500",
+        "url": "https://map.naver.com/p/entry/place/11861500"
+      },
+      "naverReviews": 376,
+      "walkMinutes": 8,
+      "walkFromMap": true
+    },
+    {
       "slug": "제레미버거-양재역",
       "name": "제레미버거 양재역",
       "area": "양재",
@@ -1423,6 +1539,64 @@
       },
       "naverReviews": 3234,
       "walkMinutes": 10,
+      "walkFromMap": true
+    },
+    {
+      "slug": "태국식당356-양재역",
+      "name": "태국식당356 양재역",
+      "area": "양재",
+      "category": "아시안",
+      "priceRange": "12,000~15,000원",
+      "notes": "팟타이꿍 12,000 / 똠얌꿍 15,000 · 11:30-22:00 (15:00-17:00 브레이크) · 도보 약 189m",
+      "tags": [
+        "태국음식"
+      ],
+      "addedAt": "2026-11-06T04:20:28.647Z",
+      "updatedAt": "2026-12-03T00:35:51.498Z",
+      "mentionCount": 3,
+      "subcategory": "태국음식",
+      "menu": [
+        {
+          "name": "팟타이꿍",
+          "price": 12000
+        },
+        {
+          "name": "똠얌꿍",
+          "price": 15000
+        }
+      ],
+      "hours": {
+        "open": "11:30",
+        "close": "22:00",
+        "breakStart": "15:00",
+        "breakEnd": "17:00"
+      },
+      "walkMeters": 350,
+      "location": {
+        "lat": 37.484108455792175,
+        "lng": 127.0366106613926
+      },
+      "place": {
+        "kakaoId": "957969643",
+        "kakaoUrl": "https://place.map.kakao.com/957969643",
+        "address": "서울 서초구 남부순환로350길 19-16"
+      },
+      "ratingCheckedAt": "2026-11-27T15:40:27.786Z",
+      "rating": {
+        "score": 4,
+        "count": 80,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/957969643",
+        "fetchedAt": "2026-11-27T15:40:27.786Z"
+      },
+      "naverCheckedAt": "2026-11-27T15:40:32.283Z",
+      "naver": {
+        "placeId": "46696494",
+        "url": "https://map.naver.com/p/entry/place/46696494"
+      },
+      "naverReviews": 749,
+      "naverScore": 4.44,
+      "walkMinutes": 6,
       "walkFromMap": true
     },
     {
@@ -1639,7 +1813,7 @@
         "kakaoUrl": "https://place.map.kakao.com/14659473",
         "address": "서울 강남구 강남대로 240"
       },
-      "ratingCheckedAt": "2026-12-02T00:20:15.902Z",
+      "ratingCheckedAt": "2026-12-03T00:36:34.784Z",
       "naverCheckedAt": "2026-11-27T15:37:18.695Z",
       "naver": {
         "placeId": "20652838",
@@ -1691,7 +1865,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1311036367",
         "address": "서울 서초구 강남대로43길 11"
       },
-      "ratingCheckedAt": "2026-12-02T00:20:17.709Z",
+      "ratingCheckedAt": "2026-12-03T00:36:36.664Z",
       "naverCheckedAt": "2026-11-27T15:37:26.295Z",
       "naver": {
         "placeId": "1798445957",
@@ -2180,64 +2354,6 @@
       "walkFromMap": true
     },
     {
-      "slug": "쇼쿠지-양재점",
-      "name": "쇼쿠지 양재점",
-      "area": "양재",
-      "category": "일식",
-      "priceRange": "13,000~15,000원",
-      "notes": "텐동 15,000 / 명란 우삼겹 덮밥 13,000 · 11:30-21:00 (15:00-17:00 브레이크) · 도보 약 383m",
-      "tags": [
-        "텐동",
-        "일식"
-      ],
-      "addedAt": "2026-11-06T04:19:40.684Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
-      "mentionCount": 2,
-      "subcategory": "텐동·사케동",
-      "menu": [
-        {
-          "name": "텐동",
-          "price": 15000
-        },
-        {
-          "name": "명란 우삼겹 덮밥",
-          "price": 13000
-        }
-      ],
-      "hours": {
-        "open": "11:30",
-        "close": "21:00",
-        "breakStart": "15:00",
-        "breakEnd": "17:00"
-      },
-      "walkMeters": 480,
-      "location": {
-        "lat": 37.4858959790192,
-        "lng": 127.030542024475
-      },
-      "place": {
-        "kakaoId": "1565116350",
-        "kakaoUrl": "https://place.map.kakao.com/1565116350",
-        "address": "서울 서초구 서운로6길 19"
-      },
-      "ratingCheckedAt": "2026-11-27T15:38:44.858Z",
-      "rating": {
-        "score": 4.5,
-        "count": 126,
-        "source": "kakao",
-        "url": "https://place.map.kakao.com/1565116350",
-        "fetchedAt": "2026-11-27T15:38:44.858Z"
-      },
-      "naverCheckedAt": "2026-11-27T15:38:49.136Z",
-      "naver": {
-        "placeId": "1081029406",
-        "url": "https://map.naver.com/p/entry/place/1081029406"
-      },
-      "naverReviews": 2078,
-      "walkMinutes": 8,
-      "walkFromMap": true
-    },
-    {
       "slug": "수정골한상",
       "name": "수정골한상",
       "area": "양재",
@@ -2514,64 +2630,6 @@
       "naverCheckedAt": "2026-11-27T15:39:47.355Z"
     },
     {
-      "slug": "전주옛날집",
-      "name": "전주옛날집",
-      "area": "양재",
-      "category": "한식",
-      "priceRange": "10,000~13,000원",
-      "notes": "전주비빔밥 10,000 / 코다리정식 13,000 · 11:20-21:30 (15:00-17:00 브레이크) · 도보 약 383m",
-      "tags": [
-        "한정식",
-        "비빔밥"
-      ],
-      "addedAt": "2026-11-06T04:19:37.303Z",
-      "updatedAt": "2026-11-10T09:56:43.636Z",
-      "mentionCount": 2,
-      "subcategory": "한정식·비빔밥",
-      "menu": [
-        {
-          "name": "전주비빔밥",
-          "price": 10000
-        },
-        {
-          "name": "코다리정식",
-          "price": 13000
-        }
-      ],
-      "hours": {
-        "open": "11:20",
-        "close": "21:30",
-        "breakStart": "15:00",
-        "breakEnd": "17:00"
-      },
-      "walkMeters": 465,
-      "location": {
-        "lat": 37.48759307949177,
-        "lng": 127.03204768921393
-      },
-      "place": {
-        "kakaoId": "12446819",
-        "kakaoUrl": "https://place.map.kakao.com/12446819",
-        "address": "서울 서초구 강남대로 273"
-      },
-      "ratingCheckedAt": "2026-11-27T15:39:49.712Z",
-      "rating": {
-        "score": 3.2,
-        "count": 26,
-        "source": "kakao",
-        "url": "https://place.map.kakao.com/12446819",
-        "fetchedAt": "2026-11-27T15:39:49.712Z"
-      },
-      "naverCheckedAt": "2026-11-27T15:39:54.203Z",
-      "naver": {
-        "placeId": "11861500",
-        "url": "https://map.naver.com/p/entry/place/11861500"
-      },
-      "naverReviews": 376,
-      "walkMinutes": 8,
-      "walkFromMap": true
-    },
-    {
       "slug": "진스시-양재역",
       "name": "진스시 양재역",
       "area": "양재",
@@ -2739,64 +2797,6 @@
       },
       "naverReviews": 657,
       "walkMinutes": 9,
-      "walkFromMap": true
-    },
-    {
-      "slug": "태국식당356-양재역",
-      "name": "태국식당356 양재역",
-      "area": "양재",
-      "category": "아시안",
-      "priceRange": "12,000~15,000원",
-      "notes": "팟타이꿍 12,000 / 똠얌꿍 15,000 · 11:30-22:00 (15:00-17:00 브레이크) · 도보 약 189m",
-      "tags": [
-        "태국음식"
-      ],
-      "addedAt": "2026-11-06T04:20:28.647Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
-      "mentionCount": 2,
-      "subcategory": "태국음식",
-      "menu": [
-        {
-          "name": "팟타이꿍",
-          "price": 12000
-        },
-        {
-          "name": "똠얌꿍",
-          "price": 15000
-        }
-      ],
-      "hours": {
-        "open": "11:30",
-        "close": "22:00",
-        "breakStart": "15:00",
-        "breakEnd": "17:00"
-      },
-      "walkMeters": 350,
-      "location": {
-        "lat": 37.484108455792175,
-        "lng": 127.0366106613926
-      },
-      "place": {
-        "kakaoId": "957969643",
-        "kakaoUrl": "https://place.map.kakao.com/957969643",
-        "address": "서울 서초구 남부순환로350길 19-16"
-      },
-      "ratingCheckedAt": "2026-11-27T15:40:27.786Z",
-      "rating": {
-        "score": 4,
-        "count": 80,
-        "source": "kakao",
-        "url": "https://place.map.kakao.com/957969643",
-        "fetchedAt": "2026-11-27T15:40:27.786Z"
-      },
-      "naverCheckedAt": "2026-11-27T15:40:32.283Z",
-      "naver": {
-        "placeId": "46696494",
-        "url": "https://map.naver.com/p/entry/place/46696494"
-      },
-      "naverReviews": 749,
-      "naverScore": 4.44,
-      "walkMinutes": 6,
       "walkFromMap": true
     },
     {
@@ -3315,7 +3315,7 @@
       },
       "walkMeters": 835,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-02T00:20:34.984Z",
+      "ratingCheckedAt": "2026-12-03T00:36:52.559Z",
       "naverCheckedAt": "2026-11-27T15:41:39.952Z",
       "naver": {
         "placeId": "1910073147",
@@ -3731,7 +3731,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1868934600",
         "address": "서울 강남구 남부순환로365길 22"
       },
-      "ratingCheckedAt": "2026-12-02T00:20:39.444Z",
+      "ratingCheckedAt": "2026-12-03T00:36:56.915Z",
       "naverCheckedAt": "2026-11-27T15:42:19.770Z",
       "naver": {
         "placeId": "1017653627",
@@ -4075,7 +4075,7 @@
         "kakaoUrl": "https://place.map.kakao.com/96772273",
         "address": "서울 서초구 남부순환로350길 19-26"
       },
-      "ratingCheckedAt": "2026-12-02T00:20:45.326Z",
+      "ratingCheckedAt": "2026-12-03T00:37:02.923Z",
       "naver": {
         "placeId": "1788599337",
         "url": "https://map.naver.com/p/entry/place/1788599337"
@@ -4762,7 +4762,7 @@
           "일"
         ]
       },
-      "ratingCheckedAt": "2026-12-02T00:21:03.551Z",
+      "ratingCheckedAt": "2026-12-03T00:37:20.754Z",
       "place": {
         "kakaoId": "23985599",
         "kakaoUrl": "https://place.map.kakao.com/23985599",
@@ -4813,7 +4813,7 @@
         "kakaoUrl": "https://place.map.kakao.com/10630917",
         "address": "서울 서초구 남부순환로 2640-11"
       },
-      "ratingCheckedAt": "2026-12-02T00:21:05.563Z",
+      "ratingCheckedAt": "2026-12-03T00:37:22.698Z",
       "naverCheckedAt": "2026-11-27T15:44:34.054Z",
       "naver": {
         "placeId": "19699783",
@@ -5092,7 +5092,7 @@
         "placeId": "1889387567",
         "url": "https://map.naver.com/p/entry/place/1889387567"
       },
-      "ratingCheckedAt": "2026-12-02T00:21:09.094Z",
+      "ratingCheckedAt": "2026-12-03T00:37:26.156Z",
       "walkMeters": 678,
       "walkFromMap": true,
       "area": "양재",
@@ -5134,16 +5134,16 @@
         "placeId": "2015639999",
         "url": "https://map.naver.com/p/entry/place/2015639999"
       },
-      "naverReviews": 24,
-      "naverCheckedAt": "2026-11-25T04:31:47.000Z",
+      "naverReviews": 26,
+      "naverCheckedAt": "2026-12-03T00:37:32.564Z",
       "rating": {
         "score": 3.7,
         "count": 3,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1322790386",
-        "fetchedAt": "2026-11-25T04:33:36.722Z"
+        "fetchedAt": "2026-12-03T00:37:28.122Z"
       },
-      "ratingCheckedAt": "2026-11-25T04:33:36.722Z",
+      "ratingCheckedAt": "2026-12-03T00:37:28.122Z",
       "walkMeters": 761,
       "walkMinutes": 12,
       "walkFromMap": true,
@@ -5604,7 +5604,7 @@
         "kakaoUrl": "https://place.map.kakao.com/332296816",
         "address": "서울 강남구 강남대로 240"
       },
-      "ratingCheckedAt": "2026-12-02T00:21:16.732Z",
+      "ratingCheckedAt": "2026-12-03T00:37:40.160Z",
       "naverCheckedAt": "2026-11-27T15:45:57.975Z",
       "naver": {
         "placeId": "1278613093",
@@ -6254,7 +6254,7 @@
       },
       "walkMeters": 289,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-02T00:21:30.883Z",
+      "ratingCheckedAt": "2026-12-03T00:37:53.920Z",
       "naverCheckedAt": "2026-11-30T17:27:30.698Z",
       "naver": {
         "placeId": "1733030490",
@@ -6441,7 +6441,7 @@
       },
       "walkMeters": 822,
       "walkMinutes": 10,
-      "ratingCheckedAt": "2026-12-02T00:21:43.636Z",
+      "ratingCheckedAt": "2026-12-03T00:38:06.374Z",
       "naverCheckedAt": "2026-11-26T15:49:07.127Z"
     },
     {
@@ -7111,7 +7111,7 @@
       "walkMeters": 859,
       "walkMinutes": 11,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-02T00:21:49.192Z",
+      "ratingCheckedAt": "2026-12-03T00:38:11.568Z",
       "naverCheckedAt": "2026-11-26T15:49:50.677Z",
       "naver": {
         "placeId": "1528536629",
@@ -7286,7 +7286,7 @@
       },
       "walkMeters": 490,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-02T00:21:51.000Z",
+      "ratingCheckedAt": "2026-12-03T00:38:13.384Z",
       "naverCheckedAt": "2026-11-27T15:47:59.641Z",
       "walkMinutes": 8
     },
@@ -7933,7 +7933,7 @@
       },
       "walkMeters": 857,
       "walkMinutes": 11,
-      "ratingCheckedAt": "2026-12-02T00:21:56.925Z",
+      "ratingCheckedAt": "2026-12-03T00:38:19.275Z",
       "naverCheckedAt": "2026-11-26T15:50:26.281Z",
       "naverReviews": 1571,
       "naverScore": 4.95,
@@ -10703,7 +10703,7 @@
       },
       "walkMeters": 214,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-02T00:22:25.638Z",
+      "ratingCheckedAt": "2026-12-03T00:38:47.192Z",
       "naverCheckedAt": "2026-11-30T17:29:55.945Z",
       "naver": {
         "placeId": "1044144861",
@@ -10945,7 +10945,7 @@
       },
       "walkMeters": 780,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-02T00:22:36.986Z",
+      "ratingCheckedAt": "2026-12-03T00:38:58.318Z",
       "naverCheckedAt": "2026-11-30T17:30:10.458Z",
       "naver": {
         "placeId": "1123021012",
