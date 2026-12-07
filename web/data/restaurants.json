@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-04T03:16:55.243Z",
+  "updatedAt": "2026-12-07T11:40:48.850Z",
   "source": "slack-export",
-  "lastMessageTs": "1796349623.169359",
+  "lastMessageTs": "1796609951.637839",
   "restaurants": [
     {
       "slug": "국미당-양재역",
@@ -15,8 +15,8 @@
         "김말이"
       ],
       "addedAt": "2026-11-06T04:19:04.829Z",
-      "updatedAt": "2026-11-17T10:48:36.329Z",
-      "mentionCount": 5,
+      "updatedAt": "2026-12-07T11:40:46.080Z",
+      "mentionCount": 6,
       "subcategory": "떡볶이·김말이",
       "menu": [
         {
@@ -117,6 +117,65 @@
       "walkFromMap": true
     },
     {
+      "slug": "마차이짬뽕-양재역점",
+      "name": "마차이짬뽕 양재역점",
+      "area": "양재",
+      "category": "중식",
+      "priceRange": "10,000원",
+      "notes": "마차이짬뽕 10,000 / 마차이 중화비빔밥 10,000 · 11:00-21:00 (14:30-16:00 브레이크) · 도보 약 177m",
+      "tags": [
+        "짬뽕",
+        "중식"
+      ],
+      "addedAt": "2026-11-06T04:19:33.525Z",
+      "updatedAt": "2026-12-07T11:40:45.342Z",
+      "mentionCount": 5,
+      "subcategory": "짬뽕·중식",
+      "menu": [
+        {
+          "name": "마차이짬뽕",
+          "price": 10000
+        },
+        {
+          "name": "마차이 중화비빔밥",
+          "price": 10000
+        }
+      ],
+      "hours": {
+        "open": "11:00",
+        "close": "21:00",
+        "breakStart": "14:30",
+        "breakEnd": "16:00"
+      },
+      "walkMeters": 195,
+      "location": {
+        "lat": 37.4846303835679,
+        "lng": 127.032707862382
+      },
+      "place": {
+        "kakaoId": "1457439855",
+        "kakaoUrl": "https://place.map.kakao.com/1457439855",
+        "address": "서울 서초구 남부순환로 2579"
+      },
+      "ratingCheckedAt": "2026-12-05T10:52:45.448Z",
+      "rating": {
+        "score": 3.2,
+        "count": 6,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/1457439855",
+        "fetchedAt": "2026-12-05T10:52:45.448Z"
+      },
+      "naverCheckedAt": "2026-12-05T10:52:49.355Z",
+      "naver": {
+        "placeId": "1255806748",
+        "url": "https://map.naver.com/p/entry/place/1255806748"
+      },
+      "naverReviews": 371,
+      "naverScore": 4.88,
+      "walkMinutes": 4,
+      "walkFromMap": true
+    },
+    {
       "slug": "피넘타이-양재",
       "name": "피넘타이 양재",
       "area": "양재",
@@ -156,7 +215,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1842885713",
         "address": "서울 서초구 남부순환로347길 53"
       },
-      "ratingCheckedAt": "2026-12-06T14:40:56.520Z",
+      "ratingCheckedAt": "2026-12-07T11:41:07.674Z",
       "naverCheckedAt": "2026-12-05T10:52:36.595Z",
       "naver": {
         "placeId": "1925656389",
@@ -212,65 +271,6 @@
       "walkFromMap": true
     },
     {
-      "slug": "마차이짬뽕-양재역점",
-      "name": "마차이짬뽕 양재역점",
-      "area": "양재",
-      "category": "중식",
-      "priceRange": "10,000원",
-      "notes": "마차이짬뽕 10,000 / 마차이 중화비빔밥 10,000 · 11:00-21:00 (14:30-16:00 브레이크) · 도보 약 177m",
-      "tags": [
-        "짬뽕",
-        "중식"
-      ],
-      "addedAt": "2026-11-06T04:19:33.525Z",
-      "updatedAt": "2026-11-16T09:50:38.704Z",
-      "mentionCount": 4,
-      "subcategory": "짬뽕·중식",
-      "menu": [
-        {
-          "name": "마차이짬뽕",
-          "price": 10000
-        },
-        {
-          "name": "마차이 중화비빔밥",
-          "price": 10000
-        }
-      ],
-      "hours": {
-        "open": "11:00",
-        "close": "21:00",
-        "breakStart": "14:30",
-        "breakEnd": "16:00"
-      },
-      "walkMeters": 195,
-      "location": {
-        "lat": 37.4846303835679,
-        "lng": 127.032707862382
-      },
-      "place": {
-        "kakaoId": "1457439855",
-        "kakaoUrl": "https://place.map.kakao.com/1457439855",
-        "address": "서울 서초구 남부순환로 2579"
-      },
-      "ratingCheckedAt": "2026-12-05T10:52:45.448Z",
-      "rating": {
-        "score": 3.2,
-        "count": 6,
-        "source": "kakao",
-        "url": "https://place.map.kakao.com/1457439855",
-        "fetchedAt": "2026-12-05T10:52:45.448Z"
-      },
-      "naverCheckedAt": "2026-12-05T10:52:49.355Z",
-      "naver": {
-        "placeId": "1255806748",
-        "url": "https://map.naver.com/p/entry/place/1255806748"
-      },
-      "naverReviews": 371,
-      "naverScore": 4.88,
-      "walkMinutes": 4,
-      "walkFromMap": true
-    },
-    {
       "slug": "명정루-양재",
       "name": "명정루 양재",
       "area": "양재",
@@ -309,7 +309,7 @@
         "kakaoUrl": "https://place.map.kakao.com/420171715",
         "address": "서울 서초구 남부순환로347길 23"
       },
-      "ratingCheckedAt": "2026-12-06T14:41:00.276Z",
+      "ratingCheckedAt": "2026-12-07T11:41:11.064Z",
       "naverCheckedAt": "2026-12-05T10:52:56.301Z",
       "naver": {
         "placeId": "1583880509",
@@ -530,7 +530,7 @@
         "kakaoUrl": "https://place.map.kakao.com/873475210",
         "address": "서울 서초구 강남대로 222-4"
       },
-      "ratingCheckedAt": "2026-12-06T14:41:03.903Z",
+      "ratingCheckedAt": "2026-12-07T11:41:14.711Z",
       "naverCheckedAt": "2026-12-05T10:53:18.512Z",
       "naver": {
         "placeId": "964119437",
@@ -1871,7 +1871,7 @@
         "kakaoUrl": "https://place.map.kakao.com/14659473",
         "address": "서울 강남구 강남대로 240"
       },
-      "ratingCheckedAt": "2026-12-06T14:41:15.963Z",
+      "ratingCheckedAt": "2026-12-07T11:41:26.864Z",
       "naverCheckedAt": "2026-12-05T10:56:02.026Z",
       "naver": {
         "placeId": "20652838",
@@ -1923,7 +1923,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1311036367",
         "address": "서울 서초구 강남대로43길 11"
       },
-      "ratingCheckedAt": "2026-12-06T14:41:17.729Z",
+      "ratingCheckedAt": "2026-12-07T11:41:28.684Z",
       "naverCheckedAt": "2026-12-05T10:56:08.757Z",
       "naver": {
         "placeId": "1798445957",
@@ -2858,6 +2858,64 @@
       "walkFromMap": true
     },
     {
+      "slug": "쿠니라멘",
+      "name": "쿠니라멘",
+      "area": "양재",
+      "category": "일식",
+      "priceRange": "9,000원",
+      "notes": "쿠니라멘 9,000 / 핫쿠니라멘 9,000 · 11:00-21:00 (15:20-16:30 브레이크) · 도보 약 116m",
+      "tags": [
+        "라멘"
+      ],
+      "addedAt": "2026-11-06T04:20:23.394Z",
+      "updatedAt": "2026-12-07T11:40:46.474Z",
+      "mentionCount": 2,
+      "subcategory": "라멘",
+      "menu": [
+        {
+          "name": "쿠니라멘",
+          "price": 9000
+        },
+        {
+          "name": "핫쿠니라멘",
+          "price": 9000
+        }
+      ],
+      "hours": {
+        "open": "11:00",
+        "close": "21:00",
+        "breakStart": "15:20",
+        "breakEnd": "16:30"
+      },
+      "walkMeters": 174,
+      "location": {
+        "lat": 37.48413145217128,
+        "lng": 127.03505714999207
+      },
+      "place": {
+        "kakaoId": "1838335601",
+        "kakaoUrl": "https://place.map.kakao.com/1838335601",
+        "address": "서울 서초구 강남대로 224"
+      },
+      "ratingCheckedAt": "2026-12-05T11:05:07.104Z",
+      "rating": {
+        "score": 3.4,
+        "count": 61,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/1838335601",
+        "fetchedAt": "2026-12-05T11:05:07.104Z"
+      },
+      "naverCheckedAt": "2026-12-05T11:05:11.273Z",
+      "naver": {
+        "placeId": "1879800911",
+        "url": "https://map.naver.com/p/entry/place/1879800911"
+      },
+      "naverReviews": 602,
+      "naverScore": 4.33,
+      "walkMinutes": 4,
+      "walkFromMap": true
+    },
+    {
       "slug": "후토루-양재점",
       "name": "후토루 양재점",
       "area": "양재",
@@ -3373,7 +3431,7 @@
       },
       "walkMeters": 835,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-06T14:41:31.663Z",
+      "ratingCheckedAt": "2026-12-07T11:41:43.131Z",
       "naverCheckedAt": "2026-12-05T11:00:11.054Z",
       "naver": {
         "placeId": "1910073147",
@@ -3789,7 +3847,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1868934600",
         "address": "서울 강남구 남부순환로365길 22"
       },
-      "ratingCheckedAt": "2026-12-06T14:41:35.706Z",
+      "ratingCheckedAt": "2026-12-07T11:41:47.403Z",
       "naverCheckedAt": "2026-12-05T11:00:45.266Z",
       "naver": {
         "placeId": "1017653627",
@@ -4133,7 +4191,7 @@
         "kakaoUrl": "https://place.map.kakao.com/96772273",
         "address": "서울 서초구 남부순환로350길 19-26"
       },
-      "ratingCheckedAt": "2026-12-06T14:41:41.284Z",
+      "ratingCheckedAt": "2026-12-07T11:41:52.983Z",
       "naver": {
         "placeId": "1788599337",
         "url": "https://map.naver.com/p/entry/place/1788599337"
@@ -4820,7 +4878,7 @@
           "일"
         ]
       },
-      "ratingCheckedAt": "2026-12-06T14:41:58.053Z",
+      "ratingCheckedAt": "2026-12-07T11:42:09.382Z",
       "place": {
         "kakaoId": "23985599",
         "kakaoUrl": "https://place.map.kakao.com/23985599",
@@ -4871,7 +4929,7 @@
         "kakaoUrl": "https://place.map.kakao.com/10630917",
         "address": "서울 서초구 남부순환로 2640-11"
       },
-      "ratingCheckedAt": "2026-12-06T14:41:59.902Z",
+      "ratingCheckedAt": "2026-12-07T11:42:11.248Z",
       "naverCheckedAt": "2026-12-05T11:03:56.421Z",
       "naver": {
         "placeId": "19699783",
@@ -5093,7 +5151,7 @@
         "placeId": "1889387567",
         "url": "https://map.naver.com/p/entry/place/1889387567"
       },
-      "ratingCheckedAt": "2026-12-06T14:42:02.811Z",
+      "ratingCheckedAt": "2026-12-07T11:42:14.156Z",
       "walkMeters": 678,
       "walkFromMap": true,
       "area": "양재",
@@ -5605,7 +5663,7 @@
         "kakaoUrl": "https://place.map.kakao.com/332296816",
         "address": "서울 강남구 강남대로 240"
       },
-      "ratingCheckedAt": "2026-12-06T14:42:09.584Z",
+      "ratingCheckedAt": "2026-12-07T11:42:20.891Z",
       "naverCheckedAt": "2026-12-05T11:05:04.002Z",
       "naver": {
         "placeId": "1278613093",
@@ -5613,64 +5671,6 @@
       },
       "naverReviews": 324,
       "walkMinutes": 2,
-      "walkFromMap": true
-    },
-    {
-      "slug": "쿠니라멘",
-      "name": "쿠니라멘",
-      "area": "양재",
-      "category": "일식",
-      "priceRange": "9,000원",
-      "notes": "쿠니라멘 9,000 / 핫쿠니라멘 9,000 · 11:00-21:00 (15:20-16:30 브레이크) · 도보 약 116m",
-      "tags": [
-        "라멘"
-      ],
-      "addedAt": "2026-11-06T04:20:23.394Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
-      "mentionCount": 1,
-      "subcategory": "라멘",
-      "menu": [
-        {
-          "name": "쿠니라멘",
-          "price": 9000
-        },
-        {
-          "name": "핫쿠니라멘",
-          "price": 9000
-        }
-      ],
-      "hours": {
-        "open": "11:00",
-        "close": "21:00",
-        "breakStart": "15:20",
-        "breakEnd": "16:30"
-      },
-      "walkMeters": 174,
-      "location": {
-        "lat": 37.48413145217128,
-        "lng": 127.03505714999207
-      },
-      "place": {
-        "kakaoId": "1838335601",
-        "kakaoUrl": "https://place.map.kakao.com/1838335601",
-        "address": "서울 서초구 강남대로 224"
-      },
-      "ratingCheckedAt": "2026-12-05T11:05:07.104Z",
-      "rating": {
-        "score": 3.4,
-        "count": 61,
-        "source": "kakao",
-        "url": "https://place.map.kakao.com/1838335601",
-        "fetchedAt": "2026-12-05T11:05:07.104Z"
-      },
-      "naverCheckedAt": "2026-12-05T11:05:11.273Z",
-      "naver": {
-        "placeId": "1879800911",
-        "url": "https://map.naver.com/p/entry/place/1879800911"
-      },
-      "naverReviews": 602,
-      "naverScore": 4.33,
-      "walkMinutes": 4,
       "walkFromMap": true
     },
     {
@@ -6301,7 +6301,7 @@
       },
       "walkMeters": 289,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-06T14:42:22.950Z",
+      "ratingCheckedAt": "2026-12-07T11:42:33.921Z",
       "naverCheckedAt": "2026-11-30T17:27:30.698Z",
       "naver": {
         "placeId": "1733030490",
@@ -6488,7 +6488,7 @@
       },
       "walkMeters": 822,
       "walkMinutes": 10,
-      "ratingCheckedAt": "2026-12-06T14:42:34.834Z",
+      "ratingCheckedAt": "2026-12-07T11:42:45.783Z",
       "naverCheckedAt": "2026-12-04T03:19:26.729Z"
     },
     {
@@ -7158,7 +7158,7 @@
       "walkMeters": 859,
       "walkMinutes": 11,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-06T14:42:39.208Z",
+      "ratingCheckedAt": "2026-12-07T11:42:50.173Z",
       "naverCheckedAt": "2026-12-04T03:20:04.817Z",
       "naver": {
         "placeId": "1528536629",
@@ -7333,7 +7333,7 @@
       },
       "walkMeters": 490,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-06T14:42:40.934Z",
+      "ratingCheckedAt": "2026-12-07T11:42:51.924Z",
       "naverCheckedAt": "2026-12-05T11:06:54.685Z",
       "walkMinutes": 8
     },
@@ -7980,7 +7980,7 @@
       },
       "walkMeters": 857,
       "walkMinutes": 11,
-      "ratingCheckedAt": "2026-12-06T14:42:46.563Z",
+      "ratingCheckedAt": "2026-12-07T11:42:57.539Z",
       "naverCheckedAt": "2026-12-04T03:20:36.981Z",
       "naverReviews": 1569,
       "naverScore": 4.95,
@@ -10750,7 +10750,7 @@
       },
       "walkMeters": 214,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-06T14:43:13.195Z",
+      "ratingCheckedAt": "2026-12-07T11:43:24.260Z",
       "naverCheckedAt": "2026-11-30T17:29:55.945Z",
       "naver": {
         "placeId": "1044144861",
@@ -10993,7 +10993,7 @@
       },
       "walkMeters": 780,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-06T14:43:23.645Z",
+      "ratingCheckedAt": "2026-12-07T11:43:34.806Z",
       "naverCheckedAt": "2026-11-30T17:30:10.458Z",
       "naver": {
         "placeId": "1123021012",
