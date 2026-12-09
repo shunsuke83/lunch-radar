@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-08T13:21:41.218Z",
+  "updatedAt": "2026-12-09T14:58:31.374Z",
   "source": "slack-export",
-  "lastMessageTs": "1796695208.964439",
+  "lastMessageTs": "1796781621.051339",
   "restaurants": [
     {
       "slug": "국미당-양재역",
@@ -176,6 +176,56 @@
       "walkFromMap": true
     },
     {
+      "slug": "명정루-양재",
+      "name": "명정루 양재",
+      "area": "양재",
+      "category": "중식",
+      "priceRange": "10,000~13,000원",
+      "notes": "짬뽕 10,000 / 차돌짬뽕 13,000 · 11:00-21:30 · 도보 약 298m",
+      "tags": [
+        "중식",
+        "탕수육"
+      ],
+      "addedAt": "2026-11-06T04:19:05.876Z",
+      "updatedAt": "2026-12-09T14:58:28.053Z",
+      "mentionCount": 5,
+      "subcategory": "중식·탕수육",
+      "menu": [
+        {
+          "name": "짬뽕",
+          "price": 10000
+        },
+        {
+          "name": "차돌짬뽕",
+          "price": 13000
+        }
+      ],
+      "hours": {
+        "open": "11:00",
+        "close": "21:30"
+      },
+      "walkMeters": 382,
+      "location": {
+        "lat": 37.4854209347542,
+        "lng": 127.031354787404
+      },
+      "place": {
+        "kakaoId": "420171715",
+        "kakaoUrl": "https://place.map.kakao.com/420171715",
+        "address": "서울 서초구 남부순환로347길 23"
+      },
+      "ratingCheckedAt": "2026-12-09T14:58:49.477Z",
+      "naverCheckedAt": "2026-12-05T10:52:56.301Z",
+      "naver": {
+        "placeId": "1583880509",
+        "url": "https://map.naver.com/p/entry/place/1583880509"
+      },
+      "naverReviews": 915,
+      "naverScore": 4.81,
+      "walkMinutes": 6,
+      "walkFromMap": true
+    },
+    {
       "slug": "작은공간-양재역",
       "name": "작은공간 양재역",
       "area": "양재",
@@ -270,7 +320,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1842885713",
         "address": "서울 서초구 남부순환로347길 53"
       },
-      "ratingCheckedAt": "2026-12-08T17:09:55.381Z",
+      "ratingCheckedAt": "2026-12-09T14:58:51.639Z",
       "naverCheckedAt": "2026-12-05T10:52:36.595Z",
       "naver": {
         "placeId": "1925656389",
@@ -279,6 +329,64 @@
       "naverReviews": 8229,
       "naverScore": 4.9,
       "walkMinutes": 9,
+      "walkFromMap": true
+    },
+    {
+      "slug": "호앙비엣-양재역점",
+      "name": "호앙비엣 양재역점",
+      "area": "양재",
+      "category": "아시안",
+      "priceRange": "9,000~11,000원",
+      "notes": "소고기 쌀국수 11,000 / 시그니처 에그 반미 9,000 · 11:00-22:00 (15:00-17:00 브레이크) · 도보 약 259m",
+      "tags": [
+        "베트남",
+        "쌀국수"
+      ],
+      "addedAt": "2026-11-06T04:18:56.952Z",
+      "updatedAt": "2026-12-09T14:58:28.841Z",
+      "mentionCount": 5,
+      "subcategory": "베트남 쌀국수",
+      "menu": [
+        {
+          "name": "소고기 쌀국수",
+          "price": 11000
+        },
+        {
+          "name": "시그니처 에그 반미",
+          "price": 9000
+        }
+      ],
+      "hours": {
+        "open": "11:00",
+        "close": "22:00",
+        "breakStart": "15:00",
+        "breakEnd": "17:00"
+      },
+      "walkMeters": 353,
+      "location": {
+        "lat": 37.485317177491716,
+        "lng": 127.03188276917882
+      },
+      "place": {
+        "kakaoId": "1392790108",
+        "kakaoUrl": "https://place.map.kakao.com/1392790108",
+        "address": "서울 서초구 남부순환로347길 20"
+      },
+      "ratingCheckedAt": "2026-12-05T10:53:49.723Z",
+      "rating": {
+        "score": 3.5,
+        "count": 11,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/1392790108",
+        "fetchedAt": "2026-12-05T10:53:49.723Z"
+      },
+      "naverCheckedAt": "2026-12-05T10:53:53.762Z",
+      "naver": {
+        "placeId": "2024175810",
+        "url": "https://map.naver.com/p/entry/place/2024175810"
+      },
+      "naverReviews": 94,
+      "walkMinutes": 6,
       "walkFromMap": true
     },
     {
@@ -323,56 +431,6 @@
         "lng": 127.0299448
       },
       "walkMinutes": 8,
-      "walkFromMap": true
-    },
-    {
-      "slug": "명정루-양재",
-      "name": "명정루 양재",
-      "area": "양재",
-      "category": "중식",
-      "priceRange": "10,000~13,000원",
-      "notes": "짬뽕 10,000 / 차돌짬뽕 13,000 · 11:00-21:30 · 도보 약 298m",
-      "tags": [
-        "중식",
-        "탕수육"
-      ],
-      "addedAt": "2026-11-06T04:19:05.876Z",
-      "updatedAt": "2026-11-23T10:51:36.800Z",
-      "mentionCount": 4,
-      "subcategory": "중식·탕수육",
-      "menu": [
-        {
-          "name": "짬뽕",
-          "price": 10000
-        },
-        {
-          "name": "차돌짬뽕",
-          "price": 13000
-        }
-      ],
-      "hours": {
-        "open": "11:00",
-        "close": "21:30"
-      },
-      "walkMeters": 382,
-      "location": {
-        "lat": 37.4854209347542,
-        "lng": 127.031354787404
-      },
-      "place": {
-        "kakaoId": "420171715",
-        "kakaoUrl": "https://place.map.kakao.com/420171715",
-        "address": "서울 서초구 남부순환로347길 23"
-      },
-      "ratingCheckedAt": "2026-12-08T17:09:58.840Z",
-      "naverCheckedAt": "2026-12-05T10:52:56.301Z",
-      "naver": {
-        "placeId": "1583880509",
-        "url": "https://map.naver.com/p/entry/place/1583880509"
-      },
-      "naverReviews": 915,
-      "naverScore": 4.81,
-      "walkMinutes": 6,
       "walkFromMap": true
     },
     {
@@ -585,7 +643,7 @@
         "kakaoUrl": "https://place.map.kakao.com/873475210",
         "address": "서울 서초구 강남대로 222-4"
       },
-      "ratingCheckedAt": "2026-12-08T17:10:02.576Z",
+      "ratingCheckedAt": "2026-12-09T14:58:57.309Z",
       "naverCheckedAt": "2026-12-05T10:53:18.512Z",
       "naver": {
         "placeId": "964119437",
@@ -825,64 +883,6 @@
       "naverReviews": 1742,
       "naverScore": 4.62,
       "walkMinutes": 5,
-      "walkFromMap": true
-    },
-    {
-      "slug": "호앙비엣-양재역점",
-      "name": "호앙비엣 양재역점",
-      "area": "양재",
-      "category": "아시안",
-      "priceRange": "9,000~11,000원",
-      "notes": "소고기 쌀국수 11,000 / 시그니처 에그 반미 9,000 · 11:00-22:00 (15:00-17:00 브레이크) · 도보 약 259m",
-      "tags": [
-        "베트남",
-        "쌀국수"
-      ],
-      "addedAt": "2026-11-06T04:18:56.952Z",
-      "updatedAt": "2026-11-19T14:41:23.383Z",
-      "mentionCount": 4,
-      "subcategory": "베트남 쌀국수",
-      "menu": [
-        {
-          "name": "소고기 쌀국수",
-          "price": 11000
-        },
-        {
-          "name": "시그니처 에그 반미",
-          "price": 9000
-        }
-      ],
-      "hours": {
-        "open": "11:00",
-        "close": "22:00",
-        "breakStart": "15:00",
-        "breakEnd": "17:00"
-      },
-      "walkMeters": 353,
-      "location": {
-        "lat": 37.485317177491716,
-        "lng": 127.03188276917882
-      },
-      "place": {
-        "kakaoId": "1392790108",
-        "kakaoUrl": "https://place.map.kakao.com/1392790108",
-        "address": "서울 서초구 남부순환로347길 20"
-      },
-      "ratingCheckedAt": "2026-12-05T10:53:49.723Z",
-      "rating": {
-        "score": 3.5,
-        "count": 11,
-        "source": "kakao",
-        "url": "https://place.map.kakao.com/1392790108",
-        "fetchedAt": "2026-12-05T10:53:49.723Z"
-      },
-      "naverCheckedAt": "2026-12-05T10:53:53.762Z",
-      "naver": {
-        "placeId": "2024175810",
-        "url": "https://map.naver.com/p/entry/place/2024175810"
-      },
-      "naverReviews": 94,
-      "walkMinutes": 6,
       "walkFromMap": true
     },
     {
@@ -1927,7 +1927,7 @@
         "kakaoUrl": "https://place.map.kakao.com/14659473",
         "address": "서울 강남구 강남대로 240"
       },
-      "ratingCheckedAt": "2026-12-08T17:10:15.283Z",
+      "ratingCheckedAt": "2026-12-09T14:59:09.668Z",
       "naverCheckedAt": "2026-12-05T10:56:02.026Z",
       "naver": {
         "placeId": "20652838",
@@ -1979,7 +1979,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1311036367",
         "address": "서울 서초구 강남대로43길 11"
       },
-      "ratingCheckedAt": "2026-12-08T17:10:17.083Z",
+      "ratingCheckedAt": "2026-12-09T14:59:11.497Z",
       "naverCheckedAt": "2026-12-05T10:56:08.757Z",
       "naver": {
         "placeId": "1798445957",
@@ -2664,6 +2664,58 @@
         "url": "https://map.naver.com/p/entry/place/18855701"
       },
       "naverReviews": 332,
+      "walkMinutes": 9,
+      "walkFromMap": true
+    },
+    {
+      "slug": "오대산산채전문점",
+      "name": "오대산산채전문점",
+      "area": "양재",
+      "category": "한식",
+      "priceRange": "14,000~15,000원",
+      "notes": "돌솥 곤드레밥 14,000 / 두부구이 15,000 · 11:30-22:00 (16:00-17:00 브레이크) · 도보 약 438m",
+      "tags": [
+        "산채",
+        "한식"
+      ],
+      "addedAt": "2026-11-06T04:20:24.601Z",
+      "updatedAt": "2026-12-09T14:58:28.441Z",
+      "mentionCount": 2,
+      "subcategory": "산채정식·나물",
+      "menu": [
+        {
+          "name": "돌솥 곤드레밥",
+          "price": 14000
+        },
+        {
+          "name": "두부구이",
+          "price": 15000
+        }
+      ],
+      "hours": {
+        "open": "11:30",
+        "close": "22:00",
+        "breakStart": "16:00",
+        "breakEnd": "17:00"
+      },
+      "walkMeters": 560,
+      "location": {
+        "lat": 37.484589515538545,
+        "lng": 127.03964672849978
+      },
+      "place": {
+        "kakaoId": "10630917",
+        "kakaoUrl": "https://place.map.kakao.com/10630917",
+        "address": "서울 서초구 남부순환로 2640-11"
+      },
+      "ratingCheckedAt": "2026-12-09T14:59:20.158Z",
+      "naverCheckedAt": "2026-12-05T11:03:56.421Z",
+      "naver": {
+        "placeId": "19699783",
+        "url": "https://map.naver.com/p/entry/place/19699783"
+      },
+      "naverReviews": 678,
+      "naverScore": 4.11,
       "walkMinutes": 9,
       "walkFromMap": true
     },
@@ -3431,7 +3483,7 @@
       },
       "walkMeters": 835,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-08T17:10:30.969Z",
+      "ratingCheckedAt": "2026-12-09T14:59:28.532Z",
       "naverCheckedAt": "2026-12-05T11:00:11.054Z",
       "naver": {
         "placeId": "1910073147",
@@ -3792,16 +3844,16 @@
         "placeId": "1419339898",
         "url": "https://map.naver.com/p/entry/place/1419339898"
       },
-      "ratingCheckedAt": "2026-12-01T19:27:51.676Z",
+      "ratingCheckedAt": "2026-12-09T14:59:32.433Z",
       "rating": {
         "score": 3.5,
         "count": 15,
         "source": "kakao",
         "url": "https://place.map.kakao.com/618034854",
-        "fetchedAt": "2026-12-01T19:27:51.676Z"
+        "fetchedAt": "2026-12-09T14:59:32.433Z"
       },
-      "naverCheckedAt": "2026-12-01T19:27:56.492Z",
-      "naverReviews": 1563,
+      "naverCheckedAt": "2026-12-09T14:59:37.099Z",
+      "naverReviews": 1548,
       "naverScore": 4.77,
       "walkMinutes": 9,
       "walkFromMap": true
@@ -3847,7 +3899,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1868934600",
         "address": "서울 강남구 남부순환로365길 22"
       },
-      "ratingCheckedAt": "2026-12-08T17:10:35.072Z",
+      "ratingCheckedAt": "2026-12-09T14:59:40.372Z",
       "naverCheckedAt": "2026-12-05T11:00:45.266Z",
       "naver": {
         "placeId": "1017653627",
@@ -4191,7 +4243,7 @@
         "kakaoUrl": "https://place.map.kakao.com/96772273",
         "address": "서울 서초구 남부순환로350길 19-26"
       },
-      "ratingCheckedAt": "2026-12-08T17:10:40.400Z",
+      "ratingCheckedAt": "2026-12-09T14:59:46.080Z",
       "naver": {
         "placeId": "1788599337",
         "url": "https://map.naver.com/p/entry/place/1788599337"
@@ -4878,7 +4930,7 @@
           "일"
         ]
       },
-      "ratingCheckedAt": "2026-12-08T17:10:57.238Z",
+      "ratingCheckedAt": "2026-12-09T15:00:02.876Z",
       "place": {
         "kakaoId": "23985599",
         "kakaoUrl": "https://place.map.kakao.com/23985599",
@@ -4887,58 +4939,6 @@
       "naverCheckedAt": "2026-12-05T11:03:49.616Z",
       "naverReviews": 838,
       "walkMinutes": 7
-    },
-    {
-      "slug": "오대산산채전문점",
-      "name": "오대산산채전문점",
-      "area": "양재",
-      "category": "한식",
-      "priceRange": "14,000~15,000원",
-      "notes": "돌솥 곤드레밥 14,000 / 두부구이 15,000 · 11:30-22:00 (16:00-17:00 브레이크) · 도보 약 438m",
-      "tags": [
-        "산채",
-        "한식"
-      ],
-      "addedAt": "2026-11-06T04:20:24.601Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
-      "mentionCount": 1,
-      "subcategory": "산채정식·나물",
-      "menu": [
-        {
-          "name": "돌솥 곤드레밥",
-          "price": 14000
-        },
-        {
-          "name": "두부구이",
-          "price": 15000
-        }
-      ],
-      "hours": {
-        "open": "11:30",
-        "close": "22:00",
-        "breakStart": "16:00",
-        "breakEnd": "17:00"
-      },
-      "walkMeters": 560,
-      "location": {
-        "lat": 37.484589515538545,
-        "lng": 127.03964672849978
-      },
-      "place": {
-        "kakaoId": "10630917",
-        "kakaoUrl": "https://place.map.kakao.com/10630917",
-        "address": "서울 서초구 남부순환로 2640-11"
-      },
-      "ratingCheckedAt": "2026-12-08T17:10:59.133Z",
-      "naverCheckedAt": "2026-12-05T11:03:56.421Z",
-      "naver": {
-        "placeId": "19699783",
-        "url": "https://map.naver.com/p/entry/place/19699783"
-      },
-      "naverReviews": 678,
-      "naverScore": 4.11,
-      "walkMinutes": 9,
-      "walkFromMap": true
     },
     {
       "slug": "오부찌-양재점",
@@ -5151,7 +5151,7 @@
         "placeId": "1889387567",
         "url": "https://map.naver.com/p/entry/place/1889387567"
       },
-      "ratingCheckedAt": "2026-12-08T17:11:02.003Z",
+      "ratingCheckedAt": "2026-12-09T15:00:05.810Z",
       "walkMeters": 678,
       "walkFromMap": true,
       "area": "양재",
@@ -5663,7 +5663,7 @@
         "kakaoUrl": "https://place.map.kakao.com/332296816",
         "address": "서울 강남구 강남대로 240"
       },
-      "ratingCheckedAt": "2026-12-08T17:11:08.787Z",
+      "ratingCheckedAt": "2026-12-09T15:00:12.938Z",
       "naverCheckedAt": "2026-12-05T11:05:04.002Z",
       "naver": {
         "placeId": "1278613093",
@@ -6301,7 +6301,7 @@
       },
       "walkMeters": 289,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-08T17:11:22.094Z",
+      "ratingCheckedAt": "2026-12-09T15:00:26.128Z",
       "naverCheckedAt": "2026-12-07T17:33:28.989Z",
       "naver": {
         "placeId": "1733030490",
@@ -6488,7 +6488,7 @@
       },
       "walkMeters": 822,
       "walkMinutes": 10,
-      "ratingCheckedAt": "2026-12-08T17:11:33.867Z",
+      "ratingCheckedAt": "2026-12-09T15:00:38.101Z",
       "naverCheckedAt": "2026-12-04T03:19:26.729Z"
     },
     {
@@ -7158,7 +7158,7 @@
       "walkMeters": 859,
       "walkMinutes": 11,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-08T17:11:38.273Z",
+      "ratingCheckedAt": "2026-12-09T15:00:42.526Z",
       "naverCheckedAt": "2026-12-04T03:20:04.817Z",
       "naver": {
         "placeId": "1528536629",
@@ -7333,7 +7333,7 @@
       },
       "walkMeters": 490,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-08T17:11:40.017Z",
+      "ratingCheckedAt": "2026-12-09T15:00:44.335Z",
       "naverCheckedAt": "2026-12-05T11:06:54.685Z",
       "walkMinutes": 8
     },
@@ -7980,7 +7980,7 @@
       },
       "walkMeters": 857,
       "walkMinutes": 11,
-      "ratingCheckedAt": "2026-12-08T17:11:45.638Z",
+      "ratingCheckedAt": "2026-12-09T15:00:50.005Z",
       "naverCheckedAt": "2026-12-04T03:20:36.981Z",
       "naverReviews": 1569,
       "naverScore": 4.95,
@@ -10750,7 +10750,7 @@
       },
       "walkMeters": 214,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-08T17:12:12.390Z",
+      "ratingCheckedAt": "2026-12-09T15:01:17.017Z",
       "naverCheckedAt": "2026-12-07T17:35:38.447Z",
       "naver": {
         "placeId": "1044144861",
@@ -10993,7 +10993,7 @@
       },
       "walkMeters": 780,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-08T17:12:23.074Z",
+      "ratingCheckedAt": "2026-12-09T15:01:27.883Z",
       "naverCheckedAt": "2026-12-07T17:35:52.122Z",
       "naver": {
         "placeId": "1123021012",
