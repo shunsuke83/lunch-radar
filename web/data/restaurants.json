@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-10T16:56:39.836Z",
+  "updatedAt": "2026-12-11T18:17:28.357Z",
   "source": "slack-export",
-  "lastMessageTs": "1796868024.970199",
+  "lastMessageTs": "1796955081.563549",
   "restaurants": [
     {
       "slug": "국미당-양재역",
@@ -214,7 +214,7 @@
         "kakaoUrl": "https://place.map.kakao.com/420171715",
         "address": "서울 서초구 남부순환로347길 23"
       },
-      "ratingCheckedAt": "2026-12-10T21:19:48.868Z",
+      "ratingCheckedAt": "2026-12-11T18:17:40.985Z",
       "naverCheckedAt": "2026-12-05T10:52:56.301Z",
       "naver": {
         "placeId": "1583880509",
@@ -320,7 +320,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1842885713",
         "address": "서울 서초구 남부순환로347길 53"
       },
-      "ratingCheckedAt": "2026-12-10T21:19:51.100Z",
+      "ratingCheckedAt": "2026-12-11T18:17:43.059Z",
       "naverCheckedAt": "2026-12-05T10:52:36.595Z",
       "naver": {
         "placeId": "1925656389",
@@ -643,7 +643,7 @@
         "kakaoUrl": "https://place.map.kakao.com/873475210",
         "address": "서울 서초구 강남대로 222-4"
       },
-      "ratingCheckedAt": "2026-12-10T21:19:56.981Z",
+      "ratingCheckedAt": "2026-12-11T18:17:48.347Z",
       "naverCheckedAt": "2026-12-05T10:53:18.512Z",
       "naver": {
         "placeId": "964119437",
@@ -1927,7 +1927,7 @@
         "kakaoUrl": "https://place.map.kakao.com/14659473",
         "address": "서울 강남구 강남대로 240"
       },
-      "ratingCheckedAt": "2026-12-10T21:20:16.012Z",
+      "ratingCheckedAt": "2026-12-11T18:17:59.961Z",
       "naverCheckedAt": "2026-12-05T10:56:02.026Z",
       "naver": {
         "placeId": "20652838",
@@ -1979,7 +1979,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1311036367",
         "address": "서울 서초구 강남대로43길 11"
       },
-      "ratingCheckedAt": "2026-12-10T21:20:17.891Z",
+      "ratingCheckedAt": "2026-12-11T18:18:01.742Z",
       "naverCheckedAt": "2026-12-05T10:56:08.757Z",
       "naver": {
         "placeId": "1798445957",
@@ -2708,7 +2708,7 @@
         "kakaoUrl": "https://place.map.kakao.com/10630917",
         "address": "서울 서초구 남부순환로 2640-11"
       },
-      "ratingCheckedAt": "2026-12-10T21:20:27.177Z",
+      "ratingCheckedAt": "2026-12-11T18:18:09.661Z",
       "naverCheckedAt": "2026-12-05T11:03:56.421Z",
       "naver": {
         "placeId": "19699783",
@@ -3166,7 +3166,7 @@
         "open": "11:00",
         "close": "23:00"
       },
-      "walkMeters": 348,
+      "walkMeters": 355,
       "location": {
         "lat": 37.48335443957676,
         "lng": 127.03619534668032
@@ -3483,7 +3483,7 @@
       },
       "walkMeters": 835,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-10T21:20:36.279Z",
+      "ratingCheckedAt": "2026-12-11T18:18:17.388Z",
       "naverCheckedAt": "2026-12-05T11:00:11.054Z",
       "naver": {
         "placeId": "1910073147",
@@ -3899,7 +3899,7 @@
         "kakaoUrl": "https://place.map.kakao.com/1868934600",
         "address": "서울 강남구 남부순환로365길 22"
       },
-      "ratingCheckedAt": "2026-12-10T21:20:40.837Z",
+      "ratingCheckedAt": "2026-12-11T18:18:21.370Z",
       "naverCheckedAt": "2026-12-05T11:00:45.266Z",
       "naver": {
         "placeId": "1017653627",
@@ -4243,7 +4243,7 @@
         "kakaoUrl": "https://place.map.kakao.com/96772273",
         "address": "서울 서초구 남부순환로350길 19-26"
       },
-      "ratingCheckedAt": "2026-12-10T21:20:47.105Z",
+      "ratingCheckedAt": "2026-12-11T18:18:26.578Z",
       "naver": {
         "placeId": "1788599337",
         "url": "https://map.naver.com/p/entry/place/1788599337"
@@ -4930,7 +4930,7 @@
           "일"
         ]
       },
-      "ratingCheckedAt": "2026-12-10T21:21:05.150Z",
+      "ratingCheckedAt": "2026-12-11T18:18:42.706Z",
       "place": {
         "kakaoId": "23985599",
         "kakaoUrl": "https://place.map.kakao.com/23985599",
@@ -5151,7 +5151,7 @@
         "placeId": "1889387567",
         "url": "https://map.naver.com/p/entry/place/1889387567"
       },
-      "ratingCheckedAt": "2026-12-10T21:21:08.261Z",
+      "ratingCheckedAt": "2026-12-11T18:18:45.602Z",
       "walkMeters": 678,
       "walkFromMap": true,
       "area": "양재",
@@ -5246,15 +5246,15 @@
       "walkMeters": 558,
       "walkMinutes": 7,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:18:13.372Z",
+      "ratingCheckedAt": "2026-12-11T18:18:47.825Z",
       "rating": {
         "score": 4.6,
         "count": 10,
         "source": "kakao",
         "url": "http://place.map.kakao.com/13293236",
-        "fetchedAt": "2026-12-04T03:18:13.372Z"
+        "fetchedAt": "2026-12-11T18:18:47.825Z"
       },
-      "naverCheckedAt": "2026-12-04T03:18:17.406Z",
+      "naverCheckedAt": "2026-12-11T18:18:52.070Z",
       "priceRange": "9,000원",
       "notes": "부대찌개 9,000 / 제육주물럭 9,000 · 11:30-23:00 · 도보 약 384m",
       "menu": [
@@ -5604,20 +5604,20 @@
         "kakaoUrl": "https://place.map.kakao.com/1391868748",
         "address": "서울 서초구 강남대로34길 43"
       },
-      "ratingCheckedAt": "2026-12-04T03:18:23.263Z",
+      "ratingCheckedAt": "2026-12-11T18:18:57.882Z",
       "rating": {
         "score": 4.8,
-        "count": 129,
+        "count": 130,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1391868748",
-        "fetchedAt": "2026-12-04T03:18:23.263Z"
+        "fetchedAt": "2026-12-11T18:18:57.882Z"
       },
-      "naverCheckedAt": "2026-12-04T03:18:27.383Z",
+      "naverCheckedAt": "2026-12-11T18:19:02.052Z",
       "naver": {
         "placeId": "1835295363",
         "url": "https://map.naver.com/p/entry/place/1835295363"
       },
-      "naverReviews": 1657,
+      "naverReviews": 1667,
       "naverScore": 4.91,
       "walkMinutes": 9,
       "walkFromMap": true
@@ -5663,7 +5663,7 @@
         "kakaoUrl": "https://place.map.kakao.com/332296816",
         "address": "서울 강남구 강남대로 240"
       },
-      "ratingCheckedAt": "2026-12-10T21:21:15.650Z",
+      "ratingCheckedAt": "2026-12-11T18:19:04.659Z",
       "naverCheckedAt": "2026-12-05T11:05:04.002Z",
       "naver": {
         "placeId": "1278613093",
@@ -5997,15 +5997,15 @@
       "walkMeters": 839,
       "walkMinutes": 10,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:18:33.942Z",
+      "ratingCheckedAt": "2026-12-11T18:19:08.418Z",
       "rating": {
         "score": 4.5,
         "count": 2,
         "source": "kakao",
         "url": "http://place.map.kakao.com/16328281",
-        "fetchedAt": "2026-12-04T03:18:33.942Z"
+        "fetchedAt": "2026-12-11T18:19:08.418Z"
       },
-      "naverCheckedAt": "2026-12-04T03:18:38.055Z",
+      "naverCheckedAt": "2026-12-11T18:19:12.581Z",
       "naver": {
         "placeId": "20366622",
         "url": "https://map.naver.com/p/entry/place/20366622"
@@ -6058,20 +6058,20 @@
       "walkMeters": 545,
       "walkMinutes": 7,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:18:46.981Z",
+      "ratingCheckedAt": "2026-12-11T18:19:21.767Z",
       "rating": {
         "score": 3.8,
         "count": 17,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1212385345",
-        "fetchedAt": "2026-12-04T03:18:46.981Z"
+        "fetchedAt": "2026-12-11T18:19:21.767Z"
       },
-      "naverCheckedAt": "2026-12-04T03:18:51.193Z",
+      "naverCheckedAt": "2026-12-11T18:19:25.805Z",
       "naver": {
         "placeId": "1691633569",
         "url": "https://map.naver.com/p/entry/place/1691633569"
       },
-      "naverReviews": 147,
+      "naverReviews": 148,
       "hours": {
         "open": "17:00",
         "close": "23:00",
@@ -6236,16 +6236,16 @@
       "walkMeters": 700,
       "walkMinutes": 9,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-04T03:18:54.326Z",
+      "ratingCheckedAt": "2026-12-11T18:19:29.159Z",
       "rating": {
         "score": 3.7,
         "count": 9,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1934460560",
-        "fetchedAt": "2026-12-04T03:18:54.326Z"
+        "fetchedAt": "2026-12-11T18:19:29.159Z"
       },
-      "naverCheckedAt": "2026-12-04T03:18:58.274Z",
-      "naverReviews": 1346,
+      "naverCheckedAt": "2026-12-11T18:19:33.367Z",
+      "naverReviews": 1353,
       "hours": {
         "open": "10:30",
         "close": "22:00",
@@ -6301,7 +6301,7 @@
       },
       "walkMeters": 289,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-10T21:21:29.720Z",
+      "ratingCheckedAt": "2026-12-11T18:19:35.258Z",
       "naverCheckedAt": "2026-12-07T17:33:28.989Z",
       "naver": {
         "placeId": "1733030490",
@@ -6347,20 +6347,20 @@
       },
       "walkMeters": 882,
       "walkMinutes": 11,
-      "ratingCheckedAt": "2026-12-04T03:19:02.273Z",
+      "ratingCheckedAt": "2026-12-11T18:19:37.636Z",
       "rating": {
-        "score": 4,
+        "score": 4.1,
         "count": 57,
         "source": "kakao",
         "url": "http://place.map.kakao.com/16992549",
-        "fetchedAt": "2026-12-04T03:19:02.273Z"
+        "fetchedAt": "2026-12-11T18:19:37.636Z"
       },
-      "naverCheckedAt": "2026-12-04T03:19:06.196Z",
+      "naverCheckedAt": "2026-12-11T18:19:41.614Z",
       "naver": {
         "placeId": "1087115109",
         "url": "https://map.naver.com/p/entry/place/1087115109"
       },
-      "naverReviews": 1667,
+      "naverReviews": 1668,
       "hours": {
         "open": "08:00",
         "close": "22:30"
@@ -6394,15 +6394,15 @@
       "walkMeters": 291,
       "walkMinutes": 4,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:19:08.444Z",
+      "ratingCheckedAt": "2026-12-11T18:19:43.769Z",
       "rating": {
         "score": 2.1,
         "count": 20,
         "source": "kakao",
         "url": "http://place.map.kakao.com/14503487",
-        "fetchedAt": "2026-12-04T03:19:08.444Z"
+        "fetchedAt": "2026-12-11T18:19:43.769Z"
       },
-      "naverCheckedAt": "2026-12-04T03:19:12.474Z",
+      "naverCheckedAt": "2026-12-11T18:19:47.704Z",
       "naver": {
         "placeId": "1154400830",
         "url": "https://map.naver.com/p/entry/place/1154400830"
@@ -6488,8 +6488,8 @@
       },
       "walkMeters": 822,
       "walkMinutes": 10,
-      "ratingCheckedAt": "2026-12-10T21:21:42.754Z",
-      "naverCheckedAt": "2026-12-04T03:19:26.729Z"
+      "ratingCheckedAt": "2026-12-11T18:19:57.878Z",
+      "naverCheckedAt": "2026-12-11T18:20:01.907Z"
     },
     {
       "slug": "kakao-1725027508",
@@ -6519,15 +6519,15 @@
       "walkMeters": 974,
       "walkMinutes": 12,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:19:28.703Z",
+      "ratingCheckedAt": "2026-12-11T18:20:04.123Z",
       "rating": {
         "score": 1.8,
         "count": 6,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1725027508",
-        "fetchedAt": "2026-12-04T03:19:28.703Z"
+        "fetchedAt": "2026-12-11T18:20:04.123Z"
       },
-      "naverCheckedAt": "2026-12-04T03:19:32.609Z",
+      "naverCheckedAt": "2026-12-11T18:20:08.089Z",
       "naver": {
         "placeId": "1631246639",
         "url": "https://map.naver.com/p/entry/place/1631246639"
@@ -6583,14 +6583,14 @@
         "placeId": "1987901281",
         "url": "https://map.naver.com/p/entry/place/1987901281"
       },
-      "naverReviews": 167,
+      "naverReviews": 169,
       "naverScore": 4.9,
       "collections": [
         "저장 많은 한우 오마카세 100선"
       ],
       "walkMeters": 646,
       "walkMinutes": 8,
-      "naverCheckedAt": "2026-12-04T03:19:37.717Z"
+      "naverCheckedAt": "2026-12-11T18:20:13.431Z"
     },
     {
       "slug": "더대박칼국수",
@@ -6678,16 +6678,16 @@
       },
       "walkMeters": 998,
       "walkMinutes": 12,
-      "ratingCheckedAt": "2026-12-04T03:19:40.228Z",
+      "ratingCheckedAt": "2026-12-11T18:20:16.392Z",
       "rating": {
         "score": 3.1,
         "count": 21,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1690597150",
-        "fetchedAt": "2026-12-04T03:19:40.228Z"
+        "fetchedAt": "2026-12-11T18:20:16.392Z"
       },
-      "naverCheckedAt": "2026-12-04T03:19:44.149Z",
-      "naverReviews": 1181,
+      "naverCheckedAt": "2026-12-11T18:20:20.428Z",
+      "naverReviews": 1198,
       "hours": {
         "open": "11:30",
         "close": "22:00",
@@ -6744,15 +6744,15 @@
       },
       "walkMeters": 911,
       "walkMinutes": 11,
-      "ratingCheckedAt": "2026-12-04T03:19:46.234Z",
+      "ratingCheckedAt": "2026-12-11T18:20:22.458Z",
       "rating": {
         "score": 3.1,
         "count": 14,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1444073007",
-        "fetchedAt": "2026-12-04T03:19:46.234Z"
+        "fetchedAt": "2026-12-11T18:20:22.458Z"
       },
-      "naverCheckedAt": "2026-12-04T03:19:50.239Z",
+      "naverCheckedAt": "2026-12-11T18:20:26.598Z",
       "naverReviews": 102,
       "hours": {
         "open": "11:30",
@@ -7057,15 +7057,15 @@
       "walkMeters": 652,
       "walkMinutes": 8,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-04T03:19:54.231Z",
+      "ratingCheckedAt": "2026-12-11T18:20:30.929Z",
       "rating": {
         "score": 3.7,
         "count": 15,
         "source": "kakao",
         "url": "http://place.map.kakao.com/26573079",
-        "fetchedAt": "2026-12-04T03:19:54.231Z"
+        "fetchedAt": "2026-12-11T18:20:30.929Z"
       },
-      "naverCheckedAt": "2026-12-04T03:19:58.235Z"
+      "naverCheckedAt": "2026-12-11T18:20:35.116Z"
     },
     {
       "slug": "로마옥-도곡",
@@ -7158,8 +7158,8 @@
       "walkMeters": 859,
       "walkMinutes": 11,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-10T21:21:48.086Z",
-      "naverCheckedAt": "2026-12-04T03:20:04.817Z",
+      "ratingCheckedAt": "2026-12-11T18:20:37.661Z",
+      "naverCheckedAt": "2026-12-11T18:20:41.834Z",
       "naver": {
         "placeId": "1528536629",
         "url": "https://map.naver.com/p/entry/place/1528536629"
@@ -7218,15 +7218,15 @@
         "kakaoUrl": "https://place.map.kakao.com/1041362072",
         "address": "서울 강남구 남부순환로 2726"
       },
-      "ratingCheckedAt": "2026-12-04T03:20:07.057Z",
+      "ratingCheckedAt": "2026-12-11T18:20:44.025Z",
       "rating": {
         "score": 3,
         "count": 54,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1041362072",
-        "fetchedAt": "2026-12-04T03:20:07.057Z"
+        "fetchedAt": "2026-12-11T18:20:44.025Z"
       },
-      "naverCheckedAt": "2026-12-04T03:20:11.209Z"
+      "naverCheckedAt": "2026-12-11T18:20:48.082Z"
     },
     {
       "slug": "멘츠루-양재점",
@@ -7333,7 +7333,7 @@
       },
       "walkMeters": 490,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-10T21:21:49.909Z",
+      "ratingCheckedAt": "2026-12-11T18:20:50.749Z",
       "naverCheckedAt": "2026-12-05T11:06:54.685Z",
       "walkMinutes": 8
     },
@@ -7479,20 +7479,20 @@
       },
       "walkMeters": 591,
       "walkMinutes": 7,
-      "ratingCheckedAt": "2026-12-04T03:20:17.396Z",
+      "ratingCheckedAt": "2026-12-11T18:20:54.625Z",
       "rating": {
         "score": 4.5,
-        "count": 432,
+        "count": 433,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1391619096",
-        "fetchedAt": "2026-12-04T03:20:17.396Z"
+        "fetchedAt": "2026-12-11T18:20:54.625Z"
       },
-      "naverCheckedAt": "2026-12-04T03:20:21.454Z",
+      "naverCheckedAt": "2026-12-11T18:20:58.640Z",
       "naver": {
         "placeId": "33964233",
         "url": "https://map.naver.com/p/entry/place/33964233"
       },
-      "naverReviews": 6072,
+      "naverReviews": 6073,
       "naverScore": 4.7,
       "hours": {
         "open": "11:00",
@@ -7657,7 +7657,7 @@
         "placeId": "1262599736",
         "url": "https://map.naver.com/p/entry/place/1262599736"
       },
-      "naverReviews": 1352,
+      "naverReviews": 1358,
       "naverScore": 4.81,
       "collections": [
         "저장 많은 재즈바 50선"
@@ -7669,15 +7669,15 @@
         "kakaoUrl": "https://place.map.kakao.com/1101448385",
         "address": "서울 강남구 논현로63길 69"
       },
-      "ratingCheckedAt": "2026-12-04T03:20:24.971Z",
+      "ratingCheckedAt": "2026-12-11T18:21:02.417Z",
       "rating": {
         "score": 4.8,
-        "count": 882,
+        "count": 893,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1101448385",
-        "fetchedAt": "2026-12-04T03:20:24.971Z"
+        "fetchedAt": "2026-12-11T18:21:02.417Z"
       },
-      "naverCheckedAt": "2026-12-04T03:20:28.994Z"
+      "naverCheckedAt": "2026-12-11T18:21:06.427Z"
     },
     {
       "slug": "산들해-양재점",
@@ -7980,9 +7980,9 @@
       },
       "walkMeters": 857,
       "walkMinutes": 11,
-      "ratingCheckedAt": "2026-12-10T21:21:55.902Z",
-      "naverCheckedAt": "2026-12-04T03:20:36.981Z",
-      "naverReviews": 1569,
+      "ratingCheckedAt": "2026-12-11T18:21:10.097Z",
+      "naverCheckedAt": "2026-12-11T18:21:14.187Z",
+      "naverReviews": 1583,
       "naverScore": 4.95,
       "hours": {
         "open": "09:00",
@@ -8035,20 +8035,20 @@
       "walkMeters": 691,
       "walkMinutes": 9,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:20:39.284Z",
+      "ratingCheckedAt": "2026-12-11T18:21:16.477Z",
       "rating": {
         "score": 4.7,
         "count": 15,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1499378367",
-        "fetchedAt": "2026-12-04T03:20:39.284Z"
+        "fetchedAt": "2026-12-11T18:21:16.477Z"
       },
-      "naverCheckedAt": "2026-12-04T03:20:43.389Z",
+      "naverCheckedAt": "2026-12-11T18:21:20.545Z",
       "naver": {
         "placeId": "1810726526",
         "url": "https://map.naver.com/p/entry/place/1810726526"
       },
-      "naverReviews": 2070,
+      "naverReviews": 2128,
       "naverScore": 4.93,
       "hours": {
         "open": "11:00",
@@ -8119,15 +8119,15 @@
         "kakaoUrl": "https://place.map.kakao.com/1521608712",
         "address": "서울 서초구 강남대로30길 65"
       },
-      "ratingCheckedAt": "2026-12-04T03:20:45.484Z",
+      "ratingCheckedAt": "2026-12-11T18:21:22.719Z",
       "rating": {
         "score": 4.2,
         "count": 49,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1521608712",
-        "fetchedAt": "2026-12-04T03:20:45.484Z"
+        "fetchedAt": "2026-12-11T18:21:22.719Z"
       },
-      "naverCheckedAt": "2026-12-04T03:20:49.573Z"
+      "naverCheckedAt": "2026-12-11T18:21:26.766Z"
     },
     {
       "slug": "순대일번지-양재점",
@@ -8218,15 +8218,15 @@
       "walkMeters": 663,
       "walkMinutes": 8,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:20:52.458Z",
+      "ratingCheckedAt": "2026-12-11T18:21:29.806Z",
       "rating": {
         "score": 3.6,
         "count": 22,
         "source": "kakao",
         "url": "http://place.map.kakao.com/2144615451",
-        "fetchedAt": "2026-12-04T03:20:52.458Z"
+        "fetchedAt": "2026-12-11T18:21:29.806Z"
       },
-      "naverCheckedAt": "2026-12-04T03:20:56.440Z",
+      "naverCheckedAt": "2026-12-11T18:21:33.959Z",
       "naver": {
         "placeId": "11728489",
         "url": "https://map.naver.com/p/entry/place/11728489"
@@ -8345,9 +8345,9 @@
         "count": 25,
         "source": "kakao",
         "url": "https://place.map.kakao.com/24374990",
-        "fetchedAt": "2026-12-04T03:20:59.250Z"
+        "fetchedAt": "2026-12-11T18:21:37.117Z"
       },
-      "naverReviews": 1556,
+      "naverReviews": 1559,
       "naverScore": 4.69,
       "collections": [
         "Sikr",
@@ -8355,8 +8355,8 @@
       ],
       "walkMeters": 350,
       "walkMinutes": 4,
-      "ratingCheckedAt": "2026-12-04T03:20:59.250Z",
-      "naverCheckedAt": "2026-12-04T03:21:03.350Z",
+      "ratingCheckedAt": "2026-12-11T18:21:37.117Z",
+      "naverCheckedAt": "2026-12-11T18:21:41.290Z",
       "hours": {
         "open": "17:00",
         "close": "02:00"
@@ -8484,7 +8484,7 @@
         "count": 30,
         "source": "kakao",
         "url": "https://place.map.kakao.com/25548284",
-        "fetchedAt": "2026-12-04T03:21:06.272Z"
+        "fetchedAt": "2026-12-11T18:21:44.319Z"
       },
       "naverReviews": 407,
       "collections": [
@@ -8492,8 +8492,8 @@
       ],
       "walkMeters": 244,
       "walkMinutes": 3,
-      "ratingCheckedAt": "2026-12-04T03:21:06.272Z",
-      "naverCheckedAt": "2026-12-04T03:21:10.381Z"
+      "ratingCheckedAt": "2026-12-11T18:21:44.319Z",
+      "naverCheckedAt": "2026-12-11T18:21:48.355Z"
     },
     {
       "slug": "양재-오제섞어-양재본점",
@@ -8679,21 +8679,21 @@
         "kakaoUrl": "https://place.map.kakao.com/2091770834"
       },
       "rating": {
-        "score": 4.4,
-        "count": 8,
+        "score": 4.3,
+        "count": 9,
         "source": "kakao",
         "url": "https://place.map.kakao.com/2091770834",
-        "fetchedAt": "2026-12-04T03:21:13.324Z"
+        "fetchedAt": "2026-12-11T18:21:51.815Z"
       },
-      "naverReviews": 902,
+      "naverReviews": 903,
       "collections": [
         "Sikr",
         "맛준 맛집"
       ],
       "walkMeters": 144,
       "walkMinutes": 2,
-      "ratingCheckedAt": "2026-12-04T03:21:13.324Z",
-      "naverCheckedAt": "2026-12-04T03:21:17.381Z"
+      "ratingCheckedAt": "2026-12-11T18:21:51.815Z",
+      "naverCheckedAt": "2026-12-11T18:21:56.078Z"
     },
     {
       "slug": "양재카츠",
@@ -8780,21 +8780,21 @@
       "walkMeters": 793,
       "walkMinutes": 10,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-04T03:21:20.378Z",
+      "ratingCheckedAt": "2026-12-11T18:21:59.185Z",
       "rating": {
-        "score": 3.9,
-        "count": 19,
+        "score": 4,
+        "count": 20,
         "source": "kakao",
         "url": "http://place.map.kakao.com/11957716",
-        "fetchedAt": "2026-12-04T03:21:20.378Z"
+        "fetchedAt": "2026-12-11T18:21:59.185Z"
       },
-      "naverCheckedAt": "2026-12-04T03:21:24.476Z",
+      "naverCheckedAt": "2026-12-11T18:22:03.344Z",
       "naver": {
         "placeId": "31564605",
         "url": "https://map.naver.com/p/entry/place/31564605"
       },
-      "naverReviews": 158,
-      "naverScore": 4.27,
+      "naverReviews": 159,
+      "naverScore": 4.28,
       "hours": {
         "open": "11:30",
         "close": "22:00",
@@ -8913,7 +8913,7 @@
         "count": 26,
         "source": "kakao",
         "url": "https://place.map.kakao.com/16764761",
-        "fetchedAt": "2026-12-04T03:21:27.399Z"
+        "fetchedAt": "2026-12-11T18:22:06.626Z"
       },
       "naverReviews": 211,
       "naverScore": 4.49,
@@ -8922,8 +8922,8 @@
       ],
       "walkMeters": 232,
       "walkMinutes": 3,
-      "ratingCheckedAt": "2026-12-04T03:21:27.399Z",
-      "naverCheckedAt": "2026-12-04T03:21:31.351Z"
+      "ratingCheckedAt": "2026-12-11T18:22:06.626Z",
+      "naverCheckedAt": "2026-12-11T18:22:10.784Z"
     },
     {
       "slug": "용짜장",
@@ -9003,20 +9003,20 @@
       "walkMeters": 734,
       "walkMinutes": 9,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-04T03:21:41.056Z",
+      "ratingCheckedAt": "2026-12-11T18:22:20.864Z",
       "rating": {
         "score": 3.9,
-        "count": 58,
+        "count": 59,
         "source": "kakao",
         "url": "http://place.map.kakao.com/965790489",
-        "fetchedAt": "2026-12-04T03:21:41.056Z"
+        "fetchedAt": "2026-12-11T18:22:20.864Z"
       },
-      "naverCheckedAt": "2026-12-04T03:21:45.124Z",
+      "naverCheckedAt": "2026-12-11T18:22:24.972Z",
       "naver": {
         "placeId": "1844287681",
         "url": "https://map.naver.com/p/entry/place/1844287681"
       },
-      "naverReviews": 290,
+      "naverReviews": 291,
       "hours": {
         "open": "11:30",
         "close": "22:00",
@@ -9052,15 +9052,15 @@
       "walkMeters": 686,
       "walkMinutes": 9,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:21:47.131Z",
+      "ratingCheckedAt": "2026-12-11T18:22:27.310Z",
       "rating": {
         "score": 4.5,
         "count": 16,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1125532774",
-        "fetchedAt": "2026-12-04T03:21:47.131Z"
+        "fetchedAt": "2026-12-11T18:22:27.310Z"
       },
-      "naverCheckedAt": "2026-12-04T03:21:51.123Z",
+      "naverCheckedAt": "2026-12-11T18:22:31.329Z",
       "naver": {
         "placeId": "1425076943",
         "url": "https://map.naver.com/p/entry/place/1425076943"
@@ -9103,16 +9103,16 @@
       },
       "walkMeters": 215,
       "walkMinutes": 3,
-      "ratingCheckedAt": "2026-12-04T03:21:53.339Z",
+      "ratingCheckedAt": "2026-12-11T18:22:33.674Z",
       "rating": {
         "score": 3.2,
         "count": 53,
         "source": "kakao",
         "url": "http://place.map.kakao.com/715200927",
-        "fetchedAt": "2026-12-04T03:21:53.339Z"
+        "fetchedAt": "2026-12-11T18:22:33.674Z"
       },
-      "naverCheckedAt": "2026-12-04T03:21:57.439Z",
-      "naverReviews": 3750,
+      "naverCheckedAt": "2026-12-11T18:22:37.876Z",
+      "naverReviews": 3795,
       "naverScore": 4.84,
       "hours": {
         "open": "11:30",
@@ -9167,21 +9167,21 @@
       "walkMeters": 784,
       "walkMinutes": 10,
       "category": "샐러드",
-      "ratingCheckedAt": "2026-12-04T03:21:59.703Z",
+      "ratingCheckedAt": "2026-12-11T18:22:40.097Z",
       "rating": {
         "score": 3.7,
         "count": 32,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1701193614",
-        "fetchedAt": "2026-12-04T03:21:59.703Z"
+        "fetchedAt": "2026-12-11T18:22:40.097Z"
       },
-      "naverCheckedAt": "2026-12-04T03:22:03.656Z",
+      "naverCheckedAt": "2026-12-11T18:22:44.119Z",
       "naver": {
         "placeId": "1064965916",
         "url": "https://map.naver.com/p/entry/place/1064965916"
       },
-      "naverReviews": 1640,
-      "naverScore": 4.85,
+      "naverReviews": 1649,
+      "naverScore": 4.84,
       "hours": {
         "open": "11:30",
         "close": "21:00",
@@ -9220,15 +9220,15 @@
       "walkMeters": 640,
       "walkMinutes": 8,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-04T03:22:05.702Z",
+      "ratingCheckedAt": "2026-12-11T18:22:46.319Z",
       "rating": {
         "score": 5,
         "count": 3,
         "source": "kakao",
         "url": "http://place.map.kakao.com/895068966",
-        "fetchedAt": "2026-12-04T03:22:05.702Z"
+        "fetchedAt": "2026-12-11T18:22:46.319Z"
       },
-      "naverCheckedAt": "2026-12-04T03:22:09.744Z",
+      "naverCheckedAt": "2026-12-11T18:22:50.480Z",
       "naver": {
         "placeId": "36836424",
         "url": "https://map.naver.com/p/entry/place/36836424"
@@ -9269,15 +9269,15 @@
       "walkMeters": 160,
       "walkMinutes": 2,
       "category": "주점",
-      "ratingCheckedAt": "2026-12-04T03:22:11.476Z",
+      "ratingCheckedAt": "2026-12-11T18:22:52.287Z",
       "rating": {
         "score": 5,
         "count": 1,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1141880063",
-        "fetchedAt": "2026-12-04T03:22:11.476Z"
+        "fetchedAt": "2026-12-11T18:22:52.287Z"
       },
-      "naverCheckedAt": "2026-12-04T03:22:15.434Z",
+      "naverCheckedAt": "2026-12-11T18:22:56.225Z",
       "naver": {
         "placeId": "1941002384",
         "url": "https://map.naver.com/p/entry/place/1941002384"
@@ -9323,7 +9323,7 @@
         "kakaoUrl": "https://place.map.kakao.com/27322618",
         "address": "서울 서초구 남부순환로350길 36"
       },
-      "walkMeters": 345,
+      "walkMeters": 351,
       "walkFromMap": true,
       "ratingCheckedAt": "2026-12-07T17:34:55.533Z",
       "rating": {
@@ -9390,7 +9390,7 @@
         "placeId": "31600260",
         "url": "https://map.naver.com/p/entry/place/31600260"
       },
-      "naverReviews": 830,
+      "naverReviews": 831,
       "collections": [
         "저장 많은 솥밥 파는 집 100선"
       ],
@@ -9401,15 +9401,15 @@
         "kakaoUrl": "https://place.map.kakao.com/19215962",
         "address": "서울 강남구 강남대로42길 13"
       },
-      "ratingCheckedAt": "2026-12-04T03:22:25.185Z",
+      "ratingCheckedAt": "2026-12-11T18:23:06.287Z",
       "rating": {
         "score": 3.2,
         "count": 57,
         "source": "kakao",
         "url": "https://place.map.kakao.com/19215962",
-        "fetchedAt": "2026-12-04T03:22:25.185Z"
+        "fetchedAt": "2026-12-11T18:23:06.287Z"
       },
-      "naverCheckedAt": "2026-12-04T03:22:29.262Z"
+      "naverCheckedAt": "2026-12-11T18:23:10.427Z"
     },
     {
       "slug": "전주-콩뿌리-콩나물국밥-도곡점",
@@ -9505,15 +9505,15 @@
       "walkMeters": 916,
       "walkMinutes": 11,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:22:32.169Z",
+      "ratingCheckedAt": "2026-12-11T18:23:13.510Z",
       "rating": {
         "score": 2.9,
         "count": 34,
         "source": "kakao",
         "url": "http://place.map.kakao.com/176494232",
-        "fetchedAt": "2026-12-04T03:22:32.169Z"
+        "fetchedAt": "2026-12-11T18:23:13.510Z"
       },
-      "naverCheckedAt": "2026-12-04T03:22:36.057Z",
+      "naverCheckedAt": "2026-12-11T18:23:17.460Z",
       "hours": {
         "open": "11:00",
         "close": "21:00",
@@ -9610,15 +9610,15 @@
       },
       "walkMeters": 953,
       "walkMinutes": 12,
-      "ratingCheckedAt": "2026-12-04T03:22:38.912Z",
+      "ratingCheckedAt": "2026-12-11T18:23:20.459Z",
       "rating": {
         "score": 2.3,
         "count": 3,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1871520041",
-        "fetchedAt": "2026-12-04T03:22:38.912Z"
+        "fetchedAt": "2026-12-11T18:23:20.459Z"
       },
-      "naverCheckedAt": "2026-12-04T03:22:43.071Z",
+      "naverCheckedAt": "2026-12-11T18:23:24.468Z",
       "naverReviews": 683,
       "hours": {
         "open": "10:30",
@@ -9675,15 +9675,15 @@
       },
       "walkMeters": 506,
       "walkMinutes": 6,
-      "ratingCheckedAt": "2026-12-04T03:22:45.200Z",
+      "ratingCheckedAt": "2026-12-11T18:23:26.611Z",
       "rating": {
         "score": 4.3,
         "count": 50,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1535590826",
-        "fetchedAt": "2026-12-04T03:22:45.200Z"
+        "fetchedAt": "2026-12-11T18:23:26.611Z"
       },
-      "naverCheckedAt": "2026-12-04T03:22:49.161Z",
+      "naverCheckedAt": "2026-12-11T18:23:30.753Z",
       "hours": {
         "open": "11:00",
         "close": "23:00",
@@ -9744,15 +9744,15 @@
       "walkMeters": 914,
       "walkMinutes": 11,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:22:51.318Z",
+      "ratingCheckedAt": "2026-12-11T18:23:33.110Z",
       "rating": {
         "score": 4.7,
-        "count": 26,
+        "count": 27,
         "source": "kakao",
         "url": "http://place.map.kakao.com/714973826",
-        "fetchedAt": "2026-12-04T03:22:51.318Z"
+        "fetchedAt": "2026-12-11T18:23:33.110Z"
       },
-      "naverCheckedAt": "2026-12-04T03:22:55.312Z",
+      "naverCheckedAt": "2026-12-11T18:23:37.426Z",
       "hours": {
         "open": "11:00",
         "close": "23:00",
@@ -10055,7 +10055,7 @@
         "placeId": "1517334297",
         "url": "https://map.naver.com/p/entry/place/1517334297"
       },
-      "naverReviews": 1489,
+      "naverReviews": 1490,
       "naverScore": 4.49,
       "walkMeters": 827,
       "walkMinutes": 10,
@@ -10064,15 +10064,15 @@
         "kakaoUrl": "https://place.map.kakao.com/224156084",
         "address": "서울 강남구 도곡로3길 26"
       },
-      "ratingCheckedAt": "2026-12-04T03:22:59.913Z",
+      "ratingCheckedAt": "2026-12-11T18:23:42.390Z",
       "rating": {
         "score": 4.3,
         "count": 11,
         "source": "kakao",
         "url": "https://place.map.kakao.com/224156084",
-        "fetchedAt": "2026-12-04T03:22:59.913Z"
+        "fetchedAt": "2026-12-11T18:23:42.390Z"
       },
-      "naverCheckedAt": "2026-12-04T03:23:04.134Z"
+      "naverCheckedAt": "2026-12-11T18:23:46.414Z"
     },
     {
       "slug": "코시",
@@ -10218,15 +10218,15 @@
       "walkMeters": 848,
       "walkMinutes": 11,
       "category": "일식",
-      "ratingCheckedAt": "2026-12-04T03:23:07.604Z",
+      "ratingCheckedAt": "2026-12-11T18:23:49.906Z",
       "rating": {
         "score": 4.5,
         "count": 17,
         "source": "kakao",
         "url": "http://place.map.kakao.com/974101487",
-        "fetchedAt": "2026-12-04T03:23:07.604Z"
+        "fetchedAt": "2026-12-11T18:23:49.906Z"
       },
-      "naverCheckedAt": "2026-12-04T03:23:11.567Z",
+      "naverCheckedAt": "2026-12-11T18:23:53.928Z",
       "naver": {
         "placeId": "1147649890",
         "url": "https://map.naver.com/p/entry/place/1147649890"
@@ -10298,15 +10298,15 @@
         "kakaoUrl": "https://place.map.kakao.com/15615201",
         "address": "서울 서초구 양재천로 115"
       },
-      "ratingCheckedAt": "2026-12-04T03:23:13.617Z",
+      "ratingCheckedAt": "2026-12-11T18:23:56.295Z",
       "rating": {
         "score": 4.3,
         "count": 48,
         "source": "kakao",
         "url": "https://place.map.kakao.com/15615201",
-        "fetchedAt": "2026-12-04T03:23:13.617Z"
+        "fetchedAt": "2026-12-11T18:23:56.295Z"
       },
-      "naverCheckedAt": "2026-12-04T03:23:17.609Z"
+      "naverCheckedAt": "2026-12-11T18:24:00.324Z"
     },
     {
       "slug": "kakao-357638639",
@@ -10336,21 +10336,21 @@
       "walkMeters": 402,
       "walkMinutes": 5,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:23:19.664Z",
+      "ratingCheckedAt": "2026-12-11T18:24:02.364Z",
       "rating": {
         "score": 4.8,
         "count": 6,
         "source": "kakao",
         "url": "http://place.map.kakao.com/357638639",
-        "fetchedAt": "2026-12-04T03:23:19.664Z"
+        "fetchedAt": "2026-12-11T18:24:02.364Z"
       },
-      "naverCheckedAt": "2026-12-04T03:23:23.676Z",
+      "naverCheckedAt": "2026-12-11T18:24:06.410Z",
       "naver": {
         "placeId": "1275748606",
         "url": "https://map.naver.com/p/entry/place/1275748606"
       },
-      "naverReviews": 458,
-      "naverScore": 4.98,
+      "naverReviews": 474,
+      "naverScore": 4.99,
       "hours": {
         "open": "11:00",
         "close": "21:30",
@@ -10643,15 +10643,15 @@
       "walkMeters": 657,
       "walkMinutes": 8,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:23:27.504Z",
+      "ratingCheckedAt": "2026-12-11T18:24:10.493Z",
       "rating": {
         "score": 4.2,
         "count": 6,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1139858709",
-        "fetchedAt": "2026-12-04T03:23:27.504Z"
+        "fetchedAt": "2026-12-11T18:24:10.493Z"
       },
-      "naverCheckedAt": "2026-12-04T03:23:31.664Z"
+      "naverCheckedAt": "2026-12-11T18:24:14.469Z"
     },
     {
       "slug": "한양돈까스",
@@ -10750,7 +10750,7 @@
       },
       "walkMeters": 214,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-10T21:22:25.254Z",
+      "ratingCheckedAt": "2026-12-11T18:24:16.841Z",
       "naverCheckedAt": "2026-12-07T17:35:38.447Z",
       "naver": {
         "placeId": "1044144861",
@@ -10819,7 +10819,7 @@
         "count": 22,
         "source": "kakao",
         "url": "https://place.map.kakao.com/26895379",
-        "fetchedAt": "2026-12-04T03:23:44.309Z"
+        "fetchedAt": "2026-12-11T18:24:27.148Z"
       },
       "naverReviews": 115,
       "collections": [
@@ -10827,8 +10827,8 @@
       ],
       "walkMeters": 573,
       "walkMinutes": 7,
-      "ratingCheckedAt": "2026-12-04T03:23:44.309Z",
-      "naverCheckedAt": "2026-12-04T03:23:48.392Z",
+      "ratingCheckedAt": "2026-12-11T18:24:27.148Z",
+      "naverCheckedAt": "2026-12-11T18:24:31.311Z",
       "naverScore": 4.44
     },
     {
@@ -10862,15 +10862,15 @@
       "walkMeters": 995,
       "walkMinutes": 12,
       "category": "한식",
-      "ratingCheckedAt": "2026-12-04T03:23:50.449Z",
+      "ratingCheckedAt": "2026-12-11T18:24:33.490Z",
       "rating": {
         "score": 4.8,
         "count": 17,
         "source": "kakao",
         "url": "http://place.map.kakao.com/992744154",
-        "fetchedAt": "2026-12-04T03:23:50.449Z"
+        "fetchedAt": "2026-12-11T18:24:33.490Z"
       },
-      "naverCheckedAt": "2026-12-04T03:23:54.474Z",
+      "naverCheckedAt": "2026-12-11T18:24:37.555Z",
       "naverReviews": 979,
       "naverScore": 4.79,
       "hours": {
@@ -10923,17 +10923,17 @@
       },
       "walkMeters": 723,
       "walkMinutes": 9,
-      "ratingCheckedAt": "2026-12-04T03:23:56.635Z",
+      "ratingCheckedAt": "2026-12-11T18:24:40.004Z",
       "rating": {
         "score": 3.6,
-        "count": 18,
+        "count": 19,
         "source": "kakao",
         "url": "http://place.map.kakao.com/700049434",
-        "fetchedAt": "2026-12-04T03:23:56.635Z"
+        "fetchedAt": "2026-12-11T18:24:40.004Z"
       },
-      "naverCheckedAt": "2026-12-04T03:24:00.595Z",
-      "naverReviews": 5644,
-      "naverScore": 4.89,
+      "naverCheckedAt": "2026-12-11T18:24:44.010Z",
+      "naverReviews": 5689,
+      "naverScore": 4.9,
       "hours": {
         "open": "10:00",
         "close": "22:00"
@@ -10993,7 +10993,7 @@
       },
       "walkMeters": 780,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-10T21:22:36.192Z",
+      "ratingCheckedAt": "2026-12-11T18:24:45.919Z",
       "naverCheckedAt": "2026-12-07T17:35:52.122Z",
       "naver": {
         "placeId": "1123021012",
@@ -11058,10 +11058,10 @@
       },
       "rating": {
         "score": 3.2,
-        "count": 129,
+        "count": 130,
         "source": "kakao",
         "url": "https://place.map.kakao.com/15862367",
-        "fetchedAt": "2026-12-04T03:24:04.793Z"
+        "fetchedAt": "2026-12-11T18:24:48.340Z"
       },
       "naverReviews": 891,
       "naverScore": 4.39,
@@ -11071,8 +11071,8 @@
       ],
       "walkMeters": 471,
       "walkMinutes": 6,
-      "ratingCheckedAt": "2026-12-04T03:24:04.793Z",
-      "naverCheckedAt": "2026-12-04T03:24:08.764Z"
+      "ratingCheckedAt": "2026-12-11T18:24:48.340Z",
+      "naverCheckedAt": "2026-12-11T18:24:52.353Z"
     },
     {
       "slug": "kakao-1625504597",
@@ -11102,15 +11102,15 @@
       "walkMeters": 799,
       "walkMinutes": 10,
       "category": "양식",
-      "ratingCheckedAt": "2026-12-04T03:24:10.848Z",
+      "ratingCheckedAt": "2026-12-11T18:24:54.713Z",
       "rating": {
         "score": 5,
-        "count": 23,
+        "count": 24,
         "source": "kakao",
         "url": "http://place.map.kakao.com/1625504597",
-        "fetchedAt": "2026-12-04T03:24:10.848Z"
+        "fetchedAt": "2026-12-11T18:24:54.713Z"
       },
-      "naverCheckedAt": "2026-12-04T03:24:15.064Z",
+      "naverCheckedAt": "2026-12-11T18:24:58.860Z",
       "naver": {
         "placeId": "1091992458",
         "url": "https://map.naver.com/p/entry/place/1091992458"
