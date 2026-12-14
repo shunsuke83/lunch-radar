@@ -268,9 +268,10 @@ export function themeOptions(restaurants: Restaurant[]): ThemeOption[] {
 function matchesThemeDef(r: Restaurant, def: ThemeDef): boolean {
   if (def.categories && !def.categories.includes(r.category ?? "")) return false;
   if (def.keywords?.length) {
+    const tags = r.tags ?? [];
     const fields = def.coreOnly
-      ? [r.name, r.subcategory, ...r.tags]
-      : [r.name, r.subcategory, ...r.tags, ...(r.menu ?? []).map((m) => m.name)];
+      ? [r.name, r.subcategory, ...tags]
+      : [r.name, r.subcategory, ...tags, ...(r.menu ?? []).map((m) => m.name)];
     const hay = fields.filter(Boolean).join(" ");
     if (def.keywords.some((k) => hay.includes(k))) return true;
   }
@@ -550,7 +551,7 @@ export function filterRestaurants(
       if (!(r.area ?? "").toLowerCase().includes(area)) return false;
     }
     if (tag && tag !== "all") {
-      if (!r.tags.some((t) => t.toLowerCase() === tag)) return false;
+      if (!(r.tags ?? []).some((t) => t.toLowerCase() === tag)) return false;
     }
     if (filters.theme && filters.theme !== "all" && !matchesTheme(r, filters.theme)) return false;
     if (filters.near && !(r.walkMeters !== undefined && r.walkMeters <= NEAR_METERS)) {
@@ -573,7 +574,7 @@ export function filterRestaurants(
           r.subcategory,
           r.priceRange,
           r.notes,
-          ...r.tags,
+          ...(r.tags ?? []),
           ...(r.menu ?? []).map((m) => m.name),
         ]
           .filter(Boolean)
@@ -685,12 +686,12 @@ const CATEGORY_TAG_SET = new Set<string>(CATEGORY_GROUPS);
 
 /** Needs a manual hours check; shown as a warning badge, not a tag chip. */
 export function needsHoursCheck(r: Restaurant): boolean {
-  return r.tags.some((t) => t.trim() === "영업확인필요");
+  return (r.tags ?? []).some((t) => t.trim() === "영업확인필요");
 }
 
 /** Tags worth showing next to the category badge (drops internals and kind duplicates). */
 export function displayTags(r: Restaurant): string[] {
-  return r.tags.filter((t) => {
+  return (r.tags ?? []).filter((t) => {
     const v = t.trim();
     if (!v || INTERNAL_TAGS.has(v) || CATEGORY_TAG_SET.has(v)) return false;
     if (r.category && v === r.category) return false;
