@@ -1,0 +1,89 @@
+{
+  "dryRun": false,
+  "radiusM": 600,
+  "office": {
+    "name": "플래그원",
+    "lat": 37.4852652574455,
+    "lng": 127.036620497399
+  },
+  "csvRows": 15724,
+  "inRadius": 14,
+  "added": 14,
+  "skippedDup": 0,
+  "skippedFar": 15710,
+  "skippedBad": 0,
+  "skippedVerdict": 0,
+  "beforeCount": 196,
+  "afterCount": 210,
+  "addedSample": [
+    {
+      "name": "커피에스페란토",
+      "dist": 118,
+      "category": "카페·디저트"
+    },
+    {
+      "name": "그릭박스 도곡양재점",
+      "dist": 185,
+      "category": "카페·디저트"
+    },
+    {
+      "name": "트래키",
+      "dist": 72
+    },
+    {
+      "name": "이가네양꼬치 양재역직영점",
+      "dist": 163,
+      "category": "중식"
+    },
+    {
+      "name": "니혼슈바슈토 1호점",
+      "dist": 272,
+      "category": "일식"
+    },
+    {
+      "name": "홍팥집 양재점",
+      "dist": 190,
+      "category": "카페·디저트"
+    },
+    {
+      "name": "만두랑 양재본점",
+      "dist": 277,
+      "category": "분식"
+    },
+    {
+      "name": "미각담다다이닝",
+      "dist": 214,
+      "category": "한식"
+    },
+    {
+      "name": "토다베이글 양재점",
+      "dist": 478,
+      "category": "카페·디저트"
+    },
+    {
+      "name": "진여사댁",
+      "dist": 222,
+      "category": "한식"
+    },
+    {
+      "name": "메기대감",
+      "dist": 203,
+      "category": "한식"
+    },
+    {
+      "name": "코르누코피아 뱅뱅사거리점",
+      "dist": 505,
+      "category": "카페·디저트"
+    },
+    {
+      "name": "용참치",
+      "dist": 468,
+      "category": "일식"
+    },
+    {
+      "name": "어거스트치킨 양재역점",
+      "dist": 193,
+      "category": "한식"
+    }
+  ]
+}
