@@ -1,0 +1,98 @@
+{
+  "dryRun": true,
+  "csvRows": 15724,
+  "added": 12190,
+  "themed": 3534,
+  "skippedDup": 0,
+  "skippedOffice": 0,
+  "skippedBad": 0,
+  "skippedUnmapped": 0,
+  "unmappedSample": [],
+  "perProvince": {
+    "강원": {
+      "added": 789,
+      "themed": 72,
+      "skipped": 0
+    },
+    "경기": {
+      "added": 3235,
+      "themed": 629,
+      "skipped": 0
+    },
+    "경남": {
+      "added": 527,
+      "themed": 45,
+      "skipped": 0
+    },
+    "경북": {
+      "added": 468,
+      "themed": 42,
+      "skipped": 0
+    },
+    "광주": {
+      "added": 229,
+      "themed": 53,
+      "skipped": 0
+    },
+    "대구": {
+      "added": 502,
+      "themed": 81,
+      "skipped": 0
+    },
+    "대전": {
+      "added": 424,
+      "themed": 85,
+      "skipped": 0
+    },
+    "부산": {
+      "added": 790,
+      "themed": 194,
+      "skipped": 0
+    },
+    "서울": {
+      "added": 2457,
+      "themed": 2027,
+      "skipped": 0
+    },
+    "세종": {
+      "added": 80,
+      "themed": 14,
+      "skipped": 0
+    },
+    "울산": {
+      "added": 203,
+      "themed": 18,
+      "skipped": 0
+    },
+    "인천": {
+      "added": 600,
+      "themed": 72,
+      "skipped": 0
+    },
+    "전남": {
+      "added": 382,
+      "themed": 40,
+      "skipped": 0
+    },
+    "전북": {
+      "added": 327,
+      "themed": 38,
+      "skipped": 0
+    },
+    "제주": {
+      "added": 379,
+      "themed": 66,
+      "skipped": 0
+    },
+    "충남": {
+      "added": 454,
+      "themed": 41,
+      "skipped": 0
+    },
+    "충북": {
+      "added": 344,
+      "themed": 17,
+      "skipped": 0
+    }
+  }
+}
