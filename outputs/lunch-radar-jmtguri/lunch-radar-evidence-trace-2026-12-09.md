@@ -42,10 +42,10 @@ import-naver-folders.ts는 regions/*.json을 네이버 폴더만으로 통째로
 - 신규 맛집 CSV **15,724** → regions 추가 **15,721**, 기존에 `JMTguri 맛집` 테마만 **3**.
 - 반영 후 지역 합계 **25,568** (서울 9,520 / 경기 4,892 등). `collections: ["JMTguri 맛집"]`, slug `kakao-{id}`.
 - 회사 근처 리포트: 강남 377 + 서초 238 = **615** (`office-gangnam-seocho-matjip.md`/`.csv`). 오피스 JSON 겹침 0.
-- 「괜찮음」 29,756은 미반영. `import-naver-folders` 전체 재빌드 안 함.
+- 「괜찮음」 반영(12-15 후속): 신규 **29,741** 추가(+테마 15). `category: 괜찮음`, `collections: ["JMTguri 괜찮음"]`, 음식 종류는 subcategory. 지역 합계 **55,309**.
+- `import-naver-folders` 전체 재빌드 안 함.
 
 ## 남은 일
 - 2,022곳 폴더 이름 → 라벨.
 - JMTguri 판정으로 기존 1,000곳 근거 라벨 붙일지 결정.
-- 「괜찮음」 일괄 반영 여부.
 - D1 전환 시 근거는 place_evidence 테이블로, import는 근거를 추가만.

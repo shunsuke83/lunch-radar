@@ -1,121 +1,121 @@
 {
-  "updatedAt": "2026-12-15T04:33:23.632Z",
+  "updatedAt": "2026-12-15T04:44:10.838Z",
   "regions": [
     {
       "id": "seoul",
       "label": "서울",
-      "count": 9520,
+      "count": 16827,
       "districts": [
         {
           "name": "강남구",
-          "count": 1020
+          "count": 1749
         },
         {
           "name": "강동구",
-          "count": 312
+          "count": 568
         },
         {
           "name": "강북구",
-          "count": 131
+          "count": 263
         },
         {
           "name": "강서구",
-          "count": 300
+          "count": 646
         },
         {
           "name": "관악구",
-          "count": 303
+          "count": 573
         },
         {
           "name": "광진구",
-          "count": 364
+          "count": 644
         },
         {
           "name": "구로구",
-          "count": 133
+          "count": 307
         },
         {
           "name": "금천구",
-          "count": 90
+          "count": 233
         },
         {
           "name": "노원구",
-          "count": 207
+          "count": 386
         },
         {
           "name": "도봉구",
-          "count": 77
+          "count": 164
         },
         {
           "name": "동대문구",
-          "count": 265
+          "count": 450
         },
         {
           "name": "동작구",
-          "count": 229
+          "count": 431
         },
         {
           "name": "마포구",
-          "count": 1020
+          "count": 1558
         },
         {
           "name": "서대문구",
-          "count": 305
+          "count": 527
         },
         {
           "name": "서초구",
-          "count": 521
+          "count": 949
         },
         {
           "name": "성동구",
-          "count": 438
+          "count": 724
         },
         {
           "name": "성북구",
-          "count": 225
+          "count": 383
         },
         {
           "name": "송파구",
-          "count": 772
+          "count": 1232
         },
         {
           "name": "양천구",
-          "count": 146
+          "count": 299
         },
         {
           "name": "영등포구",
-          "count": 462
+          "count": 893
         },
         {
           "name": "용산구",
-          "count": 511
+          "count": 852
         },
         {
           "name": "은평구",
-          "count": 191
+          "count": 386
         },
         {
           "name": "종로구",
-          "count": 706
+          "count": 1210
         },
         {
           "name": "중구",
-          "count": 624
+          "count": 1066
         },
         {
           "name": "중랑구",
-          "count": 168
+          "count": 334
         }
       ]
     },
     {
       "id": "gyeonggi",
       "label": "경기",
-      "count": 4892,
+      "count": 12214,
       "districts": [
         {
           "name": "가평군",
-          "count": 80
+          "count": 170
         },
         {
           "name": "고양시",
@@ -123,47 +123,47 @@
         },
         {
           "name": "고양시 덕양구",
-          "count": 134
+          "count": 386
         },
         {
           "name": "고양시 일산동구",
-          "count": 125
+          "count": 348
         },
         {
           "name": "고양시 일산서구",
-          "count": 64
+          "count": 178
         },
         {
           "name": "과천시",
-          "count": 25
+          "count": 69
         },
         {
           "name": "광명시",
-          "count": 87
+          "count": 229
         },
         {
           "name": "광주시",
-          "count": 106
+          "count": 294
         },
         {
           "name": "구리시",
-          "count": 47
+          "count": 152
         },
         {
           "name": "군포시",
-          "count": 76
+          "count": 218
         },
         {
           "name": "김포시",
-          "count": 123
+          "count": 353
         },
         {
           "name": "남양주시",
-          "count": 164
+          "count": 473
         },
         {
           "name": "동두천시",
-          "count": 17
+          "count": 51
         },
         {
           "name": "부천시",
@@ -171,15 +171,15 @@
         },
         {
           "name": "부천시 소사구",
-          "count": 30
+          "count": 91
         },
         {
           "name": "부천시 오정구",
-          "count": 17
+          "count": 59
         },
         {
           "name": "부천시 원미구",
-          "count": 132
+          "count": 353
         },
         {
           "name": "분당구",
@@ -191,15 +191,15 @@
         },
         {
           "name": "성남시 분당구",
-          "count": 298
+          "count": 781
         },
         {
           "name": "성남시 수정구",
-          "count": 81
+          "count": 216
         },
         {
           "name": "성남시 중원구",
-          "count": 59
+          "count": 143
         },
         {
           "name": "수원시",
@@ -207,23 +207,23 @@
         },
         {
           "name": "수원시 권선구",
-          "count": 69
+          "count": 249
         },
         {
           "name": "수원시 영통구",
-          "count": 174
+          "count": 467
         },
         {
           "name": "수원시 장안구",
-          "count": 82
+          "count": 222
         },
         {
           "name": "수원시 팔달구",
-          "count": 116
+          "count": 316
         },
         {
           "name": "시흥시",
-          "count": 124
+          "count": 349
         },
         {
           "name": "안산시",
@@ -231,15 +231,15 @@
         },
         {
           "name": "안산시 단원구",
-          "count": 90
+          "count": 301
         },
         {
           "name": "안산시 상록구",
-          "count": 45
+          "count": 142
         },
         {
           "name": "안성시",
-          "count": 41
+          "count": 130
         },
         {
           "name": "안양시",
@@ -247,31 +247,31 @@
         },
         {
           "name": "안양시 동안구",
-          "count": 141
+          "count": 385
         },
         {
           "name": "안양시 만안구",
-          "count": 67
+          "count": 189
         },
         {
           "name": "양주시",
-          "count": 69
+          "count": 204
         },
         {
           "name": "양평군",
-          "count": 72
+          "count": 179
         },
         {
           "name": "여주시",
-          "count": 46
+          "count": 109
         },
         {
           "name": "연천군",
-          "count": 14
+          "count": 32
         },
         {
           "name": "오산시",
-          "count": 77
+          "count": 164
         },
         {
           "name": "용인시",
@@ -279,43 +279,43 @@
         },
         {
           "name": "용인시 기흥구",
-          "count": 102
+          "count": 288
         },
         {
           "name": "용인시 수지구",
-          "count": 92
+          "count": 239
         },
         {
           "name": "용인시 처인구",
-          "count": 80
+          "count": 244
         },
         {
           "name": "의왕시",
-          "count": 45
+          "count": 128
         },
         {
           "name": "의정부시",
-          "count": 101
+          "count": 321
         },
         {
           "name": "이천시",
-          "count": 91
+          "count": 212
         },
         {
           "name": "파주시",
-          "count": 175
+          "count": 475
         },
         {
           "name": "평택시",
-          "count": 142
+          "count": 419
         },
         {
           "name": "포천시",
-          "count": 76
+          "count": 169
         },
         {
           "name": "하남시",
-          "count": 94
+          "count": 265
         },
         {
           "name": "화성시",
@@ -323,377 +323,224 @@
         },
         {
           "name": "화성시 동탄구",
-          "count": 149
+          "count": 377
         },
         {
           "name": "화성시 만세구",
-          "count": 41
+          "count": 126
         },
         {
           "name": "화성시 병점구",
-          "count": 39
+          "count": 117
         },
         {
           "name": "화성시 효행구",
-          "count": 23
-        }
-      ]
-    },
-    {
-      "id": "jeju",
-      "label": "제주",
-      "count": 1431,
-      "districts": [
-        {
-          "name": "서귀포시",
-          "count": 509
-        },
-        {
-          "name": "제주시",
-          "count": 922
+          "count": 82
         }
       ]
     },
     {
       "id": "busan",
       "label": "부산",
-      "count": 1304,
+      "count": 3388,
       "districts": [
         {
           "name": "강서구",
-          "count": 41
+          "count": 141
         },
         {
           "name": "금정구",
-          "count": 83
+          "count": 208
         },
         {
           "name": "기장군",
-          "count": 83
+          "count": 235
         },
         {
           "name": "남구",
-          "count": 77
+          "count": 200
         },
         {
           "name": "동구",
-          "count": 63
+          "count": 145
         },
         {
           "name": "동래구",
-          "count": 72
+          "count": 205
         },
         {
           "name": "부산진구",
-          "count": 171
+          "count": 491
         },
         {
           "name": "북구",
-          "count": 28
+          "count": 99
         },
         {
           "name": "사상구",
-          "count": 28
+          "count": 88
         },
         {
           "name": "사하구",
-          "count": 24
+          "count": 111
         },
         {
           "name": "서구",
-          "count": 30
+          "count": 79
         },
         {
           "name": "수영구",
-          "count": 200
+          "count": 414
         },
         {
           "name": "연제구",
-          "count": 73
+          "count": 177
         },
         {
           "name": "영도구",
-          "count": 29
+          "count": 89
         },
         {
           "name": "중구",
-          "count": 102
+          "count": 219
         },
         {
           "name": "해운대구",
-          "count": 200
+          "count": 487
         }
       ]
     },
     {
       "id": "gangwon",
       "label": "강원",
-      "count": 1103,
+      "count": 2419,
       "districts": [
         {
           "name": "강릉시",
-          "count": 239
+          "count": 509
         },
         {
           "name": "고성군",
-          "count": 33
+          "count": 71
         },
         {
           "name": "동해시",
-          "count": 49
+          "count": 109
         },
         {
           "name": "삼척시",
-          "count": 31
+          "count": 68
         },
         {
           "name": "속초시",
-          "count": 178
+          "count": 334
         },
         {
           "name": "양구군",
-          "count": 5
+          "count": 9
         },
         {
           "name": "양양군",
-          "count": 56
+          "count": 124
         },
         {
           "name": "영월군",
-          "count": 22
+          "count": 42
         },
         {
           "name": "원주시",
-          "count": 127
+          "count": 354
         },
         {
           "name": "인제군",
-          "count": 17
+          "count": 31
         },
         {
           "name": "정선군",
-          "count": 22
-        },
-        {
-          "name": "철원군",
-          "count": 13
-        },
-        {
-          "name": "춘천시",
-          "count": 185
-        },
-        {
-          "name": "태백시",
-          "count": 13
-        },
-        {
-          "name": "평창군",
-          "count": 47
-        },
-        {
-          "name": "홍천군",
-          "count": 33
-        },
-        {
-          "name": "화천군",
-          "count": 4
-        },
-        {
-          "name": "횡성군",
-          "count": 29
-        }
-      ]
-    },
-    {
-      "id": "chungnam",
-      "label": "충남",
-      "count": 823,
-      "districts": [
-        {
-          "name": "계룡시",
-          "count": 11
-        },
-        {
-          "name": "공주시",
-          "count": 83
-        },
-        {
-          "name": "금산군",
-          "count": 14
-        },
-        {
-          "name": "논산시",
-          "count": 33
-        },
-        {
-          "name": "당진시",
           "count": 45
         },
         {
-          "name": "보령시",
-          "count": 49
+          "name": "철원군",
+          "count": 28
         },
         {
-          "name": "부여군",
-          "count": 22
+          "name": "춘천시",
+          "count": 440
         },
         {
-          "name": "서산시",
-          "count": 56
+          "name": "태백시",
+          "count": 27
         },
         {
-          "name": "서천군",
-          "count": 15
+          "name": "평창군",
+          "count": 95
         },
         {
-          "name": "아산시",
-          "count": 115
+          "name": "홍천군",
+          "count": 80
         },
         {
-          "name": "예산군",
-          "count": 34
-        },
-        {
-          "name": "천안시",
-          "count": 114
-        },
-        {
-          "name": "천안시 동남구",
-          "count": 61
-        },
-        {
-          "name": "천안시 서북구",
-          "count": 97
-        },
-        {
-          "name": "청양군",
+          "name": "화천군",
           "count": 6
         },
         {
-          "name": "태안군",
-          "count": 43
-        },
-        {
-          "name": "홍성군",
-          "count": 25
-        }
-      ]
-    },
-    {
-      "id": "incheon",
-      "label": "인천",
-      "count": 792,
-      "districts": [
-        {
-          "name": "강화군",
-          "count": 61
-        },
-        {
-          "name": "검단구",
-          "count": 4
-        },
-        {
-          "name": "계양구",
-          "count": 49
-        },
-        {
-          "name": "남동구",
-          "count": 107
-        },
-        {
-          "name": "동구",
-          "count": 8
-        },
-        {
-          "name": "미추홀구",
-          "count": 72
-        },
-        {
-          "name": "부평구",
-          "count": 106
-        },
-        {
-          "name": "서구",
-          "count": 99
-        },
-        {
-          "name": "서해구",
-          "count": 4
-        },
-        {
-          "name": "연수구",
-          "count": 132
-        },
-        {
-          "name": "영종구",
-          "count": 10
-        },
-        {
-          "name": "옹진군",
-          "count": 12
-        },
-        {
-          "name": "제물포구",
-          "count": 22
-        },
-        {
-          "name": "중구",
-          "count": 106
+          "name": "횡성군",
+          "count": 47
         }
       ]
     },
     {
       "id": "gyeongnam",
       "label": "경남",
-      "count": 775,
+      "count": 2274,
       "districts": [
         {
           "name": "거제시",
-          "count": 70
+          "count": 232
         },
         {
           "name": "거창군",
-          "count": 16
+          "count": 27
         },
         {
           "name": "고성군",
-          "count": 3
+          "count": 20
         },
         {
           "name": "김해시",
-          "count": 76
+          "count": 317
         },
         {
           "name": "남해군",
-          "count": 48
+          "count": 83
         },
         {
           "name": "밀양시",
-          "count": 29
+          "count": 67
         },
         {
           "name": "사천시",
-          "count": 47
+          "count": 83
         },
         {
           "name": "산청군",
-          "count": 10
+          "count": 28
         },
         {
           "name": "양산시",
-          "count": 47
+          "count": 200
         },
         {
           "name": "의령군",
-          "count": 4
+          "count": 10
         },
         {
           "name": "진주시",
-          "count": 110
+          "count": 272
         },
         {
           "name": "창녕군",
-          "count": 4
+          "count": 20
         },
         {
           "name": "창원시",
@@ -701,134 +548,255 @@
         },
         {
           "name": "창원시 마산합포구",
-          "count": 22
+          "count": 111
         },
         {
           "name": "창원시 마산회원구",
-          "count": 14
+          "count": 70
         },
         {
           "name": "창원시 성산구",
-          "count": 59
+          "count": 217
         },
         {
           "name": "창원시 의창구",
-          "count": 31
+          "count": 137
         },
         {
           "name": "창원시 진해구",
-          "count": 28
+          "count": 96
         },
         {
           "name": "통영시",
-          "count": 73
+          "count": 145
         },
         {
           "name": "하동군",
-          "count": 14
+          "count": 41
         },
         {
           "name": "함안군",
-          "count": 8
+          "count": 19
         },
         {
           "name": "함양군",
-          "count": 9
+          "count": 18
         },
         {
           "name": "합천군",
-          "count": 13
+          "count": 21
+        }
+      ]
+    },
+    {
+      "id": "incheon",
+      "label": "인천",
+      "count": 2136,
+      "districts": [
+        {
+          "name": "강화군",
+          "count": 126
+        },
+        {
+          "name": "검단구",
+          "count": 4
+        },
+        {
+          "name": "계양구",
+          "count": 140
+        },
+        {
+          "name": "남동구",
+          "count": 288
+        },
+        {
+          "name": "동구",
+          "count": 28
+        },
+        {
+          "name": "미추홀구",
+          "count": 221
+        },
+        {
+          "name": "부평구",
+          "count": 319
+        },
+        {
+          "name": "서구",
+          "count": 322
+        },
+        {
+          "name": "서해구",
+          "count": 4
+        },
+        {
+          "name": "연수구",
+          "count": 359
+        },
+        {
+          "name": "영종구",
+          "count": 10
+        },
+        {
+          "name": "옹진군",
+          "count": 23
+        },
+        {
+          "name": "제물포구",
+          "count": 22
+        },
+        {
+          "name": "중구",
+          "count": 270
+        }
+      ]
+    },
+    {
+      "id": "daegu",
+      "label": "대구",
+      "count": 2063,
+      "districts": [
+        {
+          "name": "군위군",
+          "count": 10
+        },
+        {
+          "name": "남구",
+          "count": 120
+        },
+        {
+          "name": "달서구",
+          "count": 348
+        },
+        {
+          "name": "달성군",
+          "count": 138
+        },
+        {
+          "name": "동구",
+          "count": 288
+        },
+        {
+          "name": "북구",
+          "count": 281
+        },
+        {
+          "name": "서구",
+          "count": 72
+        },
+        {
+          "name": "수성구",
+          "count": 344
+        },
+        {
+          "name": "중구",
+          "count": 462
+        }
+      ]
+    },
+    {
+      "id": "jeju",
+      "label": "제주",
+      "count": 1910,
+      "districts": [
+        {
+          "name": "서귀포시",
+          "count": 671
+        },
+        {
+          "name": "제주시",
+          "count": 1239
         }
       ]
     },
     {
       "id": "gyeongbuk",
       "label": "경북",
-      "count": 731,
+      "count": 1870,
       "districts": [
         {
           "name": "경산시",
-          "count": 49
+          "count": 149
         },
         {
           "name": "경주시",
-          "count": 186
+          "count": 403
         },
         {
           "name": "고령군",
-          "count": 6
+          "count": 17
         },
         {
           "name": "구미시",
-          "count": 54
+          "count": 230
         },
         {
           "name": "김천시",
-          "count": 28
+          "count": 64
         },
         {
           "name": "문경시",
-          "count": 22
+          "count": 49
         },
         {
           "name": "봉화군",
-          "count": 4
+          "count": 11
         },
         {
           "name": "상주시",
-          "count": 20
+          "count": 32
         },
         {
           "name": "성주군",
-          "count": 5
+          "count": 11
         },
         {
           "name": "안동시",
-          "count": 57
+          "count": 117
         },
         {
           "name": "영덕군",
-          "count": 17
+          "count": 39
         },
         {
           "name": "영양군",
-          "count": 2
+          "count": 4
         },
         {
           "name": "영주시",
-          "count": 29
+          "count": 64
         },
         {
           "name": "영천시",
-          "count": 8
+          "count": 36
         },
         {
           "name": "예천군",
-          "count": 7
+          "count": 21
         },
         {
           "name": "울릉군",
-          "count": 5
+          "count": 13
         },
         {
           "name": "울진군",
-          "count": 17
+          "count": 49
         },
         {
           "name": "의성군",
-          "count": 3
+          "count": 8
         },
         {
           "name": "청도군",
-          "count": 12
+          "count": 49
         },
         {
           "name": "청송군",
-          "count": 9
+          "count": 22
         },
         {
           "name": "칠곡군",
-          "count": 18
+          "count": 64
         },
         {
           "name": "포항시",
@@ -836,105 +804,137 @@
         },
         {
           "name": "포항시 남구",
-          "count": 49
+          "count": 160
         },
         {
           "name": "포항시 북구",
-          "count": 67
+          "count": 201
         }
       ]
     },
     {
-      "id": "daegu",
-      "label": "대구",
-      "count": 718,
+      "id": "chungnam",
+      "label": "충남",
+      "count": 1803,
       "districts": [
         {
-          "name": "군위군",
-          "count": 3
+          "name": "계룡시",
+          "count": 26
         },
         {
-          "name": "남구",
-          "count": 45
+          "name": "공주시",
+          "count": 162
         },
         {
-          "name": "달서구",
-          "count": 96
+          "name": "금산군",
+          "count": 30
         },
         {
-          "name": "달성군",
-          "count": 31
+          "name": "논산시",
+          "count": 64
         },
         {
-          "name": "동구",
-          "count": 100
+          "name": "당진시",
+          "count": 106
         },
         {
-          "name": "북구",
-          "count": 99
+          "name": "보령시",
+          "count": 89
         },
         {
-          "name": "서구",
-          "count": 19
+          "name": "부여군",
+          "count": 50
         },
         {
-          "name": "수성구",
-          "count": 136
+          "name": "서산시",
+          "count": 129
         },
         {
-          "name": "중구",
-          "count": 189
+          "name": "서천군",
+          "count": 36
+        },
+        {
+          "name": "아산시",
+          "count": 257
+        },
+        {
+          "name": "예산군",
+          "count": 63
+        },
+        {
+          "name": "천안시",
+          "count": 114
+        },
+        {
+          "name": "천안시 동남구",
+          "count": 193
+        },
+        {
+          "name": "천안시 서북구",
+          "count": 293
+        },
+        {
+          "name": "청양군",
+          "count": 16
+        },
+        {
+          "name": "태안군",
+          "count": 105
+        },
+        {
+          "name": "홍성군",
+          "count": 70
         }
       ]
     },
     {
       "id": "jeonbuk",
       "label": "전북",
-      "count": 704,
+      "count": 1634,
       "districts": [
         {
           "name": "고창군",
-          "count": 15
+          "count": 37
         },
         {
           "name": "군산시",
-          "count": 128
+          "count": 288
         },
         {
           "name": "김제시",
-          "count": 9
+          "count": 33
         },
         {
           "name": "남원시",
-          "count": 47
+          "count": 70
         },
         {
           "name": "무주군",
-          "count": 6
+          "count": 29
         },
         {
           "name": "부안군",
-          "count": 23
+          "count": 55
         },
         {
           "name": "순창군",
-          "count": 4
+          "count": 9
         },
         {
           "name": "완주군",
-          "count": 26
+          "count": 87
         },
         {
           "name": "익산시",
-          "count": 68
+          "count": 186
         },
         {
           "name": "임실군",
-          "count": 7
+          "count": 23
         },
         {
           "name": "장수군",
-          "count": 1
+          "count": 2
         },
         {
           "name": "전주시",
@@ -942,211 +942,184 @@
         },
         {
           "name": "전주시 덕진구",
-          "count": 66
+          "count": 257
         },
         {
           "name": "전주시 완산구",
-          "count": 92
+          "count": 313
         },
         {
           "name": "정읍시",
-          "count": 18
+          "count": 46
         },
         {
           "name": "진안군",
-          "count": 4
-        }
-      ]
-    },
-    {
-      "id": "jeonnam",
-      "label": "전남",
-      "count": 682,
-      "districts": [
-        {
-          "name": "강진군",
-          "count": 10
-        },
-        {
-          "name": "고흥군",
-          "count": 10
-        },
-        {
-          "name": "곡성군",
-          "count": 8
-        },
-        {
-          "name": "광양시",
-          "count": 24
-        },
-        {
-          "name": "구례군",
-          "count": 17
-        },
-        {
-          "name": "나주시",
-          "count": 35
-        },
-        {
-          "name": "담양군",
-          "count": 45
-        },
-        {
-          "name": "목포시",
-          "count": 126
-        },
-        {
-          "name": "무안군",
-          "count": 15
-        },
-        {
-          "name": "보성군",
-          "count": 11
-        },
-        {
-          "name": "순천시",
-          "count": 149
-        },
-        {
-          "name": "신안군",
-          "count": 3
-        },
-        {
-          "name": "여수시",
-          "count": 159
-        },
-        {
-          "name": "영광군",
-          "count": 6
-        },
-        {
-          "name": "영암군",
-          "count": 8
-        },
-        {
-          "name": "완도군",
-          "count": 3
-        },
-        {
-          "name": "장성군",
-          "count": 12
-        },
-        {
-          "name": "장흥군",
-          "count": 3
-        },
-        {
-          "name": "진도군",
-          "count": 8
-        },
-        {
-          "name": "함평군",
-          "count": 8
-        },
-        {
-          "name": "해남군",
-          "count": 10
-        },
-        {
-          "name": "화순군",
-          "count": 12
+          "count": 9
         }
       ]
     },
     {
       "id": "daejeon",
       "label": "대전",
-      "count": 633,
+      "count": 1593,
       "districts": [
         {
           "name": "대덕구",
-          "count": 37
+          "count": 94
         },
         {
           "name": "동구",
-          "count": 59
+          "count": 157
         },
         {
           "name": "서구",
-          "count": 202
+          "count": 525
         },
         {
           "name": "유성구",
-          "count": 204
+          "count": 521
         },
         {
           "name": "중구",
-          "count": 131
+          "count": 296
         }
       ]
     },
     {
-      "id": "gwangju",
-      "label": "광주",
-      "count": 523,
+      "id": "jeonnam",
+      "label": "전남",
+      "count": 1531,
       "districts": [
         {
-          "name": "광산구",
-          "count": 127
+          "name": "강진군",
+          "count": 19
         },
         {
-          "name": "남구",
-          "count": 51
+          "name": "고흥군",
+          "count": 19
         },
         {
-          "name": "동구",
-          "count": 113
+          "name": "곡성군",
+          "count": 16
         },
         {
-          "name": "북구",
-          "count": 125
+          "name": "광양시",
+          "count": 83
         },
         {
-          "name": "서구",
-          "count": 107
+          "name": "구례군",
+          "count": 46
+        },
+        {
+          "name": "나주시",
+          "count": 102
+        },
+        {
+          "name": "담양군",
+          "count": 102
+        },
+        {
+          "name": "목포시",
+          "count": 250
+        },
+        {
+          "name": "무안군",
+          "count": 65
+        },
+        {
+          "name": "보성군",
+          "count": 25
+        },
+        {
+          "name": "순천시",
+          "count": 274
+        },
+        {
+          "name": "신안군",
+          "count": 4
+        },
+        {
+          "name": "여수시",
+          "count": 324
+        },
+        {
+          "name": "영광군",
+          "count": 19
+        },
+        {
+          "name": "영암군",
+          "count": 25
+        },
+        {
+          "name": "완도군",
+          "count": 17
+        },
+        {
+          "name": "장성군",
+          "count": 27
+        },
+        {
+          "name": "장흥군",
+          "count": 9
+        },
+        {
+          "name": "진도군",
+          "count": 22
+        },
+        {
+          "name": "함평군",
+          "count": 21
+        },
+        {
+          "name": "해남군",
+          "count": 23
+        },
+        {
+          "name": "화순군",
+          "count": 39
         }
       ]
     },
     {
       "id": "chungbuk",
       "label": "충북",
-      "count": 492,
+      "count": 1297,
       "districts": [
         {
           "name": "괴산군",
-          "count": 9
+          "count": 23
         },
         {
           "name": "단양군",
-          "count": 25
+          "count": 42
         },
         {
           "name": "보은군",
-          "count": 14
+          "count": 24
         },
         {
           "name": "영동군",
-          "count": 5
+          "count": 14
         },
         {
           "name": "옥천군",
-          "count": 18
+          "count": 38
         },
         {
           "name": "음성군",
-          "count": 13
+          "count": 39
         },
         {
           "name": "제천시",
-          "count": 55
+          "count": 108
         },
         {
           "name": "증평군",
-          "count": 6
+          "count": 22
         },
         {
           "name": "진천군",
-          "count": 27
+          "count": 57
         },
         {
           "name": "청주시",
@@ -1154,101 +1127,144 @@
         },
         {
           "name": "청주시 상당구",
-          "count": 53
+          "count": 162
         },
         {
           "name": "청주시 서원구",
-          "count": 39
+          "count": 138
         },
         {
           "name": "청주시 청원구",
-          "count": 44
+          "count": 145
         },
         {
           "name": "청주시 흥덕구",
-          "count": 65
+          "count": 258
         },
         {
           "name": "충주시",
-          "count": 69
+          "count": 177
+        }
+      ]
+    },
+    {
+      "id": "gwangju",
+      "label": "광주",
+      "count": 1152,
+      "districts": [
+        {
+          "name": "광산구",
+          "count": 296
+        },
+        {
+          "name": "남구",
+          "count": 110
+        },
+        {
+          "name": "동구",
+          "count": 211
+        },
+        {
+          "name": "북구",
+          "count": 273
+        },
+        {
+          "name": "서구",
+          "count": 262
         }
       ]
     },
     {
       "id": "ulsan",
       "label": "울산",
-      "count": 282,
+      "count": 801,
       "districts": [
         {
           "name": "남구",
-          "count": 123
+          "count": 318
         },
         {
           "name": "동구",
-          "count": 23
+          "count": 80
         },
         {
           "name": "북구",
-          "count": 24
+          "count": 116
         },
         {
           "name": "울주군",
-          "count": 58
+          "count": 154
         },
         {
           "name": "중구",
-          "count": 54
+          "count": 133
         }
       ]
     },
     {
       "id": "sejong",
       "label": "세종",
-      "count": 163,
+      "count": 397,
       "districts": [
         {
           "name": "가름로",
-          "count": 1
+          "count": 3
         },
         {
           "name": "갈매로",
-          "count": 1
+          "count": 3
         },
         {
           "name": "고운서길",
+          "count": 2
+        },
+        {
+          "name": "고운한옥1길",
+          "count": 1
+        },
+        {
+          "name": "국세청로",
           "count": 1
         },
         {
           "name": "국책연구원3로",
-          "count": 1
+          "count": 2
         },
         {
           "name": "금남면",
-          "count": 14
+          "count": 43
+        },
+        {
+          "name": "금송로",
+          "count": 1
         },
         {
           "name": "나성남로",
           "count": 1
         },
         {
+          "name": "나성동로",
+          "count": 1
+        },
+        {
           "name": "나성로",
-          "count": 2
+          "count": 8
         },
         {
           "name": "나성북1로",
-          "count": 1
+          "count": 6
         },
         {
           "name": "나성북로",
-          "count": 1
+          "count": 10
         },
         {
           "name": "남세종로",
-          "count": 2
+          "count": 4
         },
         {
           "name": "노을3로",
-          "count": 3
+          "count": 7
         },
         {
           "name": "누리1로",
@@ -1259,44 +1275,108 @@
           "count": 1
         },
         {
-          "name": "달빛로",
+          "name": "다솜1로",
           "count": 1
         },
         {
+          "name": "다솜3로",
+          "count": 1
+        },
+        {
+          "name": "다솜로",
+          "count": 3
+        },
+        {
+          "name": "다정5길",
+          "count": 2
+        },
+        {
+          "name": "다정로",
+          "count": 1
+        },
+        {
+          "name": "다정북로",
+          "count": 1
+        },
+        {
+          "name": "다정중앙로",
+          "count": 3
+        },
+        {
+          "name": "달빛1로",
+          "count": 1
+        },
+        {
+          "name": "달빛로",
+          "count": 4
+        },
+        {
+          "name": "대평3길",
+          "count": 2
+        },
+        {
           "name": "대평로",
+          "count": 2
+        },
+        {
+          "name": "도담서4길",
           "count": 1
         },
         {
           "name": "도움1로",
-          "count": 1
+          "count": 4
         },
         {
           "name": "도움3로",
-          "count": 1
+          "count": 3
         },
         {
           "name": "도움8로",
-          "count": 1
+          "count": 4
         },
         {
           "name": "마음로",
-          "count": 2
+          "count": 10
         },
         {
           "name": "만남로",
-          "count": 1
+          "count": 5
         },
         {
           "name": "만남로1길",
           "count": 1
         },
         {
+          "name": "미리내로",
+          "count": 1
+        },
+        {
+          "name": "반곡로",
+          "count": 1
+        },
+        {
+          "name": "법원2로",
+          "count": 1
+        },
+        {
           "name": "보듬3로",
-          "count": 4
+          "count": 10
         },
         {
           "name": "보듬4로",
-          "count": 2
+          "count": 4
+        },
+        {
+          "name": "보듬7로",
+          "count": 3
+        },
+        {
+          "name": "보듬8로",
+          "count": 1
+        },
+        {
+          "name": "부강면",
+          "count": 6
         },
         {
           "name": "산울7로",
@@ -1304,15 +1384,23 @@
         },
         {
           "name": "새롬로",
-          "count": 1
+          "count": 3
         },
         {
           "name": "새롬중앙로",
-          "count": 1
+          "count": 7
         },
         {
           "name": "세종",
           "count": 69
+        },
+        {
+          "name": "세종로",
+          "count": 2
+        },
+        {
+          "name": "소담1로",
+          "count": 2
         },
         {
           "name": "소담3로",
@@ -1320,15 +1408,15 @@
         },
         {
           "name": "시청대로",
-          "count": 3
+          "count": 12
         },
         {
           "name": "아름서1길",
-          "count": 2
+          "count": 3
         },
         {
           "name": "어울누리로",
-          "count": 1
+          "count": 2
         },
         {
           "name": "연기면",
@@ -1336,27 +1424,35 @@
         },
         {
           "name": "연동면",
-          "count": 1
-        },
-        {
-          "name": "연서면",
-          "count": 2
-        },
-        {
-          "name": "장군면",
           "count": 5
         },
         {
-          "name": "전의면",
+          "name": "연서면",
+          "count": 6
+        },
+        {
+          "name": "장군면",
+          "count": 25
+        },
+        {
+          "name": "전동면",
           "count": 2
         },
         {
+          "name": "전의면",
+          "count": 4
+        },
+        {
           "name": "절재로",
-          "count": 1
+          "count": 2
         },
         {
           "name": "조치원읍",
-          "count": 7
+          "count": 21
+        },
+        {
+          "name": "집현1길",
+          "count": 1
         },
         {
           "name": "집현중앙7로",
@@ -1364,15 +1460,15 @@
         },
         {
           "name": "한누리대로",
-          "count": 15
+          "count": 46
         },
         {
           "name": "해밀3로",
-          "count": 1
+          "count": 2
         },
         {
           "name": "호려울로",
-          "count": 2
+          "count": 7
         }
       ]
     }

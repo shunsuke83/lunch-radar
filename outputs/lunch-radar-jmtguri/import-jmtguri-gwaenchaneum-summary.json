@@ -1,0 +1,173 @@
+{
+  "dryRun": false,
+  "verdictFilter": "괜찮음",
+  "theme": "JMTguri 괜찮음",
+  "forceCategory": "괜찮음",
+  "csvRows": 45480,
+  "added": 29741,
+  "themed": 15,
+  "skippedVerdict": 15724,
+  "skippedDup": 0,
+  "skippedOffice": 0,
+  "skippedBad": 0,
+  "skippedUnmapped": 0,
+  "unmappedSample": [],
+  "perProvince": {
+    "강원": {
+      "added": 1316,
+      "themed": 0,
+      "skipped": 0
+    },
+    "경기": {
+      "added": 7322,
+      "themed": 4,
+      "skipped": 0
+    },
+    "경남": {
+      "added": 1499,
+      "themed": 0,
+      "skipped": 0
+    },
+    "경북": {
+      "added": 1139,
+      "themed": 0,
+      "skipped": 0
+    },
+    "광주": {
+      "added": 629,
+      "themed": 0,
+      "skipped": 0
+    },
+    "대구": {
+      "added": 1345,
+      "themed": 1,
+      "skipped": 0
+    },
+    "대전": {
+      "added": 960,
+      "themed": 1,
+      "skipped": 0
+    },
+    "부산": {
+      "added": 2084,
+      "themed": 1,
+      "skipped": 0
+    },
+    "서울": {
+      "added": 7307,
+      "themed": 6,
+      "skipped": 0
+    },
+    "세종": {
+      "added": 234,
+      "themed": 0,
+      "skipped": 0
+    },
+    "울산": {
+      "added": 519,
+      "themed": 1,
+      "skipped": 0
+    },
+    "인천": {
+      "added": 1344,
+      "themed": 0,
+      "skipped": 0
+    },
+    "전남": {
+      "added": 849,
+      "themed": 0,
+      "skipped": 0
+    },
+    "전북": {
+      "added": 930,
+      "themed": 1,
+      "skipped": 0
+    },
+    "제주": {
+      "added": 479,
+      "themed": 0,
+      "skipped": 0
+    },
+    "충남": {
+      "added": 980,
+      "themed": 0,
+      "skipped": 0
+    },
+    "충북": {
+      "added": 805,
+      "themed": 0,
+      "skipped": 0
+    }
+  },
+  "totalAfter": 55309,
+  "regions": [
+    {
+      "id": "seoul",
+      "count": 16827
+    },
+    {
+      "id": "gyeonggi",
+      "count": 12214
+    },
+    {
+      "id": "busan",
+      "count": 3388
+    },
+    {
+      "id": "gangwon",
+      "count": 2419
+    },
+    {
+      "id": "gyeongnam",
+      "count": 2274
+    },
+    {
+      "id": "incheon",
+      "count": 2136
+    },
+    {
+      "id": "daegu",
+      "count": 2063
+    },
+    {
+      "id": "jeju",
+      "count": 1910
+    },
+    {
+      "id": "gyeongbuk",
+      "count": 1870
+    },
+    {
+      "id": "chungnam",
+      "count": 1803
+    },
+    {
+      "id": "jeonbuk",
+      "count": 1634
+    },
+    {
+      "id": "daejeon",
+      "count": 1593
+    },
+    {
+      "id": "jeonnam",
+      "count": 1531
+    },
+    {
+      "id": "chungbuk",
+      "count": 1297
+    },
+    {
+      "id": "gwangju",
+      "count": 1152
+    },
+    {
+      "id": "ulsan",
+      "count": 801
+    },
+    {
+      "id": "sejong",
+      "count": 397
+    }
+  ]
+}

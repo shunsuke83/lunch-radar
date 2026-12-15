@@ -1,7 +1,7 @@
-// Import JMTguri new-matjip CSV into web/public/regions/*.json (nationwide).
-// Dedup by kakaoId / slug kakao-*, else name+80m / 40m. Does NOT wipe existing rows.
+// Import JMTguri CSV into web/public/regions/*.json (nationwide).
+// Dedup by kakaoId / slug kakao-*, else name+80m. Does NOT wipe existing rows.
 //
-//   node lunch-spots/scripts/import-jmtguri-regions.mjs [--dry-run] [csvPath]
+//   node lunch-spots/scripts/import-jmtguri-regions.mjs [--dry-run] [--verdict=맛집|괜찮음] [csvPath]
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,10 +15,18 @@ const officeFile = path.join(webDir, "data", "restaurants.json");
 const reportDir = path.resolve(root, "..", "outputs", "lunch-radar-jmtguri");
 
 const dryRun = process.argv.includes("--dry-run");
+const verdictFlag = process.argv.find((a) => a.startsWith("--verdict="));
+const verdictFilter = verdictFlag ? verdictFlag.slice("--verdict=".length).trim() : "";
 const csvArg = process.argv.find((a, i) => i >= 2 && !a.startsWith("-"));
 const csvPath = csvArg
   ? path.resolve(csvArg)
-  : path.join(reportDir, "jmtguri-new-matjip-only.csv");
+  : verdictFilter === "괜찮음"
+    ? path.join(reportDir, "jmtguri-new-places.csv")
+    : path.join(reportDir, "jmtguri-new-matjip-only.csv");
+
+const THEME =
+  verdictFilter === "괜찮음" ? "JMTguri 괜찮음" : verdictFilter === "맛집" ? "JMTguri 맛집" : "JMTguri 맛집";
+const FORCE_CATEGORY = verdictFilter === "괜찮음" ? "괜찮음" : undefined;
 
 const PROVINCES = {
   서울: { id: "seoul", label: "서울" },
@@ -61,8 +69,6 @@ const PROVINCE_ALIASES = {
   경상남도: "경남",
   제주특별자치도: "제주",
 };
-
-const THEME = "JMTguri 맛집";
 
 function parseCsv(raw) {
   const text = raw.replace(/^\uFEFF/, "");
@@ -255,6 +261,8 @@ let skippedUnmapped = 0;
 const perProvince = new Map();
 const unmapped = [];
 
+let skippedVerdict = 0;
+
 for (const row of csv) {
   const kakaoId = String(row["kakao_place_id"] ?? "").trim();
   const name = String(row["이름"] ?? "").trim();
@@ -272,6 +280,11 @@ for (const row of csv) {
     String(row["카카오맵"] ?? "").trim() ||
     (kakaoId ? `https://place.map.kakao.com/${kakaoId}` : "");
   const jmtUrl = String(row["JMTguri 링크"] ?? "").trim();
+
+  if (verdictFilter && verdict !== verdictFilter) {
+    skippedVerdict++;
+    continue;
+  }
 
   if (!name || !kakaoId || !Number.isFinite(lat) || !Number.isFinite(lng)) {
     skippedBad++;
@@ -311,7 +324,20 @@ for (const row of csv) {
   const tags = parseTags(row["태그"]);
   const menu = parseMenu(row["대표메뉴"]);
   const extras = [name, tags.join(" "), String(row["대표메뉴"] ?? "")].join(" ");
-  const category = mapCategory(genre, categoryRaw, extras);
+  const cuisine = mapCategory(genre, categoryRaw, extras);
+  // 괜찮음: category chip is "괜찮음"; keep cuisine in subcategory.
+  const category = FORCE_CATEGORY ?? cuisine;
+  const subcategory = FORCE_CATEGORY
+    ? cuisine ||
+      (categoryRaw && categoryRaw !== "기타" ? categoryRaw : undefined) ||
+      (genre && genre !== "기타" ? genre : undefined) ||
+      categoryRaw ||
+      undefined
+    : categoryRaw && categoryRaw !== "기타"
+      ? categoryRaw
+      : genre && genre !== "기타"
+        ? genre
+        : categoryRaw || undefined;
   const noteParts = ["JMTguri 데이터 판정"];
   if (verdict) noteParts.push(verdict);
   if (positive) noteParts.push(`긍정률 ${positive}`);
@@ -323,13 +349,7 @@ for (const row of csv) {
     area: district || undefined,
     district: district || undefined,
     ...(category ? { category } : {}),
-    ...(categoryRaw && categoryRaw !== "기타"
-      ? { subcategory: categoryRaw }
-      : genre && genre !== "기타"
-        ? { subcategory: genre }
-        : categoryRaw
-          ? { subcategory: categoryRaw }
-          : {}),
+    ...(subcategory ? { subcategory } : {}),
     tags,
     addedAt: existingAdded.get(slug) ?? now,
     updatedAt: now,
@@ -355,9 +375,13 @@ for (const row of csv) {
 
 const summary = {
   dryRun,
+  verdictFilter: verdictFilter || null,
+  theme: THEME,
+  forceCategory: FORCE_CATEGORY || null,
   csvRows: csv.length,
   added,
   themed,
+  skippedVerdict,
   skippedDup: skippedDup + skippedOffice,
   skippedOffice,
   skippedBad,
@@ -371,10 +395,9 @@ const summary = {
 };
 
 mkdirSync(reportDir, { recursive: true });
-writeFileSync(
-  path.join(reportDir, "import-jmtguri-summary.json"),
-  `${JSON.stringify(summary, null, 2)}\n`,
-);
+const summaryName =
+  verdictFilter === "괜찮음" ? "import-jmtguri-gwaenchaneum-summary.json" : "import-jmtguri-summary.json";
+writeFileSync(path.join(reportDir, summaryName), `${JSON.stringify(summary, null, 2)}\n`);
 
 if (dryRun) {
   console.log(JSON.stringify(summary, null, 2));
@@ -410,8 +433,5 @@ writeFileSync(indexFile, `${JSON.stringify({ updatedAt: now, regions: index }, n
 
 summary.totalAfter = index.reduce((s, r) => s + r.count, 0);
 summary.regions = index.map((r) => ({ id: r.id, count: r.count }));
-writeFileSync(
-  path.join(reportDir, "import-jmtguri-summary.json"),
-  `${JSON.stringify(summary, null, 2)}\n`,
-);
+writeFileSync(path.join(reportDir, summaryName), `${JSON.stringify(summary, null, 2)}\n`);
 console.log(JSON.stringify(summary, null, 2));

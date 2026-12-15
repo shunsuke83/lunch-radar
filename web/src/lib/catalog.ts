@@ -15,6 +15,7 @@ export const CATEGORY_GROUPS = [
   "샐러드",
   "카페·디저트",
   "주점",
+  "괜찮음",
 ] as const;
 
 export type MenuItem = {
