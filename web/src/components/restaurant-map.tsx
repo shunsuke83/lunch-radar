@@ -16,6 +16,10 @@ const KAKAO_KEY = process.env.NEXT_PUBLIC_KAKAO_MAP_KEY?.trim();
 const DEFAULT_RADIUS_M = 600;
 const BUBBLE_MAX_LEVEL = 7;
 const NAME_LABEL_MAX_LEVEL = 4;
+/** Most pins kept on the map at once. Each pin is a DOM node the SDK re-positions on every move. */
+const MAX_PINS = 400;
+/** Draw this fraction beyond each viewport edge so a short pan does not show an empty rim. */
+const VIEW_MARGIN = 0.2;
 
 type LatLng = { getLat?: () => number; getLng?: () => number };
 type MapPoint = { x: number; y: number };
@@ -110,7 +114,20 @@ function pinColor(
   return PIN_COLOR[kind];
 }
 
+/** A few dozen color/size variants cover every pin, so build each image once. */
+const pinImageCache = new Map<string, object>();
+
 function pinImage(kakao: Kakao, color: string, selected: boolean, emphasize = false) {
+  const key = `${color}|${selected ? 1 : 0}|${emphasize ? 1 : 0}`;
+  let image = pinImageCache.get(key);
+  if (!image) {
+    image = buildPinImage(kakao, color, selected, emphasize);
+    pinImageCache.set(key, image);
+  }
+  return image;
+}
+
+function buildPinImage(kakao: Kakao, color: string, selected: boolean, emphasize: boolean) {
   const size = selected ? 30 : emphasize ? 22 : 18;
   const ring = selected
     ? `<circle cx="${size / 2}" cy="${size / 2}" r="${size / 2 - 1}" fill="none" stroke="#0f172a" stroke-width="3"/>`
@@ -200,6 +217,16 @@ function isEmphasized(r: Restaurant): boolean {
   const reviews = r.naverReviews ?? 0;
   const score = r.naverScore ?? r.rating?.score ?? 0;
   return reviews >= 500 || score >= 4.3;
+}
+
+/** Which pins survive when the viewport holds more than MAX_PINS: listed in more places, then better known. */
+function pinPriority(r: Restaurant): number {
+  return (
+    (r.collections?.length ?? 0) * 1e9 +
+    (isEmphasized(r) ? 1e8 : 0) +
+    Math.min(r.naverReviews ?? 0, 9e7) +
+    Math.min(r.rating?.count ?? 0, 9e5)
+  );
 }
 
 function card(
@@ -311,6 +338,7 @@ type MarkerEntry = {
   restaurant: Restaurant;
   kind: OpenKind;
   selected: boolean;
+  emphasize: boolean;
 };
 
 export function RestaurantMap({
@@ -353,6 +381,10 @@ export function RestaurantMap({
   const [expanded, setExpanded] = useState(false);
   const [level, setLevel] = useState(initialCenter?.z ?? 4);
   const [viewportCount, setViewportCount] = useState(0);
+  /** Bumped when the camera settles, so pins follow the viewport. */
+  const [viewTick, setViewTick] = useState(0);
+  /** Pins drawn vs. places inside the viewport, when the cap hides some. */
+  const [pinCap, setPinCap] = useState<{ shown: number; total: number } | null>(null);
 
   const located = useMemo(() => restaurants.filter((r) => r.location), [restaurants]);
   const inRadius = useMemo(() => {
@@ -463,6 +495,7 @@ export function RestaurantMap({
             }
           }
           setViewportCount(n);
+          setViewTick((t) => t + 1);
           onBoundsRef.current?.(
             {
               south: sw.getLat(),
@@ -518,37 +551,70 @@ export function RestaurantMap({
     }
   }, [ready, visible, visibleKey, office, expanded]);
 
-  // Sync markers / district bubbles with zoom level.
+  const districtCount = useMemo(() => new Set(visible.map((r) => r.district || "기타")).size, [visible]);
+
+  // Sync pins / district bubbles with the camera. Only places inside the viewport get a pin,
+  // so a 17k-place region costs the same as a small one.
   useEffect(() => {
     const current = mapRef.current;
     if (!ready || !current) return;
     const { kakao, map } = current;
-    const nextSlugs = new Set(visible.map((r) => r.slug));
-    const districtKeys = new Set(visible.map((r) => r.district || "기타"));
+    // Read the live level: the `level` state lags one render behind setBounds().
+    const liveLevel = map.getLevel();
     // One district bubble alone is useless — show pins instead.
     const showBubbles =
       !office &&
-      level >= BUBBLE_MAX_LEVEL &&
+      liveLevel >= BUBBLE_MAX_LEVEL &&
       visible.length >= BUBBLE_MIN_COUNT &&
-      districtKeys.size >= 2;
-
-    for (const [slug, entry] of markersRef.current) {
-      if (!nextSlugs.has(slug)) {
-        entry.marker.setMap(null);
-        markersRef.current.delete(slug);
-      }
-    }
+      districtCount >= 2;
 
     for (const overlay of bubbleOverlays.current) overlay.setMap(null);
     bubbleOverlays.current = [];
     for (const overlay of nameLabels.current) overlay.setMap(null);
     nameLabels.current = [];
 
+    const drop = (slug: string, entry: MarkerEntry) => {
+      entry.marker.setMap(null);
+      markersRef.current.delete(slug);
+    };
+    const upsert = (r: Restaurant, selected: boolean) => {
+      const kind = openStatus(r.hours, now, weekday).kind;
+      const emphasize = isEmphasized(r);
+      const color = pinColor(r, kind, selected, pinModeRef.current);
+      const zIndex = selected ? (showBubbles ? 6 : 4) : emphasize ? 2 : 1;
+      const entry = markersRef.current.get(r.slug);
+      if (!entry) {
+        const marker = new kakao.maps.Marker({
+          position: new kakao.maps.LatLng(r.location!.lat, r.location!.lng),
+          title: r.name,
+          image: pinImage(kakao, color, selected, emphasize),
+          zIndex,
+        });
+        marker.setMap(map);
+        kakao.maps.event.addListener(marker, "click", () => {
+          onSelectRef.current?.(r.slug);
+        });
+        markersRef.current.set(r.slug, { marker, restaurant: r, kind, selected, emphasize });
+        return;
+      }
+      entry.restaurant = r;
+      if (entry.kind !== kind || entry.selected !== selected || entry.emphasize !== emphasize) {
+        entry.marker.setImage(pinImage(kakao, color, selected, emphasize));
+        entry.marker.setZIndex(zIndex);
+        entry.kind = kind;
+        entry.selected = selected;
+        entry.emphasize = emphasize;
+      }
+    };
+
+    const selectedRow = selectedRef.current
+      ? visible.find((r) => r.slug === selectedRef.current)
+      : undefined;
+
     if (showBubbles) {
+      // Keep the selected place as a pin even in bubble mode (B18).
       for (const [slug, entry] of markersRef.current) {
-        // Keep the selected place as a pin even in bubble mode (B18).
-        if (slug === selectedRef.current) continue;
-        entry.marker.setMap(null);
+        if (slug !== selectedRow?.slug) drop(slug, entry);
       }
       const byDistrict = new Map<string, { count: number; lat: number; lng: number }>();
       for (const r of visible) {
@@ -594,74 +660,50 @@ export function RestaurantMap({
         o.setMap(map);
         bubbleOverlays.current.push(o);
       }
-      // Always draw the selected place as a pin in bubble mode.
-      const selectedRow = visible.find((r) => r.slug === selectedRef.current);
-      if (selectedRow?.location) {
-        const kind = openStatus(selectedRow.hours, now, weekday).kind;
-        const color = pinColor(selectedRow, kind, true, pinModeRef.current);
-        const entry = markersRef.current.get(selectedRow.slug);
-        if (!entry) {
-          const pos = new kakao.maps.LatLng(selectedRow.location.lat, selectedRow.location.lng);
-          const marker = new kakao.maps.Marker({
-            position: pos,
-            title: selectedRow.name,
-            image: pinImage(kakao, color, true, isEmphasized(selectedRow)),
-            zIndex: 6,
-          });
-          marker.setMap(map);
-          kakao.maps.event.addListener(marker, "click", () => {
-            onSelectRef.current?.(selectedRow.slug);
-          });
-          markersRef.current.set(selectedRow.slug, {
-            marker,
-            restaurant: selectedRow,
-            kind,
-            selected: true,
-          });
-        } else {
-          entry.restaurant = selectedRow;
-          entry.marker.setImage(pinImage(kakao, color, true, isEmphasized(selectedRow)));
-          entry.marker.setZIndex(6);
-          entry.marker.setMap(map);
-          entry.kind = kind;
-          entry.selected = true;
-        }
-      }
+      if (selectedRow?.location) upsert(selectedRow, true);
+      setPinCap(null);
     } else {
+      const b = map.getBounds();
+      const sw = b.getSouthWest();
+      const ne = b.getNorthEast();
+      const padLat = (ne.getLat() - sw.getLat()) * VIEW_MARGIN;
+      const padLng = (ne.getLng() - sw.getLng()) * VIEW_MARGIN;
+      const south = sw.getLat() - padLat;
+      const north = ne.getLat() + padLat;
+      const west = sw.getLng() - padLng;
+      const east = ne.getLng() + padLng;
+      const inView: Restaurant[] = [];
+      let insideViewport = 0;
       for (const r of visible) {
-        const kind = openStatus(r.hours, now, weekday).kind;
-        const selected = r.slug === selectedRef.current;
-        const color = pinColor(r, kind, selected, pinModeRef.current);
-        const emphasize = isEmphasized(r);
-        let entry = markersRef.current.get(r.slug);
-        if (!entry) {
-          const pos = new kakao.maps.LatLng(r.location!.lat, r.location!.lng);
-          const marker = new kakao.maps.Marker({
-            position: pos,
-            title: r.name,
-            image: pinImage(kakao, color, selected, emphasize),
-            zIndex: selected ? 4 : emphasize ? 2 : 1,
-          });
-          marker.setMap(map);
-          kakao.maps.event.addListener(marker, "click", () => {
-            onSelectRef.current?.(r.slug);
-          });
-          entry = { marker, restaurant: r, kind, selected };
-          markersRef.current.set(r.slug, entry);
-        } else {
-          entry.restaurant = r;
-          if (entry.kind !== kind || entry.selected !== selected) {
-            entry.marker.setImage(pinImage(kakao, color, selected, emphasize));
-            entry.marker.setZIndex(selected ? 4 : emphasize ? 2 : 1);
-            entry.kind = kind;
-            entry.selected = selected;
-          }
-          entry.marker.setMap(map);
+        const { lat, lng } = r.location!;
+        if (lat < south || lat > north || lng < west || lng > east) continue;
+        inView.push(r);
+        if (lat >= sw.getLat() && lat <= ne.getLat() && lng >= sw.getLng() && lng <= ne.getLng()) {
+          insideViewport++;
         }
       }
+      let draw = inView;
+      if (inView.length > MAX_PINS) {
+        const ranked = inView
+          .map((r) => ({ r, p: pinPriority(r) }))
+          .sort((x, y) => y.p - x.p);
+        draw = ranked.slice(0, MAX_PINS).map((x) => x.r);
+      }
+      // The selected place always keeps its pin, even off-screen or below the cap.
+      if (selectedRow?.location && !draw.includes(selectedRow)) draw = [...draw, selectedRow];
+      const drawSlugs = new Set(draw.map((r) => r.slug));
+      for (const [slug, entry] of markersRef.current) {
+        if (!drawSlugs.has(slug)) drop(slug, entry);
+      }
+      for (const r of draw) upsert(r, r.slug === selectedRef.current);
+      setPinCap((prev) => {
+        const next = inView.length > MAX_PINS ? { shown: MAX_PINS, total: insideViewport } : null;
+        if (!next || !prev) return next === prev ? prev : next;
+        return prev.shown === next.shown && prev.total === next.total ? prev : next;
+      });
 
-      if (level <= NAME_LABEL_MAX_LEVEL) {
-        const top = [...visible]
+      if (liveLevel <= NAME_LABEL_MAX_LEVEL) {
+        const top = draw
           .filter(isEmphasized)
           .sort((a, b) => (b.naverReviews ?? 0) - (a.naverReviews ?? 0))
           .slice(0, 40);
@@ -696,7 +738,7 @@ export function RestaurantMap({
       o.setMap(map);
       officeOverlay.current = o;
     }
-  }, [ready, visible, visibleKey, office, expanded, now, weekday, pinMode, level, selectedSlug]);
+  }, [ready, visible, visibleKey, districtCount, office, expanded, now, weekday, pinMode, level, viewTick, selectedSlug]);
 
   // Selection styling + popup — only when the selection changes (N6).
   useEffect(() => {
@@ -708,8 +750,8 @@ export function RestaurantMap({
       if (entry.selected === selected) continue;
       const kind = openStatus(entry.restaurant.hours, now, weekday).kind;
       const color = pinColor(entry.restaurant, kind, selected, pinMode);
-      entry.marker.setImage(pinImage(kakao, color, selected, isEmphasized(entry.restaurant)));
-      entry.marker.setZIndex(selected ? 4 : 1);
+      entry.marker.setImage(pinImage(kakao, color, selected, entry.emphasize));
+      entry.marker.setZIndex(selected ? 4 : entry.emphasize ? 2 : 1);
       entry.selected = selected;
       entry.kind = kind;
     }
@@ -825,6 +867,7 @@ export function RestaurantMap({
           {viewportCount > 0 ? (
             <span className="pointer-events-none rounded-sm bg-surface-default px-inline-sm py-stack-xxs text-text-secondary shadow-sm typography-caption">
               이 지역 {viewportCount.toLocaleString("ko-KR")}곳
+              {pinCap ? ` · 핀은 상위 ${pinCap.shown.toLocaleString("ko-KR")}곳 (확대하면 더 보여요)` : ""}
             </span>
           ) : null}
         </div>

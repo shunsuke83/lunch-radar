@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# built from public/regions by scripts/build-region-assets.mjs
+/public/region-data/
+
 # production
 /build
 /.api-parked

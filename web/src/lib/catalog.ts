@@ -126,6 +126,48 @@ export type RegionIndex = {
 /** The embedded office catalog. */
 export const OFFICE_REGION = "office";
 
+/** public/region-data/<id>.list.json — slim rows written by scripts/build-region-assets.mjs. */
+export type RegionListFile = {
+  updatedAt: string;
+  rowDefaults?: { updatedAt?: string };
+  restaurants: Restaurant[];
+};
+
+/** public/region-data/<id>.detail.json — fields left out of the list file, keyed by slug. */
+export type RegionDetailFile = {
+  updatedAt: string;
+  details: Record<string, Partial<Restaurant>>;
+};
+
+/**
+ * Put back what the list file leaves out because it can be rebuilt (place links, empty tags).
+ * Mutates the freshly parsed rows. Mirror of expand() in scripts/build-region-assets.mjs.
+ */
+export function expandRegionRows(file: RegionListFile): Restaurant[] {
+  const updatedAt = file.rowDefaults?.updatedAt ?? "";
+  for (const r of file.restaurants) {
+    r.tags ??= [];
+    r.mentionCount ??= 0;
+    r.updatedAt ??= updatedAt;
+    if (r.place?.kakaoId && !r.place.kakaoUrl) {
+      r.place.kakaoUrl = `https://place.map.kakao.com/${r.place.kakaoId}`;
+    }
+    if (r.naver?.placeId && !r.naver.url) {
+      r.naver.url = `https://map.naver.com/p/entry/place/${r.naver.placeId}`;
+    }
+    if (r.rating && !r.rating.url && r.place?.kakaoUrl) r.rating.url = r.place.kakaoUrl;
+  }
+  return file.restaurants;
+}
+
+/** Rows with their detail fields merged in; rows without details keep their identity. */
+export function mergeRegionDetails(rows: Restaurant[], file: RegionDetailFile): Restaurant[] {
+  return rows.map((r) => {
+    const d = file.details[r.slug];
+    return d ? { ...r, ...d } : r;
+  });
+}
+
 /** Place pages when the enrich script found them, otherwise name searches. */
 export function mapLinks(r: Restaurant): { naver: string; kakao: string } {
   const area = r.area && !r.name.includes(r.area) ? ` ${r.area}` : "";
@@ -250,12 +292,14 @@ export function themeOptions(restaurants: Restaurant[]): ThemeOption[] {
   for (const r of restaurants) {
     for (const c of r.collections ?? []) collections.set(c, (collections.get(c) ?? 0) + 1);
   }
+  const themeCounts = new Array<number>(THEMES.length).fill(0);
+  for (const r of restaurants) {
+    for (let i = 0; i < THEMES.length; i++) {
+      if (matchesThemeDef(r, THEMES[i]!)) themeCounts[i]!++;
+    }
+  }
   const counted: { value: string; group: ThemeGroup; count: number }[] = [
-    ...THEMES.map((t) => ({
-      value: t.id,
-      group: t.group,
-      count: restaurants.filter((r) => matchesThemeDef(r, t)).length,
-    })),
+    ...THEMES.map((t, i) => ({ value: t.id, group: t.group, count: themeCounts[i]! })),
     ...[...collections.entries()]
       .sort((a, b) => a[0].localeCompare(b[0], "ko"))
       .map(([id, count]) => ({ value: id, group: "모음" as const, count })),
@@ -265,15 +309,40 @@ export function themeOptions(restaurants: Restaurant[]): ThemeOption[] {
     .map(({ value, group, count }) => ({ value, group, label: `${value} (${count})` }));
 }
 
+/** Keyword haystacks per place, built once: every theme chip reuses them. */
+const themeHayCache = new WeakMap<Restaurant, { core: string; full: string }>();
+
+function themeHay(r: Restaurant): { core: string; full: string } {
+  let hay = themeHayCache.get(r);
+  if (!hay) {
+    const core = [r.name, r.subcategory, ...(r.tags ?? [])].filter(Boolean).join(" ");
+    const menu = (r.menu ?? [])
+      .map((m) => m.name)
+      .filter(Boolean)
+      .join(" ");
+    hay = { core, full: menu ? `${core} ${menu}` : core };
+    themeHayCache.set(r, hay);
+  }
+  return hay;
+}
+
+/** One alternation per theme: a single scan of the haystack instead of one `includes` per keyword. */
+const themeKeywordRe = new WeakMap<ThemeDef, RegExp>();
+
+function keywordRe(def: ThemeDef): RegExp {
+  let re = themeKeywordRe.get(def);
+  if (!re) {
+    re = new RegExp(def.keywords!.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"));
+    themeKeywordRe.set(def, re);
+  }
+  return re;
+}
+
 function matchesThemeDef(r: Restaurant, def: ThemeDef): boolean {
   if (def.categories && !def.categories.includes(r.category ?? "")) return false;
   if (def.keywords?.length) {
-    const tags = r.tags ?? [];
-    const fields = def.coreOnly
-      ? [r.name, r.subcategory, ...tags]
-      : [r.name, r.subcategory, ...tags, ...(r.menu ?? []).map((m) => m.name)];
-    const hay = fields.filter(Boolean).join(" ");
-    if (def.keywords.some((k) => hay.includes(k))) return true;
+    const hay = def.coreOnly ? themeHay(r).core : themeHay(r).full;
+    if (keywordRe(def).test(hay)) return true;
   }
   return def.test?.(r) ?? false;
 }
@@ -356,8 +425,14 @@ export function closedDaysLabel(days: Weekday[] | undefined): string | null {
   return `${days.join("·")} 휴무`;
 }
 
+const addedAtCache = new WeakMap<Restaurant, number>();
+
 export function isRecentlyAdded(r: Restaurant, now = Date.now()): boolean {
-  const t = Date.parse(r.addedAt);
+  let t = addedAtCache.get(r);
+  if (t === undefined) {
+    t = Date.parse(r.addedAt);
+    addedAtCache.set(r, t);
+  }
   return Number.isFinite(t) && now - t <= NEW_DAYS * 24 * 60 * 60 * 1000;
 }
 
@@ -499,28 +574,65 @@ export function seoulWeekday(date: Date): Weekday {
   return map[day] ?? WEEKDAYS[date.getDay()];
 }
 
-const byReviews = (a: Restaurant, b: Restaurant) => {
-  // Newly added places float to the top for NEW_DAYS so a just-imported spot
-  // is not buried under the default "리뷰 많은 순" ranking (PAGE_SIZE is 100).
-  const aNew = isRecentlyAdded(a) ? 1 : 0;
-  const bNew = isRecentlyAdded(b) ? 1 : 0;
-  return (
-    bNew - aNew ||
-    (b.naverReviews ?? 0) - (a.naverReviews ?? 0) ||
-    a.name.localeCompare(b.name, "ko")
-  );
-};
+/** Same order as `a.localeCompare(b, "ko")`, without resolving the locale on every call. */
+const koCollator = new Intl.Collator("ko");
 
-/** Ascending by a numeric key; rows without a value go last. */
-function byKey(key: (r: Restaurant) => number | undefined) {
-  return (a: Restaurant, b: Restaurant) => {
-    const x = key(a);
-    const y = key(b);
+type Comparator = (a: Restaurant, b: Restaurant) => number;
+
+function reviewsComparator(now: number): Comparator {
+  return (a, b) => {
+    // Newly added places float to the top for NEW_DAYS so a just-imported spot
+    // is not buried under the default "리뷰 많은 순" ranking (PAGE_SIZE is 100).
+    const aNew = isRecentlyAdded(a, now) ? 1 : 0;
+    const bNew = isRecentlyAdded(b, now) ? 1 : 0;
+    return (
+      bNew - aNew ||
+      (b.naverReviews ?? 0) - (a.naverReviews ?? 0) ||
+      koCollator.compare(a.name, b.name)
+    );
+  };
+}
+
+/** Ascending by a numeric key; rows without a value go last. The key is computed once per row. */
+function byKey(key: (r: Restaurant) => number | undefined, byReviews: Comparator): Comparator {
+  const keys = new Map<Restaurant, number | undefined>();
+  const keyOf = (r: Restaurant) => {
+    if (!keys.has(r)) keys.set(r, key(r));
+    return keys.get(r);
+  };
+  return (a, b) => {
+    const x = keyOf(a);
+    const y = keyOf(b);
     if (x === undefined && y === undefined) return byReviews(a, b);
     if (x === undefined) return 1;
     if (y === undefined) return -1;
     return x - y || byReviews(a, b);
   };
+}
+
+/** Normalized search text per place, built on the first search and reused for every keystroke. */
+const searchHayCache = new WeakMap<Restaurant, string>();
+
+function searchHay(r: Restaurant): string {
+  let hay = searchHayCache.get(r);
+  if (hay === undefined) {
+    hay = normalizeSearchText(
+      [
+        r.name,
+        r.area,
+        r.category,
+        r.subcategory,
+        r.priceRange,
+        r.notes,
+        ...(r.tags ?? []),
+        ...(r.menu ?? []).map((m) => m.name),
+      ]
+        .filter(Boolean)
+        .join(" "),
+    );
+    searchHayCache.set(r, hay);
+  }
+  return hay;
 }
 
 export function filterRestaurants(
@@ -565,23 +677,7 @@ export function filterRestaurants(
     }
     if (filters.unvisitedOnly && filters.recordedSlugs?.has(r.slug)) return false;
     if (filters.wishlistOnly && !filters.wishlistSlugs?.has(r.slug)) return false;
-    if (q) {
-      const hay = normalizeSearchText(
-        [
-          r.name,
-          r.area,
-          r.category,
-          r.subcategory,
-          r.priceRange,
-          r.notes,
-          ...(r.tags ?? []),
-          ...(r.menu ?? []).map((m) => m.name),
-        ]
-          .filter(Boolean)
-          .join(" "),
-      );
-      if (!hay.includes(q)) return false;
-    }
+    if (q && !searchHay(r).includes(q)) return false;
     return true;
   });
 
@@ -589,23 +685,26 @@ export function filterRestaurants(
   const priorMean =
     rated.length > 0 ? rated.reduce((s, r) => s + r.rating!.score, 0) / rated.length : 3.5;
 
+  const byReviews = reviewsComparator(Date.now());
   const sort =
     filters.sort === "distance"
-      ? byKey((r) => r.walkMeters)
+      ? byKey((r) => r.walkMeters, byReviews)
       : filters.sort === "nearby" && filters.viewer
-        ? byKey((r) => (r.location ? haversineM(filters.viewer!, r.location) : undefined))
+        ? byKey((r) => (r.location ? haversineM(filters.viewer!, r.location) : undefined), byReviews)
         : filters.sort === "price"
-          ? byKey(minPrice)
+          ? byKey(minPrice, byReviews)
           : filters.sort === "overlap"
-            ? byKey((r) => -((r.collections?.length ?? 0) * 1e6 + (r.naverReviews ?? 0)))
+            ? byKey((r) => -((r.collections?.length ?? 0) * 1e6 + (r.naverReviews ?? 0)), byReviews)
             : filters.sort === "rating"
-              ? byKey((r) =>
-                  r.rating
-                    ? -(
-                        bayesianRating(r.rating.score, r.rating.count, priorMean) * 1e6 +
-                        r.rating.count
-                      )
-                    : undefined,
+              ? byKey(
+                  (r) =>
+                    r.rating
+                      ? -(
+                          bayesianRating(r.rating.score, r.rating.count, priorMean) * 1e6 +
+                          r.rating.count
+                        )
+                      : undefined,
+                  byReviews,
                 )
               : byReviews;
   return rows.sort(sort);

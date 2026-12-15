@@ -1,6 +1,14 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import {
+  startTransition,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   RestaurantFilters,
   type FilterState,
@@ -13,8 +21,10 @@ import { Check, Dices, Heart, Link2, RotateCcw } from "lucide-react";
 import { Button, EmptyState, PageHeader, SegmentedControl } from "@/components/ds";
 import {
   collectionSourceLabel,
+  expandRegionRows,
   filterRestaurants,
   isOpenAt,
+  mergeRegionDetails,
   OFFICE_REGION,
   presentGroups,
   seoulMinutes,
@@ -22,7 +32,9 @@ import {
   tagOptions,
   themeOptions,
   type GeoPoint,
+  type RegionDetailFile,
   type RegionIndex,
+  type RegionListFile,
   type Restaurant,
   type RestaurantCatalog,
   type Weekday,
@@ -54,7 +66,8 @@ type Props = {
 };
 
 type RegionState =
-  | { status: "ready"; restaurants: Restaurant[] }
+  /** `complete` is false while only the slim list rows are loaded. */
+  | { status: "ready"; restaurants: Restaurant[]; complete?: boolean }
   | { status: "loading" }
   | { status: "error"; message: string };
 
@@ -74,58 +87,83 @@ function useSeoulClock(): SeoulClock {
   return clock;
 }
 
+/** Run after the browser has painted and gone idle, so background work does not delay the first list. */
+function whenIdle(fn: () => void): void {
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(fn, { timeout: 2000 });
+  } else {
+    window.setTimeout(fn, 300);
+  }
+}
+
+async function fetchJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()) as T;
+}
+
 function useRegion(region: string, office: Restaurant[]): RegionState & { retry: () => void } {
   const [loaded, setLoaded] = useState<Record<string, RegionState>>({});
   const [retryKey, setRetryKey] = useState(0);
   useEffect(() => {
     if (region === OFFICE_REGION) return;
-    if (loaded[region]?.status === "ready") return;
-    setLoaded((prev) => ({ ...prev, [region]: { status: "loading" } }));
+    const current = loaded[region];
+    if (current?.status === "ready" && current.complete) return;
+    let cancelled = false;
+    const listUrl = `${BASE_PATH}/region-data/${region}.list.json`;
+    const detailUrl = `${BASE_PATH}/region-data/${region}.detail.json`;
+    // Used when scripts/build-region-assets.mjs has not run (e.g. `next dev`).
     const summaryUrl = `${BASE_PATH}/regions/${region}.summary.json`;
     const fullUrl = `${BASE_PATH}/regions/${region}.json`;
-    let cancelled = false;
-    fetch(summaryUrl)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error("no summary"))))
-      .then((data: { restaurants: Restaurant[] }) => {
-        if (cancelled) return null;
-        setLoaded((prev) => ({
-          ...prev,
-          [region]: { status: "ready", restaurants: data.restaurants },
-        }));
-        return fetch(fullUrl);
-      })
-      .then((res) => {
-        if (!res || !res.ok) return null;
-        return res.json() as Promise<{ restaurants: Restaurant[] }>;
-      })
-      .then((data) => {
-        if (!data || cancelled) return;
-        setLoaded((prev) => ({
-          ...prev,
-          [region]: { status: "ready", restaurants: data.restaurants },
-        }));
-      })
-      .catch(() =>
-        fetch(fullUrl)
-          .then((res) => {
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            return res.json() as Promise<{ restaurants: Restaurant[] }>;
-          })
-          .then((data) => {
+    type Legacy = { restaurants: Restaurant[] };
+    const ready = (restaurants: Restaurant[], complete: boolean) =>
+      setLoaded((prev) => ({ ...prev, [region]: { status: "ready", restaurants, complete } }));
+
+    /** Second stage, once the page is idle: menu, notes, address and the other fields the list leaves out. */
+    const completeLater = (rows: Restaurant[]) =>
+      whenIdle(() => {
+        if (cancelled) return;
+        fetchJson<RegionDetailFile>(detailUrl)
+          .then((detail) => mergeRegionDetails(rows, detail))
+          .catch(() => fetchJson<Legacy>(fullUrl).then((full) => full.restaurants))
+          .then((full) => {
             if (cancelled) return;
-            setLoaded((prev) => ({
-              ...prev,
-              [region]: { status: "ready", restaurants: data.restaurants },
-            }));
+            // Not urgent: typing or tapping during the swap should win.
+            startTransition(() => ready(full, true));
           })
-          .catch((e: Error) => {
-            if (cancelled) return;
-            setLoaded((prev) => ({
-              ...prev,
-              [region]: { status: "error", message: e.message },
-            }));
+          .catch(() => {
+            /* the list alone still works; only menu search and price filters see less */
+          });
+      });
+
+    if (current?.status === "ready") {
+      // Came back to a region whose second stage was interrupted.
+      completeLater(current.restaurants);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    setLoaded((prev) => ({ ...prev, [region]: { status: "loading" } }));
+    fetchJson<RegionListFile>(listUrl)
+      .then(expandRegionRows)
+      .catch(() => fetchJson<Legacy>(summaryUrl).then((summary) => summary.restaurants))
+      .then(
+        (rows) => {
+          if (cancelled) return;
+          ready(rows, false);
+          completeLater(rows);
+        },
+        // Neither slim file exists: the full file alone.
+        () =>
+          fetchJson<Legacy>(fullUrl).then((full) => {
+            if (!cancelled) ready(full.restaurants, true);
           }),
-      );
+      )
+      .catch((e: Error) => {
+        if (cancelled) return;
+        setLoaded((prev) => ({ ...prev, [region]: { status: "error", message: e.message } }));
+      });
     return () => {
       cancelled = true;
     };
@@ -145,7 +183,11 @@ function useRegion(region: string, office: Restaurant[]): RegionState & { retry:
 }
 
 function useIsLg(): boolean {
-  const [lg, setLg] = useState(false);
+  // Read the real width on the first client render so desktop does not build the mobile layout first.
+  // Safe for hydration: nothing that depends on this renders until `hydrated` is set.
+  const [lg, setLg] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches,
+  );
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     const apply = () => setLg(mq.matches);
@@ -154,6 +196,13 @@ function useIsLg(): boolean {
     return () => mq.removeEventListener("change", apply);
   }, []);
   return lg;
+}
+
+/** Same function identity on every render, always calling the latest handler: keeps memoized rows from re-rendering. */
+function useStableCallback<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
+  const ref = useRef(fn);
+  ref.current = fn;
+  return useCallback((...args: A) => ref.current(...args), []);
 }
 
 function inBounds(r: Restaurant, b: MapBounds | null): boolean {
@@ -585,6 +634,10 @@ export function LunchExplorer({ catalog, regions }: Props) {
     }
   }, [restaurants, selectedSlug]);
 
+  const onListReset = useStableCallback(reset);
+  const onListSelect = useStableCallback(selectPlace);
+  const onListOpenDetail = useStableCallback(openDetail);
+
   if (!hydrated) {
     return (
       <main className="mx-auto flex w-full max-w-content flex-col gap-stack-xxxl px-inline-lg py-stack-xxl sm:px-inline-xxl">
@@ -598,17 +651,18 @@ export function LunchExplorer({ catalog, regions }: Props) {
       restaurants={listRestaurants}
       now={now}
       weekday={weekday}
-      onReset={reset}
+      onReset={onListReset}
       nearby={isOffice}
       selectedSlug={selectedSlug}
-      onSelect={selectPlace}
-      onOpenDetail={openDetail}
+      onSelect={onListSelect}
+      onOpenDetail={onListOpenDetail}
       scrollOnSelect={view === "list"}
       showNew={isOffice}
       compact={view === "map"}
       cardsOnly={view === "map"}
       wishlist={wishlistSet}
       visits={visits}
+      desktop={isLg}
       className={view === "map" ? "min-w-0 lg:max-h-[calc(100dvh-12rem)]" : undefined}
     />
   );

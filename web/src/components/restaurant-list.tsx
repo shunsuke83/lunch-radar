@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, Star } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { memo, useEffect, useState, type ReactNode } from "react";
 import { Badge, Button, EmptyState, LinkButton, Tag } from "@/components/ds";
 import {
   closedDaysLabel,
@@ -46,6 +46,11 @@ type Props = {
   cardsOnly?: boolean;
   wishlist?: ReadonlySet<string>;
   visits?: Readonly<Record<string, VisitMark>>;
+  /**
+   * Viewport is lg or wider. When given, only the layout that is actually visible is rendered
+   * (table on desktop, cards on mobile) instead of both with one hidden by CSS.
+   */
+  desktop?: boolean;
 };
 
 const PAGE_SIZE = 100;
@@ -193,18 +198,7 @@ function VisitBadges({ mark, wished }: { mark?: VisitMark | null; wished?: boole
   );
 }
 
-function MobileCard({
-  r,
-  now,
-  weekday,
-  nearby,
-  selected,
-  onSelect,
-  onOpenDetail,
-  showNew,
-  wished,
-  visitMark,
-}: {
+type RowProps = {
   r: Restaurant;
   now: number | null;
   weekday: Weekday | null;
@@ -215,7 +209,21 @@ function MobileCard({
   showNew: boolean;
   wished?: boolean;
   visitMark?: VisitMark | null;
-}) {
+};
+
+// Rows are memoized: selecting a place or pressing 「더 보기」 re-renders only the rows that changed.
+const MobileCard = memo(function MobileCard({
+  r,
+  now,
+  weekday,
+  nearby,
+  selected,
+  onSelect,
+  onOpenDetail,
+  showNew,
+  wished,
+  visitMark,
+}: RowProps) {
   const status = openStatus(r.hours, now, weekday);
   const walk = displayWalkMinutes(r);
   const place =
@@ -279,9 +287,165 @@ function MobileCard({
       </div>
     </li>
   );
-}
+});
 
-export function RestaurantList({
+const TableRow = memo(function TableRow({
+  r,
+  now,
+  weekday,
+  nearby,
+  selected,
+  onSelect,
+  onOpenDetail,
+  showNew,
+  wished,
+  visitMark,
+}: RowProps) {
+  const status = openStatus(r.hours, now, weekday);
+  const walk = displayWalkMinutes(r);
+  return (
+    <li
+      id={`place-${r.slug}`}
+      role="button"
+      tabIndex={0}
+      className={cn(
+        "grid cursor-pointer grid-cols-2 gap-x-group-lg gap-y-group-md border-b border-border-default px-inline-lg py-stack-lg transition-colors last:border-b-0 lg:items-center lg:gap-0 lg:p-0",
+        COLUMNS,
+        selected ? "bg-surface-brand-subtle" : "hover:bg-surface-subtlest",
+      )}
+      onClick={() => onSelect?.(r.slug)}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect?.(r.slug);
+        }
+      }}
+    >
+      <div className="col-span-2 flex min-w-0 flex-col gap-group-xs lg:col-span-1 lg:px-inline-md lg:py-stack-md">
+        <div className="flex flex-wrap items-center gap-x-group-sm gap-y-group-xxs">
+          <h2 className="text-text-primary typography-headline-sm">{r.name}</h2>
+          <VisitBadges mark={visitMark} wished={wished} />
+          {r.category ? <Tag color="brand" size="xsmall">{r.category}</Tag> : null}
+          {r.subcategory ? (
+            <span className="text-text-tertiary typography-body-sm-regular">{r.subcategory}</span>
+          ) : null}
+          {status.lunchOk ? <Tag color="green" size="xsmall">점심</Tag> : null}
+          {needsHoursCheck(r) ? <Badge status="warning">영업확인필요</Badge> : null}
+          {showNew && isRecentlyAdded(r) ? <Tag color="brand" size="xsmall">새로 추가</Tag> : null}
+          {isMultiListed(r) ? <Tag color="purple" size="xsmall">여러 목록</Tag> : null}
+          {onOpenDetail ? (
+            <button
+              type="button"
+              className="text-text-brand typography-body-sm-medium"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenDetail(r.slug);
+              }}
+            >
+              자세히
+            </button>
+          ) : null}
+        </div>
+        {(() => {
+          const menu = publicMenu(r);
+          if (menu.length) {
+            return (
+              <ul className="flex flex-wrap gap-x-group-md gap-y-group-xxs text-text-secondary typography-body-sm-regular">
+                {menu.slice(0, 2).map((m) => (
+                  <li key={m.name}>
+                    {m.name}
+                    {m.price !== undefined ? (
+                      <span className="text-text-tertiary"> {won(m.price)}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            );
+          }
+          const notes = publicNotes(r);
+          return notes ? (
+            <p className="line-clamp-1 text-text-secondary typography-body-sm-regular">{notes}</p>
+          ) : null;
+        })()}
+        {(() => {
+          const tags = displayTags(r);
+          const collections = [...new Set(r.collections ?? [])];
+          if (!tags.length && !collections.length) return null;
+          return (
+            <div className="flex flex-wrap gap-group-xs pt-stack-xxs">
+              {collections.map((c) => (
+                <Tag key={c} color="purple" size="xsmall">
+                  {c}
+                </Tag>
+              ))}
+              {tags.slice(0, 4).map((tag) => (
+                <Tag key={tag} color="gray" size="xsmall">
+                  {tag}
+                </Tag>
+              ))}
+            </div>
+          );
+        })()}
+      </div>
+
+      <Cell label={nearby ? "도보" : "지역"}>
+        {nearby && walk !== undefined ? (
+          <>
+            <span className="text-text-primary typography-body-md-medium">{walk}분</span>
+            {r.walkMeters !== undefined ? (
+              <span className="text-text-tertiary typography-body-sm-regular">{r.walkMeters}m</span>
+            ) : null}
+          </>
+        ) : r.area ? (
+          <span className="text-text-secondary typography-body-md-regular">{r.area}</span>
+        ) : (
+          muted
+        )}
+      </Cell>
+
+      <Cell label="영업시간">
+        {r.hours ? (
+          <>
+            <Badge status={badgeFor(status.kind)}>{status.label}</Badge>
+            <span className="text-text-tertiary typography-body-sm-regular">{hoursText(r.hours)}</span>
+            {closedDaysLabel(r.hours.closedDays) ? (
+              <span className="text-text-tertiary typography-body-sm-regular">
+                {closedDaysLabel(r.hours.closedDays)}
+              </span>
+            ) : null}
+          </>
+        ) : (
+          <Badge status="default">시간 미확인</Badge>
+        )}
+      </Cell>
+
+      <Cell label="가격">
+        {r.priceRange ? (
+          <span className="whitespace-nowrap text-text-secondary typography-body-md-regular">
+            {r.priceRange}
+          </span>
+        ) : (
+          muted
+        )}
+      </Cell>
+
+      <Cell label="카카오 평점">
+        <RatingText r={r} />
+      </Cell>
+
+      <Cell label="네이버 리뷰" className="lg:items-end">
+        <NaverReviews r={r} />
+      </Cell>
+
+      <div className="col-span-2 flex lg:col-span-1 lg:justify-end lg:px-inline-md lg:py-stack-md">
+        <MapButtons r={r} />
+      </div>
+    </li>
+  );
+});
+
+export const RestaurantList = memo(function RestaurantList({
   restaurants,
   now = null,
   weekday = null,
@@ -299,6 +463,7 @@ export function RestaurantList({
   cardsOnly = false,
   wishlist,
   visits,
+  desktop,
 }: Props) {
   const [limit, setLimit] = useState(PAGE_SIZE);
   useEffect(() => setLimit(PAGE_SIZE), [restaurants]);
@@ -341,7 +506,11 @@ export function RestaurantList({
     );
   }
 
-  const cardList = (
+  // The table only shows at lg+ (and never in the map sidebar); skip building whichever list is hidden.
+  const showCards = cardsOnly || desktop !== true;
+  const showTable = !cardsOnly && desktop !== false;
+
+  const cardList = !showCards ? null : (
     <ul>
       {visible.map((r) => (
         <MobileCard
@@ -384,7 +553,7 @@ export function RestaurantList({
 
   return (
     <div className={cn("overflow-hidden rounded-sm bg-surface-default", className, compact && "max-h-full overflow-y-auto")}>
-      <div className="lg:hidden">{cardList}</div>
+      {showCards ? <div className="lg:hidden">{cardList}</div> : null}
 
       <div aria-hidden className={cn("hidden bg-surface-subtle lg:grid", COLUMNS)}>
         {heads.map((h) => (
@@ -400,152 +569,21 @@ export function RestaurantList({
         ))}
       </div>
       <ul className="hidden lg:block">
-        {visible.map((r) => {
-          const status = openStatus(r.hours, now, weekday);
-          const selected = selectedSlug === r.slug;
-          const walk = displayWalkMinutes(r);
-          return (
-            <li
-              key={r.slug}
-              id={`place-${r.slug}`}
-              role="button"
-              tabIndex={0}
-              className={cn(
-                "grid cursor-pointer grid-cols-2 gap-x-group-lg gap-y-group-md border-b border-border-default px-inline-lg py-stack-lg transition-colors last:border-b-0 lg:items-center lg:gap-0 lg:p-0",
-                COLUMNS,
-                selected ? "bg-surface-brand-subtle" : "hover:bg-surface-subtlest",
-              )}
-              onClick={() => onSelect?.(r.slug)}
-              onKeyDown={(e) => {
-                if (e.target !== e.currentTarget) return;
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelect?.(r.slug);
-                }
-              }}
-            >
-              <div className="col-span-2 flex min-w-0 flex-col gap-group-xs lg:col-span-1 lg:px-inline-md lg:py-stack-md">
-                <div className="flex flex-wrap items-center gap-x-group-sm gap-y-group-xxs">
-                  <h2 className="text-text-primary typography-headline-sm">{r.name}</h2>
-                  <VisitBadges mark={visits?.[r.slug]} wished={wishlist?.has(r.slug)} />
-                  {r.category ? <Tag color="brand" size="xsmall">{r.category}</Tag> : null}
-                  {r.subcategory ? (
-                    <span className="text-text-tertiary typography-body-sm-regular">{r.subcategory}</span>
-                  ) : null}
-                  {status.lunchOk ? <Tag color="green" size="xsmall">점심</Tag> : null}
-                  {needsHoursCheck(r) ? <Badge status="warning">영업확인필요</Badge> : null}
-                  {showNew && isRecentlyAdded(r) ? <Tag color="brand" size="xsmall">새로 추가</Tag> : null}
-                  {isMultiListed(r) ? <Tag color="purple" size="xsmall">여러 목록</Tag> : null}
-                  {onOpenDetail ? (
-                    <button
-                      type="button"
-                      className="text-text-brand typography-body-sm-medium"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onOpenDetail(r.slug);
-                      }}
-                    >
-                      자세히
-                    </button>
-                  ) : null}
-                </div>
-                {(() => {
-                  const menu = publicMenu(r);
-                  if (menu.length) {
-                    return (
-                      <ul className="flex flex-wrap gap-x-group-md gap-y-group-xxs text-text-secondary typography-body-sm-regular">
-                        {menu.slice(0, 2).map((m) => (
-                          <li key={m.name}>
-                            {m.name}
-                            {m.price !== undefined ? (
-                              <span className="text-text-tertiary"> {won(m.price)}</span>
-                            ) : null}
-                          </li>
-                        ))}
-                      </ul>
-                    );
-                  }
-                  const notes = publicNotes(r);
-                  return notes ? (
-                    <p className="line-clamp-1 text-text-secondary typography-body-sm-regular">{notes}</p>
-                  ) : null;
-                })()}
-                {(() => {
-                  const tags = displayTags(r);
-                  const collections = [...new Set(r.collections ?? [])];
-                  if (!tags.length && !collections.length) return null;
-                  return (
-                    <div className="flex flex-wrap gap-group-xs pt-stack-xxs">
-                      {collections.map((c) => (
-                        <Tag key={c} color="purple" size="xsmall">
-                          {c}
-                        </Tag>
-                      ))}
-                      {tags.slice(0, 4).map((tag) => (
-                        <Tag key={tag} color="gray" size="xsmall">
-                          {tag}
-                        </Tag>
-                      ))}
-                    </div>
-                  );
-                })()}
-              </div>
-
-              <Cell label={nearby ? "도보" : "지역"}>
-                {nearby && walk !== undefined ? (
-                  <>
-                    <span className="text-text-primary typography-body-md-medium">{walk}분</span>
-                    {r.walkMeters !== undefined ? (
-                      <span className="text-text-tertiary typography-body-sm-regular">{r.walkMeters}m</span>
-                    ) : null}
-                  </>
-                ) : r.area ? (
-                  <span className="text-text-secondary typography-body-md-regular">{r.area}</span>
-                ) : (
-                  muted
-                )}
-              </Cell>
-
-              <Cell label="영업시간">
-                {r.hours ? (
-                  <>
-                    <Badge status={badgeFor(status.kind)}>{status.label}</Badge>
-                    <span className="text-text-tertiary typography-body-sm-regular">{hoursText(r.hours)}</span>
-                    {closedDaysLabel(r.hours.closedDays) ? (
-                      <span className="text-text-tertiary typography-body-sm-regular">
-                        {closedDaysLabel(r.hours.closedDays)}
-                      </span>
-                    ) : null}
-                  </>
-                ) : (
-                  <Badge status="default">시간 미확인</Badge>
-                )}
-              </Cell>
-
-              <Cell label="가격">
-                {r.priceRange ? (
-                  <span className="whitespace-nowrap text-text-secondary typography-body-md-regular">
-                    {r.priceRange}
-                  </span>
-                ) : (
-                  muted
-                )}
-              </Cell>
-
-              <Cell label="카카오 평점">
-                <RatingText r={r} />
-              </Cell>
-
-              <Cell label="네이버 리뷰" className="lg:items-end">
-                <NaverReviews r={r} />
-              </Cell>
-
-              <div className="col-span-2 flex lg:col-span-1 lg:justify-end lg:px-inline-md lg:py-stack-md">
-                <MapButtons r={r} />
-              </div>
-            </li>
-          );
-        })}
+        {(showTable ? visible : []).map((r) => (
+          <TableRow
+            key={r.slug}
+            r={r}
+            now={now}
+            weekday={weekday}
+            nearby={nearby}
+            selected={selectedSlug === r.slug}
+            onSelect={onSelect}
+            onOpenDetail={onOpenDetail}
+            showNew={showNew}
+            wished={wishlist?.has(r.slug)}
+            visitMark={visits?.[r.slug] ?? null}
+          />
+        ))}
       </ul>
       {restaurants.length > limit ? (
         <div className="flex justify-center border-t border-border-default px-inline-lg py-stack-lg">
@@ -556,4 +594,4 @@ export function RestaurantList({
       ) : null}
     </div>
   );
-}
+});

@@ -8,6 +8,13 @@ const root = path.resolve(import.meta.dirname, "..");
 const apiDir = path.join(root, "src", "app", "api");
 const parkedDir = path.join(root, ".api-parked");
 
+// Slim per-region files the site downloads (public/region-data, git-ignored).
+const assets = spawnSync("node", [path.join(root, "scripts", "build-region-assets.mjs"), "--check"], {
+  cwd: root,
+  stdio: "inherit",
+});
+if (assets.status !== 0) process.exit(assets.status ?? 1);
+
 const parked = existsSync(apiDir);
 if (parked) renameSync(apiDir, parkedDir);
 
