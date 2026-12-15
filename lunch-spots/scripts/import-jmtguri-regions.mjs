@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { groupOf } from "./category-rules.mjs";
+import { normalizeDistrict } from "./lib/region-parse.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const webDir = path.resolve(root, "..", "web");
@@ -267,8 +268,12 @@ for (const row of csv) {
   const name = String(row["이름"] ?? "").trim();
   const sidoRaw = String(row["시도"] ?? "").trim();
   const province = resolveProvince(sidoRaw);
-  const district = String(row["시군구"] ?? "").trim();
   const address = String(row["주소"] ?? "").trim();
+  const district = normalizeDistrict(
+    province,
+    String(row["시군구"] ?? "").trim(),
+    address,
+  );
   const genre = String(row["장르"] ?? "").trim();
   const categoryRaw = String(row["카테고리"] ?? "").trim();
   const verdict = String(row["JMTguri 판정"] ?? "").trim();

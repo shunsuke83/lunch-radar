@@ -149,6 +149,44 @@ export function locationInProvince(province, lat, lng) {
 const METRO = /^(서울|부산|대구|인천|광주|대전|울산)(특별시|광역시)?$/;
 const PROVINCE_TAIL = /(특별시|광역시|특별자치시|특별자치도|도)$/;
 
+/** 광역시·특별시 keep 구/군; 도·제주 collapse to 시·군. */
+export const METRO_PROVINCES = new Set([
+  "서울",
+  "부산",
+  "대구",
+  "인천",
+  "광주",
+  "대전",
+  "울산",
+]);
+
+/**
+ * Normalize district label for UI filters.
+ * 광역시: 구/군. 도: "고양시 덕양구" → "고양시".
+ */
+export function normalizeDistrict(province, district, address) {
+  let d = String(district ?? "").trim().replace(/\s+/g, " ");
+  if (!d) return d;
+  if (province === "세종") return "세종";
+
+  const compound = d.match(/^(.+시)\s+(.+(?:구|군))$/);
+  if (compound) {
+    return METRO_PROVINCES.has(province) ? compound[2] : compound[1];
+  }
+
+  if (!METRO_PROVINCES.has(province) && /구$/.test(d) && !/시$/.test(d)) {
+    const text = String(address ?? "");
+    const withCity = text.match(
+      new RegExp(`([가-힣]+시)\\s*${d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
+    );
+    if (withCity) return withCity[1];
+    const any = text.match(/([가-힣]+시)\s+[가-힣]+구/);
+    if (any) return any[1];
+  }
+
+  return d;
+}
+
 /** True if token looks like 시·군·구 (not a metro province name). */
 export function isDistrictToken(token) {
   const t = String(token ?? "").replace(/,$/, "");
@@ -179,7 +217,14 @@ export function parseRegion(address, cityHint) {
   if (!province && /Seoul/i.test(text)) province = "서울";
   if (!province && /Gyeonggi|경기/i.test(text)) province = "경기";
 
-  // District: first 시/군/구 token in the address
+  // District: for 도 units prefer “…시” before nested “…구”; metros keep “…구”.
+  if (province && !METRO_PROVINCES.has(province) && province !== "세종") {
+    for (const p of parts) {
+      if (isDistrictToken(p) && /시$/.test(p) && p !== "세종") {
+        return { province, district: normalizeDistrict(province, p, text) };
+      }
+    }
+  }
   for (const p of parts) {
     if (isDistrictToken(p)) {
       if (p === "세종" || p.startsWith("세종")) return { province: "세종", district: "세종" };
@@ -188,7 +233,7 @@ export function parseRegion(address, cityHint) {
         if (/구$/.test(p)) province = "서울";
         else return undefined;
       }
-      return { province, district: p };
+      return { province, district: normalizeDistrict(province, p, text) };
     }
   }
 
@@ -203,7 +248,7 @@ export function parseRegion(address, cityHint) {
       else if (/Busan/i.test(text)) province = "부산";
       else province = /구$/.test(district) ? "서울" : "경기";
     }
-    return { province, district };
+    return { province, district: normalizeDistrict(province, district, text) };
   }
 
   // Broken mixed tokens like "Bundang구"
@@ -211,7 +256,8 @@ export function parseRegion(address, cityHint) {
   if (mixed) {
     const key = mixed[1].toLowerCase();
     const district = EN_DISTRICT[key] ?? `${mixed[1]}구`;
-    return { province: province ?? (/Gyeonggi|경기/i.test(text) ? "경기" : "서울"), district };
+    const prov = province ?? (/Gyeonggi|경기/i.test(text) ? "경기" : "서울");
+    return { province: prov, district: normalizeDistrict(prov, district, text) };
   }
 
   if (province === "세종") return { province, district: "세종" };
