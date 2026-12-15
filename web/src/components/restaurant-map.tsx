@@ -96,7 +96,6 @@ const CATEGORY_COLOR: Record<string, string> = {
   샐러드: "#15803d",
   "카페·디저트": "#9d174d",
   주점: "#a16207",
-  괜찮음: "#64748b",
 };
 
 function pinColor(
@@ -792,8 +791,7 @@ export function RestaurantMap({
           ["분식", CATEGORY_COLOR.분식],
           ["샐러드", CATEGORY_COLOR.샐러드],
           ["주점", CATEGORY_COLOR.주점],
-          ["괜찮음", CATEGORY_COLOR.괜찮음],
-          ["미분류", "#94a3b8"],
+          ["미분류", "#64748b"],
         ] as const)
       : ([
           ["영업 중", PIN_COLOR.open],

@@ -24,9 +24,8 @@ const csvPath = csvArg
     ? path.join(reportDir, "jmtguri-new-places.csv")
     : path.join(reportDir, "jmtguri-new-matjip-only.csv");
 
-const THEME =
-  verdictFilter === "괜찮음" ? "JMTguri 괜찮음" : verdictFilter === "맛집" ? "JMTguri 맛집" : "JMTguri 맛집";
-const FORCE_CATEGORY = verdictFilter === "괜찮음" ? "괜찮음" : undefined;
+// 괜찮음 is a theme (collections) chip, not a food CATEGORY_GROUPS value.
+const THEME = verdictFilter === "괜찮음" ? "JMTguri 괜찮음" : "JMTguri 맛집";
 
 const PROVINCES = {
   서울: { id: "seoul", label: "서울" },
@@ -324,16 +323,9 @@ for (const row of csv) {
   const tags = parseTags(row["태그"]);
   const menu = parseMenu(row["대표메뉴"]);
   const extras = [name, tags.join(" "), String(row["대표메뉴"] ?? "")].join(" ");
-  const cuisine = mapCategory(genre, categoryRaw, extras);
-  // 괜찮음: category chip is "괜찮음"; keep cuisine in subcategory.
-  const category = FORCE_CATEGORY ?? cuisine;
-  const subcategory = FORCE_CATEGORY
-    ? cuisine ||
-      (categoryRaw && categoryRaw !== "기타" ? categoryRaw : undefined) ||
-      (genre && genre !== "기타" ? genre : undefined) ||
-      categoryRaw ||
-      undefined
-    : categoryRaw && categoryRaw !== "기타"
+  const category = mapCategory(genre, categoryRaw, extras);
+  const subcategory =
+    categoryRaw && categoryRaw !== "기타"
       ? categoryRaw
       : genre && genre !== "기타"
         ? genre
@@ -377,7 +369,6 @@ const summary = {
   dryRun,
   verdictFilter: verdictFilter || null,
   theme: THEME,
-  forceCategory: FORCE_CATEGORY || null,
   csvRows: csv.length,
   added,
   themed,
