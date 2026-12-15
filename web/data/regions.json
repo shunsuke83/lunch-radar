@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T04:44:10.838Z",
+  "updatedAt": "2026-12-15T05:01:33.166Z",
   "regions": [
     {
       "id": "seoul",
@@ -1083,7 +1083,7 @@
     {
       "id": "chungbuk",
       "label": "충북",
-      "count": 1297,
+      "count": 1296,
       "districts": [
         {
           "name": "괴산군",
@@ -1127,7 +1127,7 @@
         },
         {
           "name": "청주시 상당구",
-          "count": 162
+          "count": 161
         },
         {
           "name": "청주시 서원구",
