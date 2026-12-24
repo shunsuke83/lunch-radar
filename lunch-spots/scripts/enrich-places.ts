@@ -1,27 +1,16 @@
-// Refresh existing listings in ../web/data/restaurants.json.
-//   KAKAO_REST_API_KEY     office geocode + place search → location, place (Kakao Local API)
-//   (no key)               Kakao Map review score → rating; Naver place search →
-//                          naver, naverReviews, naverScore (both refreshed after REFRESH_DAYS)
-// Usage: npm run catalog:enrich [-- --dry-run] [-- --force]
+// Refresh only known listings. No single source can overwrite another source's results.
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { GeoPoint, PlaceRating, Restaurant } from "./lib/restaurants.ts";
-import { assertRefreshOnly, type Catalog } from "./lib/refresh-guard.ts";
 import { isDeepStrictEqual } from "node:util";
-import { enrichmentHealth, naverAssignments } from "./lib/enrich-health.ts";
+import type { GeoPoint } from "./lib/restaurants.ts";
+import { assertRefreshOnly, type Catalog } from "./lib/refresh-guard.ts";
+import { naverAssignments } from "./lib/enrich-health.ts";
+import { outcome, report, runFeed, type Result } from "./lib/refresh-feed.ts";
+import { MapError } from "./lib/map-http.ts";
 import {
-  distanceM,
-  kakaoRating,
-  kakaoSearch,
-  kakaoWalkRoute,
-  naverPlaceDetail,
-  naverSearch,
-  sameListing,
-  setHostDelay,
+  distanceM, kakaoAddress, kakaoRating, kakaoSearch, kakaoWalkRoute,
+  naverPlaceDetail, naverSearch, sameListing,
 } from "./lib/place-sources.ts";
-
-setHostDelay("place-api.map.kakao.com", 1000);
-setHostDelay("m.place.naver.com", 3000);
 
 const OFFICE_NAME = process.env.LUNCH_OFFICE_NAME ?? "플래그원";
 const OFFICE_ADDRESS = process.env.LUNCH_OFFICE_ADDRESS ?? "서울 강남구 남부순환로 2621";
@@ -42,14 +31,6 @@ const force = process.argv.includes("--force");
 
 const file = path.resolve(import.meta.dirname, "..", "..", "web", "data", "restaurants.json");
 
-async function kakaoAddress(query: string): Promise<GeoPoint | undefined> {
-  const url = `https://dapi.kakao.com/v2/local/search/address.json?${new URLSearchParams({ query })}`;
-  const res = await fetch(url, { headers: { Authorization: `KakaoAK ${KAKAO_KEY}` } });
-  if (!res.ok) throw new Error(`Kakao address HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const doc = ((await res.json()) as { documents: { x: string; y: string }[] }).documents[0];
-  return doc ? { lat: Number(doc.y), lng: Number(doc.x) } : undefined;
-}
-
 const stale = (checkedAt: string | undefined) =>
   force || !checkedAt || Date.now() - Date.parse(checkedAt) > REFRESH_DAYS * 24 * 60 * 60 * 1000;
 
@@ -58,197 +39,134 @@ const original = structuredClone(catalog);
 assertRefreshOnly(original, catalog);
 const kakaoIds = new Set(catalog.restaurants.map((r) => r.place?.kakaoId).filter(Boolean));
 const assignNaver = naverAssignments(catalog.restaurants);
-const attempted = new Set<string>();
-const stats = {
-  held: 0,
-  identityMisses: 0,
-  located: 0,
-  notFound: [] as string[],
-  walkComputed: 0,
-  rated: 0,
-  unrated: 0,
-  naverFound: 0,
-  naverMissed: [] as string[],
-  hoursFilled: 0,
-  walkRouted: 0,
-  walkFailed: 0,
-  errors: [] as string[],
-};
-
+const rows = catalog.restaurants;
+const active = rows.filter((r) => !r.availability);
 const fullPass = !hoursOnly && !walkOnly;
+const results: Result[] = [];
+const held = rows.length - active.length;
+const key = KAKAO_KEY;
 
-if (KAKAO_KEY && (force || !catalog.office || catalog.office.address !== OFFICE_ADDRESS)) {
-  const point = await kakaoAddress(OFFICE_ADDRESS);
-  if (!point) throw new Error(`Kakao could not geocode ${OFFICE_ADDRESS}`);
-  catalog.office = { name: OFFICE_NAME, address: OFFICE_ADDRESS, ...point };
+if (hoursOnly && walkOnly) throw new Error("Choose either --walk or --hours");
+if (walkOnly && !key) throw new Error("The --walk mode requires KAKAO_REST_API_KEY");
+console.log("기존 매장 " + rows.length + "곳 · 일반 " + active.length + "곳 · 보류 " + held + "곳");
+if (!hoursOnly && !key) console.warn("::warning::카카오 REST 키 미설정 · 위치와 경로 조회 생략");
+
+// Run Naver independently using the last verified locations. No failed lookup advances its clock.
+if (fullPass) {
+  results.push(await runFeed("네이버 리뷰", active.filter((r) => r.location && stale(r.naverCheckedAt)), async (r) => {
+    const hit = await naverSearch(r.naver?.verifiedName ?? r.name, r.location!, MATCH_RADIUS_M, r.naver?.placeId);
+    if (!hit || !assignNaver(r, hit.placeId)) return;
+    if (hit.reviews) r.naverReviews = hit.reviews;
+    if (hit.score) r.naverScore = hit.score;
+    r.naverCheckedAt = new Date().toISOString();
+    return "지점 일치";
+  }));
 }
-const office = catalog.office;
 
-for (const r of catalog.restaurants) {
-  // Historical and disputed listings require review before attaching any new map data.
-  if (r.availability) {
-    stats.held++;
-    continue;
+if (!walkOnly) {
+  results.push(await runFeed("네이버 상세", active.filter((r) => !r.hours && r.naver?.placeId), async (r) => {
+    const detail = await naverPlaceDetail(r.naver!.placeId);
+    if (!sameListing(r, detail)) return;
+    if (detail.hours) r.hours = detail.hours;
+    if (detail.menu?.length && !r.menu?.length) r.menu = detail.menu;
+    if (detail.reviews) r.naverReviews = detail.reviews;
+    if (detail.score) r.naverScore = detail.score;
+    return detail.hours ? "정규 영업시간 확인" : "지점 일치 · 정규 영업시간 미확인";
+  }));
+}
+
+if (fullPass && key) {
+  if (force || !catalog.office || catalog.office.address !== OFFICE_ADDRESS) {
+    const office = { name: OFFICE_NAME, address: OFFICE_ADDRESS, lat: 0, lng: 0 };
+    const geo = await runFeed("회사 좌표", [office], async (draft) => {
+      const point = await kakaoAddress(key, OFFICE_ADDRESS);
+      if (!point) throw new MapError("address", "OFFICE_NOT_FOUND");
+      Object.assign(draft, point);
+      return "주소 확인";
+    });
+    results.push(geo);
+    if (geo.accepted && geo.ok) catalog.office = office;
   }
-  try {
-    // Only query the existing restaurant, anchored to its known location or address.
-    if (fullPass && KAKAO_KEY && !r.location && r.address) {
-      attempted.add(r.slug);
-      const point = await kakaoAddress(r.address);
-      if (point) {
-        r.location = point;
-        stats.located++;
-      } else {
-        stats.notFound.push(r.name);
-      }
-    }
-    if (fullPass && KAKAO_KEY && r.location && (!r.place || stale(r.ratingCheckedAt))) {
-      attempted.add(r.slug);
-      const place = await kakaoSearch(KAKAO_KEY, r.name, r.location, MATCH_RADIUS_M, r.place?.kakaoId);
-      if (place && (r.place || !kakaoIds.has(place.id))) {
-        const point = { lat: Number(place.y), lng: Number(place.x) };
-        if (distanceM(r.location, point) <= MATCH_RADIUS_M) {
-          if (!r.place) {
-            kakaoIds.add(place.id);
-            r.place = {
-              kakaoId: place.id,
-              kakaoUrl: place.place_url.replace(/^http:/, "https:"),
-              address: place.road_address_name || place.address_name || undefined,
-            };
-          }
-          if (!isDeepStrictEqual(r.location, point)) {
-            r.location = point;
-            stats.located++;
-          }
-        }
-      } else if (place) {
-        stats.identityMisses++;
-      }
-    }
 
-    if (fullPass && r.location && (r.walkMeters === undefined || r.walkFromMap) && !r.walkMinutes) {
+  results.push(await runFeed("카카오 주소", active.filter((r) => !r.location && r.address), async (r) => {
+    const point = await kakaoAddress(key, r.address!);
+    if (!point) return;
+    r.location = point;
+    return "주소 확인";
+  }));
+
+  const targets = active.filter((r) => r.location && (!r.place || stale(r.ratingCheckedAt)));
+  results.push(await runFeed("카카오 위치", targets, async (r) => {
+    const place = await kakaoSearch(key, r.name, r.location!, MATCH_RADIUS_M, r.place?.kakaoId);
+    if (!place || (!r.place && kakaoIds.has(place.id))) return;
+    const point = { lat: Number(place.y), lng: Number(place.x) };
+    if (!(distanceM(r.location!, point) <= MATCH_RADIUS_M)) return;
+    if (!r.place) {
+      if (!/^\d+$/.test(place.id)) throw new MapError("keyword", "INVALID_ID");
+      kakaoIds.add(place.id);
+      r.place = {
+        kakaoId: place.id,
+        kakaoUrl: "https://place.map.kakao.com/" + place.id,
+        address: place.road_address_name || place.address_name || undefined,
+      };
+    }
+    r.location = point;
+    return "지점 일치";
+  }));
+}
+
+if (fullPass) {
+  const targets = active.filter((r) => r.place?.kakaoId &&
+    (stale(r.ratingCheckedAt) || (r.rating && r.rating.source !== "kakao")));
+  results.push(await runFeed("카카오 평점", targets, async (r) => {
+    const score = await kakaoRating(r.place!.kakaoId);
+    if (!score) return;
+    r.ratingCheckedAt = new Date().toISOString();
+    r.rating = { ...score, source: "kakao", url: r.place!.kakaoUrl, fetchedAt: r.ratingCheckedAt };
+    return "평점 확인";
+  }));
+}
+
+if (!hoursOnly && key) {
+  const targets = active.filter((r) => r.location && (force || r.walkFromMap || r.walkMinutes === undefined));
+  results.push(await runFeed("카카오 도보", targets, async (r) => {
+    const route = await kakaoWalkRoute(key, WALK_ORIGIN, r.location!);
+    if (!route) throw new MapError("walk", "NO_ROUTE");
+    r.walkMeters = route.distanceM;
+    r.walkMinutes = Math.max(1, Math.ceil(route.durationSec / 60));
+    r.walkFromMap = true;
+    return "경로 확인";
+  }));
+}
+
+// Without a routing key we can still fill a missing straight-line distance.
+if (fullPass && !key) {
+  for (const r of active) {
+    if (r.location && r.walkMeters === undefined && r.walkMinutes === undefined) {
       r.walkMeters = Math.round(distanceM(WALK_ORIGIN, r.location));
       r.walkFromMap = true;
-      stats.walkComputed++;
     }
-
-    if (fullPass && r.place?.kakaoId && (stale(r.ratingCheckedAt) || (r.rating && r.rating.source !== "kakao"))) {
-      attempted.add(r.slug);
-      const score = await kakaoRating(r.place.kakaoId);
-      r.ratingCheckedAt = new Date().toISOString();
-      if (score) {
-        const rating: PlaceRating = {
-          ...score,
-          source: "kakao",
-          url: r.place.kakaoUrl,
-          fetchedAt: r.ratingCheckedAt,
-        };
-        r.rating = rating;
-        stats.rated++;
-      } else {
-        delete r.rating;
-        stats.unrated++;
-      }
-    }
-
-    if (fullPass && r.location && stale(r.naverCheckedAt)) {
-      attempted.add(r.slug);
-      const hit = await naverSearch(r.naver?.verifiedName ?? r.name, r.location, MATCH_RADIUS_M, r.naver?.placeId);
-      r.naverCheckedAt = new Date().toISOString();
-      if (hit && assignNaver(r, hit.placeId)) {
-        if (hit.reviews) r.naverReviews = hit.reviews;
-        else delete r.naverReviews;
-        if (hit.score) r.naverScore = hit.score;
-        else delete r.naverScore;
-        stats.naverFound++;
-      } else {
-        stats.naverMissed.push(r.name);
-      }
-    }
-
-    if ((hoursOnly || fullPass) && !r.hours && r.naver?.placeId) {
-      attempted.add(r.slug);
-      console.log(`hours: ${r.name}`);
-      const detail = await naverPlaceDetail(r.naver.placeId);
-      if (sameListing(r, detail)) {
-        if (detail.hours) {
-          r.hours = detail.hours;
-          stats.hoursFilled++;
-        }
-        if (detail.menu?.length && !r.menu?.length) r.menu = detail.menu;
-        if (detail.reviews) r.naverReviews = detail.reviews;
-        if (detail.score) r.naverScore = detail.score;
-      } else {
-        stats.identityMisses++;
-      }
-    }
-
-    if (
-      (walkOnly || fullPass) &&
-      KAKAO_KEY &&
-      r.location &&
-      (force || r.walkFromMap || r.walkMinutes === undefined)
-    ) {
-      attempted.add(r.slug);
-      const route = await kakaoWalkRoute(KAKAO_KEY, WALK_ORIGIN, r.location);
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      if (route) {
-        r.walkMeters = route.distanceM;
-        r.walkMinutes = Math.max(1, Math.ceil(route.durationSec / 60));
-        r.walkFromMap = true;
-        stats.walkRouted++;
-      } else {
-        stats.walkFailed++;
-      }
-    }
-  } catch (err) {
-    stats.errors.push(`${r.name}: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
-console.log(
-  [
-    office ? `office: ${office.name} (${office.lat.toFixed(5)}, ${office.lng.toFixed(5)})` : "office: -",
-    KAKAO_KEY ? `kakao located ${stats.located}, not found ${stats.notFound.length}` : "kakao search: skipped (no key)",
-    `walk straight-line: ${stats.walkComputed}`,
-    `walk routed: ${stats.walkRouted}, failed ${stats.walkFailed}`,
-    `hours filled: ${stats.hoursFilled}`,
-    `manual holds: ${stats.held}, identity mismatches: ${stats.identityMisses}`,
-    `kakao rating: rated ${stats.rated}, no reviews ${stats.unrated}`,
-    `naver: found ${stats.naverFound}, missed ${stats.naverMissed.length}`,
-  ]
-    .filter(Boolean)
-    .join("\n"),
-);
-if (stats.notFound.length) console.log(`kakao not found: ${stats.notFound.join(", ")}`);
-if (stats.naverMissed.length) console.log(`naver missed: ${stats.naverMissed.join(", ")}`);
-if (stats.errors.length) console.log(`errors:\n  ${stats.errors.join("\n  ")}`);
-
-// A caught exception ends that row. A missing walk route is the last lookup,
-// so a row cannot be counted in both groups.
-const failures = stats.errors.length + stats.walkFailed;
-const health = enrichmentHealth(attempted.size, failures);
-const result = `보강 실패 ${failures}/${attempted.size}곳 (${health.percent}%)`;
-if (process.env.GITHUB_STEP_SUMMARY) {
-  await appendFile(process.env.GITHUB_STEP_SUMMARY, [
-    "### 장소 정보 보강",
-    "",
-    `- ${result} · 조회 예외 ${stats.errors.length}곳 · 도보 경로 없음 ${stats.walkFailed}곳`,
-    `- 카카오 좌표 갱신 ${stats.located}곳 · 좌표 미확인 ${stats.notFound.length}곳 · 평점 갱신 ${stats.rated}곳`,
-    `- 네이버 일치 ${stats.naverFound}곳 · 미일치 ${stats.naverMissed.length}곳 · 영업시간 추가 ${stats.hoursFilled}곳`,
-    `- 자동 보강 보류 ${stats.held}곳 · 지점 대조 실패 ${stats.identityMisses}곳`,
-    `- 도보 경로 갱신 ${stats.walkRouted}곳`,
-    "",
-  ].join("\n") + "\n");
-}
-if (health.level === "error") {
-  throw new Error(`${result} — 5% 초과로 카탈로그 게시 중단`);
-}
-if (health.level === "warning") console.warn(`::warning::${result}`);
-
 assertRefreshOnly(original, catalog);
+const result = outcome(results);
+const changed = rows.filter((r, i) => !isDeepStrictEqual(r, original.restaurants[i])).length;
+const changedHours = rows.filter((r, i) => r.hours && !original.restaurants[i].hours).length;
+const state = result === "failed" ? "실패 · 전체 저장 중단" : result === "partial" ? "부분 성공" : "정상";
+const summary = [
+  "### 기존 매장 갱신 · " + state, "",
+  "전체 " + rows.length + "곳 · 보류 " + held + "곳 · 변경 후보 " + changed +
+    "곳(조회 시각 포함) · 영업시간 보완 " + changedHours + "곳", "",
+  ...report(results), "",
+];
+console.log(summary.join("\n"));
+if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
+if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, "refresh_result=" + result + "\n");
+if (result === "failed") throw new Error("No healthy source returned a verified result. Catalog unchanged.");
+if (result === "partial") console.warn("::warning::일부 조회 실패 · 검증에 통과한 항목만 반영합니다.");
 if (!dryRun && !isDeepStrictEqual(original, catalog)) {
   catalog.updatedAt = new Date().toISOString();
-  await writeFile(file, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");
-  console.log(`wrote ${file}`);
+  await writeFile(file, JSON.stringify(catalog, null, 2) + "\n", "utf8");
+  console.log("wrote " + file);
 }

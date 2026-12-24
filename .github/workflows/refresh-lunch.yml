@@ -33,6 +33,27 @@ jobs:
       - run: npm ci
         working-directory: lunch-spots
 
+      # No secrets or IP addresses in this step. A resolver failure must not skip the other hosts.
+      - name: Check map service DNS on this runner
+        working-directory: lunch-spots
+        timeout-minutes: 1
+        continue-on-error: true
+        run: |
+          node --experimental-strip-types --input-type=module <<'NODE'
+          import { lookup } from "node:dns/promises";
+          import { hosts, networkCode } from "./scripts/lib/map-http.ts";
+          await Promise.all([...new Set(Object.values(hosts))].map(async (host) => {
+            const start = Date.now();
+            try {
+              const entries = await lookup(host, { all: true });
+              const ipv4 = entries.filter((addr) => addr.family === 4).length;
+              console.log("[dns]", host, "IPv4=" + ipv4, "IPv6=" + (entries.length - ipv4), Date.now() - start + "ms");
+            } catch (err) {
+              console.warn("::warning::DNS " + host + " " + networkCode(err) + " " + (Date.now() - start) + "ms");
+            }
+          }));
+          NODE
+
       - name: Refresh map details for existing restaurants
         id: enrich
         working-directory: lunch-spots
@@ -86,6 +107,7 @@ jobs:
       - name: Summarize refresh
         if: always()
         env:
+          RESULT: ${{ steps.enrich.outputs.refresh_result }}
           PREVIOUS: ${{ steps.diff.outputs.previous }}
           CURRENT: ${{ steps.diff.outputs.count }}
           WORKFLOWS: ${{ github.server_url }}/${{ github.repository }}/actions/workflows
@@ -93,6 +115,7 @@ jobs:
           {
             echo "### 기존 매장 정보 갱신 및 배포 요청"
             echo
+            echo "- 항목별 갱신 결과 ${RESULT:-미완료}"
             echo "- 정보 보강 / 검증: ${{ steps.enrich.outcome }} / ${{ steps.diff.outcome }}"
             echo "- 음식점 수: ${PREVIOUS:-미확인} → ${CURRENT:-미확인} · 커밋: ${{ steps.commit.outcome }}"
             echo "- [GitHub Pages]($WORKFLOWS/deploy-pages.yml) 요청: ${{ steps.pages.outcome }}"

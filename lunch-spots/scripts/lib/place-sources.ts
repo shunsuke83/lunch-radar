@@ -1,14 +1,12 @@
-// Unofficial Naver / Kakao place lookups for existing places.
-// Refresh uses politeFetch backoff. The separate read-only hours
-// audit paces requests in its own loop and stops on provider errors.
+// Map lookups for existing places. The scheduled read-only audit has its own pacing.
+import { mapHttp, MapError } from "./map-http.ts";
+export { sleep } from "./map-http.ts";
 import type { GeoPoint, Restaurant } from "./restaurants.ts";
 import { matchesPlaceName } from "./place-match.ts";
 import { apolloState, parseHome, parseMenu, type NaverPlaceDetail } from "./naver-detail.ts";
 export { apolloState, type NaverPlaceDetail };
 
 const MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)";
-
-export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function distanceM(a: GeoPoint, b: GeoPoint): number {
   const rad = (d: number) => (d * Math.PI) / 180;
@@ -19,39 +17,8 @@ export function distanceM(a: GeoPoint, b: GeoPoint): number {
   return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
 }
 
-type Host = { delayMs: number; pausedUntil: number };
-const hosts = new Map<string, Host>();
-
-/** Per-host pacing: `delayMs` after each request, shared cooldown on 429/5xx. */
-export function setHostDelay(host: string, delayMs: number): void {
-  hosts.set(host, { delayMs, pausedUntil: hosts.get(host)?.pausedUntil ?? 0 });
-}
-
-export async function politeFetch(url: string, headers: Record<string, string>): Promise<string> {
-  const host = new URL(url).host;
-  const state = hosts.get(host) ?? { delayMs: 3000, pausedUntil: 0 };
-  hosts.set(host, state);
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const wait = state.pausedUntil - Date.now();
-    if (wait > 0) await sleep(wait);
-    let status = "network error";
-    try {
-      const res = await fetch(url, { headers });
-      const text = await res.text();
-      await sleep(state.delayMs);
-      if (res.ok && text) return text;
-      status = `HTTP ${res.status}`;
-      if (res.status === 404) throw new Error(`${host} ${status}`);
-    } catch (err) {
-      if (err instanceof Error && err.message.endsWith("HTTP 404")) throw err;
-    }
-    const cooldown = 60_000 * (attempt + 1);
-    if (Date.now() + cooldown > state.pausedUntil) {
-      state.pausedUntil = Date.now() + cooldown;
-      console.log(`${host} throttled (${status}); pausing ${cooldown / 1000}s`);
-    }
-  }
-  throw new Error(`fetch failed: ${url}`);
+export function setHostDelay(host: string, ms: number) {
+  mapHttp.setDelay(host, ms);
 }
 
 const num = (v: unknown): number | undefined => {
@@ -76,8 +43,9 @@ export type NaverHit = {
 export async function naverSearch(name: string, near: GeoPoint, maxMeters: number, placeId?: string): Promise<NaverHit | undefined> {
   const url = `https://m.place.naver.com/restaurant/list?query=${encodeURIComponent(name)}&x=${near.lng}&y=${near.lat}`;
   const state = apolloState(
-    await politeFetch(url, { "User-Agent": MOBILE_UA, "Accept-Language": "ko-KR,ko;q=0.9" }),
+    await mapHttp.get("search", url, { "User-Agent": MOBILE_UA, "Accept-Language": "ko-KR,ko;q=0.9" }),
   );
+  if (!Object.keys(state).length) throw new MapError("search", "INVALID_PAGE");
   const hits = Object.entries(state)
     .filter(([k]) => k.startsWith("PlaceListBusinessesItem:"))
     .map(([, v]) => ({
@@ -90,6 +58,18 @@ export async function naverSearch(name: string, near: GeoPoint, maxMeters: numbe
     .filter((h) => matchesPlaceName(name, h.name) && distanceM(near, h.point) <= maxMeters)
     .filter((h) => !placeId || h.placeId === placeId);
   return hits.length === 1 ? hits[0] : undefined;
+}
+
+export async function kakaoAddress(key: string, query: string): Promise<GeoPoint | undefined> {
+  const url = `https://dapi.kakao.com/v2/local/search/address.json?${new URLSearchParams({ query })}`;
+  const body = await mapHttp.get("address", url, { Authorization: `KakaoAK ${key}` });
+  const { documents } = JSON.parse(body) as { documents: { x: string; y: string }[] };
+  if (!Array.isArray(documents)) throw new MapError("address", "INVALID_RESPONSE");
+  const doc = documents[0];
+  if (!doc) return;
+  const point = { lat: Number(doc.y), lng: Number(doc.x) };
+  if (!Number.isFinite(point.lat) || !Number.isFinite(point.lng)) throw new MapError("address", "INVALID_POINT");
+  return point;
 }
 
 export type KakaoPlace = {
@@ -121,11 +101,10 @@ export async function kakaoSearch(
       size: "5",
     });
     if (category) params.set("category_group_code", category);
-    const res = await fetch(`https://dapi.kakao.com/v2/local/search/keyword.json?${params}`, {
-      headers: { Authorization: `KakaoAK ${key}` },
-    });
-    if (!res.ok) throw new Error(`Kakao keyword HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
-    const { documents = [] } = (await res.json()) as { documents?: KakaoPlace[] };
+    const body = await mapHttp.get("keyword", `https://dapi.kakao.com/v2/local/search/keyword.json?${params}`,
+      { Authorization: `KakaoAK ${key}` });
+    const { documents } = JSON.parse(body) as { documents: KakaoPlace[] };
+    if (!Array.isArray(documents)) throw new MapError("keyword", "INVALID_RESPONSE");
     const hits = documents.filter((d) => matchesPlaceName(name, d.place_name) && (!kakaoId || d.id === kakaoId));
     if (hits.length > 1) return undefined;
     if (hits.length === 1) return hits[0];
@@ -135,7 +114,7 @@ export async function kakaoSearch(
 
 /** Kakao Map review score from the place panel (no official API). */
 export async function kakaoRating(kakaoId: string): Promise<{ score: number; count: number } | undefined> {
-  const text = await politeFetch(`https://place-api.map.kakao.com/places/panel3/${kakaoId}`, {
+  const text = await mapHttp.get("rating", `https://place-api.map.kakao.com/places/panel3/${kakaoId}`, {
     "User-Agent": "Mozilla/5.0",
     Referer: "https://place.map.kakao.com/",
     pf: "web",
@@ -145,7 +124,10 @@ export async function kakaoRating(kakaoId: string): Promise<{ score: number; cou
     kakaomap_review?: { score_set?: { average_score?: number; review_count?: number } };
   };
   const set = data.kakaomap_review?.score_set;
-  if (!set?.review_count || typeof set.average_score !== "number") return undefined;
+  if (!set?.review_count) return undefined;
+  if (!Number.isSafeInteger(set.review_count) || set.review_count < 0 ||
+      typeof set.average_score !== "number" || !Number.isFinite(set.average_score) ||
+      set.average_score < 0 || set.average_score > 5) throw new MapError("rating", "INVALID_SCORE");
   return { score: Math.round(set.average_score * 10) / 10, count: set.review_count };
 }
 
@@ -157,8 +139,8 @@ const placeHeaders = {
 
 export async function naverPlaceDetail(sid: string): Promise<NaverPlaceDetail> {
   const url = `https://m.place.naver.com/restaurant/${sid}`;
-  const home = parseHome(sid, apolloState(await politeFetch(url + "/home", placeHeaders)));
-  const menu = parseMenu(sid, apolloState(await politeFetch(url + "/menu/list", placeHeaders)));
+  const home = parseHome(sid, apolloState(await mapHttp.get("home", url + "/home", placeHeaders)));
+  const menu = parseMenu(sid, apolloState(await mapHttp.get("menu", url + "/menu/list", placeHeaders)));
   return { ...home, menu };
 }
 
@@ -194,14 +176,9 @@ export async function kakaoWalkRoute(
     end_x: String(dest.lng),
     end_y: String(dest.lat),
   });
-  const res = await fetch(`https://dapi.kakao.com/v2/routing/walk?${params}`, {
-    headers: { Authorization: `KakaoAK ${key}` },
-  });
-  if (!res.ok) {
-    if (res.status === 400 || res.status === 404) return undefined;
-    throw new Error(`Kakao walk HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  }
-  const data = (await res.json()) as {
+  const body = await mapHttp.get("walk", `https://dapi.kakao.com/v2/routing/walk?${params}`,
+    { Authorization: `KakaoAK ${key}` });
+  const data = JSON.parse(body) as {
     route?: {
       properties?: { totalDistance?: number; totalTime?: number; landingUrl?: string };
       legs?: { properties?: { distance?: number; time?: number } }[];
@@ -211,10 +188,11 @@ export async function kakaoWalkRoute(
   const leg = data.route?.legs?.[0]?.properties;
   const distanceM = props?.totalDistance ?? leg?.distance;
   const durationSec = props?.totalTime ?? leg?.time;
-  if (!distanceM) return undefined;
+  if (!distanceM || !Number.isFinite(distanceM) || distanceM < 0 ||
+      !durationSec || !Number.isFinite(durationSec) || durationSec < 0) return undefined;
   return {
     distanceM: Math.round(distanceM),
-    durationSec: Math.round(durationSec ?? 0),
+    durationSec: Math.round(durationSec),
     landingUrl: props?.landingUrl,
   };
 }
