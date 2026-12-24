@@ -97,7 +97,28 @@ export async function fetchPermits(district, year, now, request = fetch) {
   return permits(JSON.parse(content), district, now);
 }
 
-export async function collect({ office, key, now, http = new MapHttp(16000), getPermits = fetchPermits }) {
+function failureCode(err) {
+  if (err instanceof MapError) return err.code;
+  if (err instanceof SyntaxError) return "INVALID_JSON";
+  return /^(?:HTTP_\d{3}|INVALID_(?:PAGE|PERMIT_FILE|DISTRICT))$/.test(err?.message) ? err.message : networkCode(err);
+}
+
+async function categoryPage(http, headers, x, y, distance, page) {
+  const params = new URLSearchParams({ category_group_code: "FD6", x: String(x), y: String(y),
+    radius: String(distance), sort: "distance", size: "15", page: String(page) });
+  return kakaoRows(await http.get("category", "https://dapi.kakao.com/v2/local/search/category.json?" + params, headers));
+}
+
+// Read the first real page before contacting other sources. A fresh runner can retry
+// a connection failure before any insert. Keep the successful page for the scan.
+export async function firstKakaoPage(office, key, http = new MapHttp(16000)) {
+  if (!key) return { error: "KEY_MISSING" };
+  try {
+    return await categoryPage(http, { Authorization: "KakaoAK " + key }, office.lng, office.lat, radius, 1);
+  } catch (err) { return { error: failureCode(err) }; }
+}
+
+export async function collect({ office, key, now, http = new MapHttp(16000), getPermits = fetchPermits, firstPage }) {
   const reports = [], raw = [], licenses = [];
   const index = Math.floor(Date.parse(dateKST(now)) / 86400000);
   async function source(label, fn) {
@@ -110,9 +131,7 @@ export async function collect({ office, key, now, http = new MapHttp(16000), get
         log.records += (data.rows ?? data).length;
         return data;
       } catch (err) {
-        const code = err instanceof MapError ? err.code : err instanceof SyntaxError ? "INVALID_JSON" :
-          /^(?:HTTP_\d{3}|INVALID_(?:PAGE|PERMIT_FILE|DISTRICT))$/.test(err.message) ? err.message : networkCode(err);
-        log.issues.push(code);
+        log.issues.push(failureCode(err));
       }
     }
     await fn(attempt);
@@ -135,7 +154,7 @@ export async function collect({ office, key, now, http = new MapHttp(16000), get
     }
   });
   // Rotate off-center searches to cover streets beyond the first pages in a dense neighborhood.
-  if (!key) reports.push({ label: "카카오", success: 0, records: 0, issues: ["KEY_MISSING"] });
+  if (!key || firstPage?.error) reports.push({ label: "카카오", success: 0, records: 0, issues: [firstPage?.error ?? "KEY_MISSING"] });
   else {
     const headers = { Authorization: "KakaoAK " + key };
     await source("카카오", async (attempt) => {
@@ -144,10 +163,8 @@ export async function collect({ office, key, now, http = new MapHttp(16000), get
         const x = office.lng + (turn < 0 ? 0 : 460 * Math.cos(angle) / 89000);
         const y = office.lat + (turn < 0 ? 0 : 460 * Math.sin(angle) / 111000);
         for (let page = 1; page <= 3 && !http.stopped("category"); page++) {
-          const params = new URLSearchParams({ category_group_code: "FD6", x: String(x), y: String(y),
-            radius: String(turn < 0 ? radius : 330), sort: "distance", size: "15", page: String(page) });
-          const data = await attempt(async () => kakaoRows(await http.get("category",
-            "https://dapi.kakao.com/v2/local/search/category.json?" + params, headers)));
+          const data = await attempt(() => turn === -1 && page === 1 && firstPage
+            ? firstPage : categoryPage(http, headers, x, y, turn < 0 ? radius : 330, page));
           if (!data) break;
           raw.push(...data.rows);
           if (data.end) break;

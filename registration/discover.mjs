@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as wait } from "node:timers/promises";
 import { catalogIndex } from "./catalog-index.mjs";
 import { candidate, dailyLimit, dateKST, duplicate, radius } from "./discovery-rules.mjs";
-import { collect, matchPermit } from "./discovery-sources.mjs";
+import { collect, firstKakaoPage, matchPermit } from "./discovery-sources.mjs";
 import { inCatalog, InputError } from "./places.mjs";
 import { call } from "./runner-api.mjs";
 
@@ -121,18 +121,43 @@ export async function runScan({ catalog, source, now, remaining, dryRun, request
   return r;
 }
 
+export function scanMode(env, args, state) {
+  const initial = env.GITHUB_EVENT_NAME === "workflow_run" || args.includes("--initial");
+  const dryRun = args.includes("--dry-run") || (env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.DRY_RUN !== "false");
+  if (initial && state?.total) return "verify";
+  if (dryRun) return "preview";
+  return state && !state.remaining ? "full" : "intake";
+}
+
+export function retryNetwork(error, args) {
+  return !args.includes("--retry-network") && ["UND_ERR_CONNECT_TIMEOUT", "ETIMEDOUT", "EAI_AGAIN",
+    "ECONNRESET", "EHOSTUNREACH", "ENETUNREACH", "REQUEST_TIMEOUT"].includes(error);
+}
+
 async function main() {
   const now = Date.now();
-  const dryRun = process.argv.includes("--dry-run");
-  const initial = process.argv.includes("--initial");
   const remote = !!process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
-  if (!remote && (!dryRun || process.env.GITHUB_ACTIONS)) throw new Error("GitHub Actions identity required");
+  if (!remote && (!process.argv.includes("--dry-run") || process.env.GITHUB_ACTIONS)) throw new Error("GitHub Actions identity required");
   const state = remote ? await readState() : null;
-  if (initial && state?.total) return report("이미 자동 접수 이력이 있어 배포 후 초기 탐색을 생략합니다.");
-  if (state && !state.remaining) return report("자동 접수 한도 도달 · 오늘 " + state.today + "곳 · 자동 승인 대기 " + state.pending + "곳", true);
+  const action = scanMode(process.env, process.argv, state);
+  const dryRun = action === "preview";
+  if (action === "full") return report("자동 접수 한도 도달 · 오늘 " + state.today + "곳 · 자동 발견 승인 대기 " + state.pending + "곳", true);
   const catalog = catalogIndex();
   report(dateKST(now) + " 한국 시간 · 반경 " + radius + "m · 등록 및 보류 " + catalog.count + "건 대조");
-  const source = await collect({ office: catalog.office, now, key: process.env.KAKAO_REST_API_KEY?.trim() });
+  const key = process.env.KAKAO_REST_API_KEY?.trim();
+  const firstPage = await firstKakaoPage(catalog.office, key);
+  if (remote && process.env.GITHUB_OUTPUT && retryNetwork(firstPage.error, process.argv)) {
+    appendFileSync(process.env.GITHUB_OUTPUT, "retry_network=true\n");
+    return report("카카오 " + firstPage.error + " · 접수 전 새 실행 환경에서 한 번 재시도합니다.", true);
+  }
+  if (action === "verify") {
+    report("배포 후 읽기 전용 확인 · 자동 접수 누계 " + state.total + "곳 · 자동 발견 승인 대기 " + state.pending + "곳");
+    if (firstPage.error) return report("카카오 연결 확인 실패 · " + firstPage.error, true);
+    const { stats, picks } = rankCandidates({ raw: firstPage.rows, licenses: [] }, catalog, now);
+    return report("카카오 FD6 조회 " + stats.input + "건 · 기존 매장 " + stats.catalog +
+      "건 · 저장소 대조 후 후보 " + picks.length + "곳 · 대기 목록 변경 없음", !stats.input);
+  }
+  const source = await collect({ office: catalog.office, now, key, firstPage });
   const result = await runScan({ catalog, source, now, remaining: state?.remaining ?? dailyLimit,
     dryRun, request: remote ? call : undefined });
   if (state) {
