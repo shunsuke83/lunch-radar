@@ -18,6 +18,17 @@ jobs:
           node-version: 22
       - run: node scripts/check-sensitive.mjs
 
+  registration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+        working-directory: registration
+      - run: node --experimental-strip-types --test registration/*.test.mjs
+
   web:
     runs-on: ubuntu-latest
     defaults:

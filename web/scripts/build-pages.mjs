@@ -15,6 +15,8 @@ const assets = spawnSync("node", [path.join(root, "scripts", "build-region-asset
 });
 if (assets.status !== 0) process.exit(assets.status ?? 1);
 
+await import("./build-registration-index.mjs");
+
 const parked = existsSync(apiDir);
 if (parked) renameSync(apiDir, parkedDir);
 

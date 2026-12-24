@@ -1,0 +1,195 @@
+import { authorizeRunner, digest } from "./auth.mjs";
+import { lookup } from "./lookup.mjs";
+import { checkAssets, fromKey, identity, InputError, resolveLink, samePlace, validate } from "./places.mjs";
+
+const origins = new Set(["https://lunch-radar.pages.dev", "https://shunsuke83.github.io"]);
+const schema = [
+  "CREATE TABLE IF NOT EXISTS lr_submissions (id INTEGER PRIMARY KEY, place_key TEXT UNIQUE NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','approved','published','rejected','conflict')), details TEXT NOT NULL, name_key TEXT NOT NULL, created INTEGER NOT NULL, changed INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '')",
+  "CREATE INDEX IF NOT EXISTS lr_queue_status ON lr_submissions(status,id)",
+  "CREATE INDEX IF NOT EXISTS lr_queue_match ON lr_submissions(name_key)",
+  "CREATE TABLE IF NOT EXISTS lr_sessions (code TEXT PRIMARY KEY, expires INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS lr_limits (bucket TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires INTEGER NOT NULL)",
+];
+let initialized = false;
+export async function initialize(db) {
+  await db.prepare(schema[0]).run();
+  await db.batch(schema.slice(1).map((s) => db.prepare(s)));
+}
+const run = (db, sql, ...args) => db.prepare(sql).bind(...args);
+const item = (row) => ({
+  ...fromKey(row.place_key), id: row.id, status: row.status, created: row.created, changed: row.changed,
+  note: row.note, details: JSON.parse(row.details),
+});
+const byId = (db, id) => run(db, "SELECT * FROM lr_submissions WHERE id=?", id).first();
+async function matches(db, details, exceptId) {
+  const key = identity(details);
+  if (!key.name) return [];
+  const { results } = await run(db, "SELECT * FROM lr_submissions WHERE name_key=? AND id<>? AND status IN ('pending','approved','published')",
+    key.name, exceptId).all();
+  return results.filter((r) => samePlace(key, identity(JSON.parse(r.details))));
+}
+
+async function publicLink(env, body, submit, now, request) {
+  const db = env.DB;
+  const link = await resolveLink(body.link, request);
+  const duplicate = await checkAssets(env.ASSETS, link.key);
+  if (duplicate) return { ...link, status: "exists", name: duplicate };
+  const prior = await run(db, "SELECT id FROM lr_submissions WHERE place_key=?", link.key).first();
+  if (prior) return { ...link, status: "queued" };
+  const details = await lookup(link, request);
+  const match = await checkAssets(env.ASSETS, link.key, details);
+  if (match) return { ...link, status: "exists", name: match };
+  if ((await matches(db, details, 0)).length) return { ...link, status: "queued" };
+  if (!submit) return { ...link, status: "ready", details };
+  // Server re-resolves the canonical place. No user-supplied metadata or reviewer fields are stored.
+  const key = identity(details);
+  const result = await run(db, "INSERT INTO lr_submissions (place_key,status,details,name_key,created,changed) " +
+    "SELECT ?,'pending',?,?,?,? WHERE (SELECT count(*) FROM lr_submissions WHERE status='pending') < 500 " +
+    "AND NOT EXISTS (SELECT 1 FROM lr_submissions WHERE name_key=? AND name_key<>'' AND status IN ('pending','approved','published') " +
+    "AND ((? <> '' AND json_extract(details,'$.address')=?) OR " +
+    "((json_extract(details,'$.location.lat')-?)*111000*(json_extract(details,'$.location.lat')-?)*111000+" +
+    "(json_extract(details,'$.location.lng')-?)*89000*(json_extract(details,'$.location.lng')-?)*89000 <= 2500))) " +
+    "ON CONFLICT(place_key) DO NOTHING",
+    link.key, JSON.stringify(details), key.name, now, now, key.name, details.address || "", details.address || "",
+    key.lat ?? null, key.lat ?? null, key.lng ?? null, key.lng ?? null).run();
+  if (!result.meta.changes) {
+    if (await run(db, "SELECT id FROM lr_submissions WHERE place_key=?", link.key).first() ||
+        (await matches(db, details, 0)).length) return { ...link, status: "queued" };
+    throw new InputError("등록 대기 목록이 가득 찼습니다. 나중에 다시 시도해 주세요.");
+  }
+  return { ...link, status: "submitted", id: result.meta.last_row_id, details };
+}
+
+async function review(env, body, now) {
+  const db = env.DB;
+  if (body.action === "list") {
+    const states = ["pending", "approved", "rejected", "published", "conflict"];
+    if (!states.includes(body.status)) throw new InputError("상태를 확인해 주세요.");
+    const before = Number.isSafeInteger(body.before) && body.before > 0 ? body.before : Number.MAX_SAFE_INTEGER;
+    const { results } = await run(db, "SELECT * FROM lr_submissions WHERE status=? AND id<? ORDER BY id DESC LIMIT 21", body.status, before).all();
+    const counts = await db.prepare("SELECT status, count(*) AS n FROM lr_submissions GROUP BY status").all();
+    return { rows: results.slice(0, 20).map(item), more: results.length > 20,
+      counts: Object.fromEntries(counts.results.map((r) => [r.status, r.n])) };
+  }
+  if (!Number.isSafeInteger(body.id)) throw new InputError("등록 번호를 확인해 주세요.");
+  const row = await byId(db, body.id);
+  if (!row || !["pending", "conflict"].includes(row.status) || row.changed !== body.changed) {
+    throw new InputError("이미 처리되었거나 변경된 요청입니다. 목록을 새로고침해 주세요.");
+  }
+  let details = JSON.parse(row.details);
+  const approve = body.action === "approve";
+  if (approve) {
+    details = validate(body.details);
+    const existing = await checkAssets(env.ASSETS, row.place_key, details);
+    if (existing) throw new InputError("이미 등록된 매장입니다. " + existing);
+    const others = await matches(db, details, row.id);
+    if (others.some((x) => ["approved", "published"].includes(x.status))) {
+      throw new InputError("이미 승인된 매장과 상호 및 위치가 같습니다.");
+    }
+  }
+  const note = approve ? "" : String(body.note || "반려").trim().slice(0, 120);
+  const state = approve ? "approved" : "rejected";
+  const result = await run(db, "UPDATE lr_submissions SET status=?,details=?,name_key=?,note=?,changed=? WHERE id=? AND changed=? AND status=?",
+    state, JSON.stringify(details), identity(details).name, note, now, row.id, row.changed, row.status).run();
+  if (!result.meta.changes) throw new InputError("동시에 다른 관리자가 처리한 요청입니다.");
+  return { status: state };
+}
+
+// Only the repository's main-branch workflow can grant a session or acknowledge a push.
+async function automation(db, body, now) {
+  if (body.action === "probe") {
+    await db.prepare("SELECT id FROM lr_submissions LIMIT 1").first();
+    return { ok: true };
+  }
+  if (body.action === "pair") {
+    if (!/^[a-f0-9]{64}$/.test(body.code)) throw new InputError("잘못된 연결 코드입니다.");
+    await db.batch([
+      run(db, "DELETE FROM lr_sessions WHERE expires<=?", now),
+      run(db, "INSERT INTO lr_sessions(code,expires) VALUES(?,?) ON CONFLICT(code) DO NOTHING", body.code, now + 3600000),
+    ]);
+    return { paired: true };
+  }
+  if (body.action === "export") {
+    const { results } = await db.prepare("SELECT * FROM lr_submissions WHERE status='approved' ORDER BY id LIMIT 50").all();
+    return { rows: results.map(item) };
+  }
+  if (!Array.isArray(body.receipts) || body.receipts.length > 50) throw new InputError("잘못된 처리 결과입니다.");
+  const changes = body.receipts.map((r) => {
+    if (!Number.isSafeInteger(r.id) || !Number.isSafeInteger(r.changed) ||
+        !["published", "conflict"].includes(r.status)) throw new InputError("잘못된 처리 결과입니다.");
+    return run(db, "UPDATE lr_submissions SET status=?, changed=?, note=? WHERE id=? AND status='approved' AND changed=?",
+      r.status, now, r.status === "published" ? "" : "게시 전 중복 또는 데이터 오류가 발견됐습니다.", r.id, r.changed);
+  });
+  if (changes.length) await db.batch(changes);
+  return { ok: true };
+}
+
+export async function handle(request, env, { network = fetch, authorize = authorizeRunner, now = Date.now() } = {}) {
+  const origin = request.headers.get("Origin");
+  const headers = { "Cache-Control": "no-store", "Vary": "Origin", "X-Content-Type-Options": "nosniff" };
+  const send = (data, status = 200) => Response.json(data, { status, headers });
+  const denied = () => send({ error: "관리자 연결이 필요하거나 만료됐습니다." }, 403);
+  if (origin) {
+    if (!origins.has(origin)) return denied();
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization";
+    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+  }
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  if (request.method !== "POST") return send({ error: "POST only" }, 405);
+  if (!/^application\/json\b/i.test(request.headers.get("content-type") || "") ||
+      Number(request.headers.get("content-length") || 0) > 8192) return send({ error: "Invalid request" }, 400);
+  try {
+    const reader = request.body?.getReader();
+    if (!reader) throw new InputError("요청이 비어 있습니다.");
+    let raw = "", size = 0;
+    const decoder = new TextDecoder();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if ((size += value.length) > 8192) {
+        await reader.cancel();
+        return send({ error: "요청이 너무 큽니다." }, 413);
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    let body;
+    try { body = JSON.parse(raw + decoder.decode()); } catch { throw new InputError("JSON 형식을 확인해 주세요."); }
+    const action = body?.action;
+    const runner = ["probe", "pair", "export", "ack"].includes(action);
+    const admin = ["list", "approve", "reject", "logout"].includes(action);
+    if (!runner && !admin && !["health", "inspect", "submit"].includes(action)) throw new InputError("지원하지 않는 작업입니다.");
+    const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/)?.[1];
+    if (runner && (!token || !(await authorize(token, action === "pair")))) return denied();
+    if (admin && (!token || !/^[a-f0-9]{64}$/.test(token))) return denied();
+    const db = env.DB;
+    if (!initialized) {
+      await initialize(db);
+      initialized = true;
+    }
+    if (action === "health") {
+      await db.prepare("SELECT id FROM lr_submissions LIMIT 1").first();
+      return send({ ok: true });
+    }
+    if (runner) return send(await automation(db, body, now));
+    if (admin) {
+      const code = await digest(token);
+      if (!await run(db, "SELECT code FROM lr_sessions WHERE code=? AND expires>?", code, now).first()) return denied();
+      if (action === "logout") {
+        await run(db, "DELETE FROM lr_sessions WHERE code=?", code).run();
+        return send({ ok: true });
+      }
+      return send(await review(env, body, now));
+    }
+    const slice = Math.floor(now / 600000);
+    const bucket = await digest(slice + ":" + (request.headers.get("cf-connecting-ip") || "local"));
+    const quota = await run(db, "INSERT INTO lr_limits(bucket,hits,expires) VALUES(?,1,?) " +
+      "ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits", bucket, now + 1200000).first();
+    if (quota.hits === 1) await run(db, "DELETE FROM lr_limits WHERE expires<=?", now).run();
+    if (quota.hits > 100) return send({ error: "요청이 많습니다. 10분 후 다시 시도해 주세요." }, 429);
+    return send(await publicLink(env, body, action === "submit", now, network));
+  } catch (error) {
+    if (error instanceof InputError) return send({ error: error.message }, 400);
+    return send({ error: "등록 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요." }, 503);
+  }
+}
