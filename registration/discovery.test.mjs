@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { candidate, districts, duplicate, meters, recent, dateKST, midnight } from "./discovery-rules.mjs";
-import { collect, fetchPermits, kakaoRows, matchPermit, naverRows, permits, permitYears } from "./discovery-sources.mjs";
-import { enqueue, rankCandidates, runScan } from "./discover.mjs";
+import { collect, firstKakaoPage, fetchPermits, kakaoRows, matchPermit, naverRows, permits, permitYears } from "./discovery-sources.mjs";
+import { enqueue, rankCandidates, retryNetwork, runScan, scanMode } from "./discover.mjs";
 import { trustedRun } from "./auth.mjs";
 import { indexRow, InputError } from "./places.mjs";
 
@@ -157,4 +157,45 @@ test("runner identity is scoped to discovery only", () => {
     }
   }
   assert(!trustedRun({ ...claims, event_name: "workflow_dispatch", actor_id: "other" }, false, true));
+});
+
+test("reuse the first FD6 page, retry only transient connection errors before intake", async () => {
+  const urls = [];
+  const http = { stopped: () => false, get: async (op, url) => {
+    if (op === "search") return html(n);
+    urls.push(url);
+    return kakao;
+  } };
+  const firstPage = await firstKakaoPage(office, "test", http);
+  assert.equal(firstPage.rows[0].key, other.key);
+  const result = await collect({ office, key: "test", now, http, firstPage, getPermits: async () => [] });
+  assert.equal(result.reports.at(-1).records, 3);
+  assert.equal(urls.length, 3);
+  assert.equal(new Set(urls).size, 3);
+  const failed = await firstKakaoPage(office, "test", { get: async () => { throw { cause: { code: "UND_ERR_CONNECT_TIMEOUT" } }; } });
+  assert(retryNetwork(failed.error, []));
+  assert(!retryNetwork(failed.error, ["--retry-network"]));
+  for (const e of ["HTTP_401", "HTTP_403", "HTTP_429", "INVALID_PAGE", "KEY_MISSING", undefined]) {
+    assert(!retryNetwork(e, []));
+  }
+  const fallback = await collect({ office, key: "test", now, http, firstPage: failed, getPermits: async () => [] });
+  assert.deepEqual(fallback.reports.at(-1).issues, ["UND_ERR_CONNECT_TIMEOUT"]);
+  assert.equal(urls.length, 3);
+  assert.equal(fallback.raw.length, 3);
+});
+
+test("fresh runner retains manual preview, one-time deployment and daily cap semantics", () => {
+  const deploy = { GITHUB_EVENT_NAME: "workflow_run" };
+  const manual = { GITHUB_EVENT_NAME: "workflow_dispatch" };
+  const scheduled = { GITHUB_EVENT_NAME: "schedule" };
+  for (const args of [[], ["--retry-network"]]) {
+    assert.equal(scanMode(deploy, args, { total: 0, remaining: 10 }), "intake");
+    assert.equal(scanMode(deploy, args, { total: 10, remaining: 0 }), "verify");
+    assert.equal(scanMode(deploy, args, { total: 10, remaining: 10 }), "verify");
+    assert.equal(scanMode(manual, args, { remaining: 10 }), "preview");
+    assert.equal(scanMode({ ...manual, DRY_RUN: "true" }, args, { remaining: 0 }), "preview");
+    assert.equal(scanMode({ ...manual, DRY_RUN: "false" }, args, { remaining: 10 }), "intake");
+    assert.equal(scanMode(scheduled, args, { remaining: 10 }), "intake");
+    assert.equal(scanMode(scheduled, args, { remaining: 0 }), "full");
+  }
 });

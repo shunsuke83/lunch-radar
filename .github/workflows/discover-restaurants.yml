@@ -31,6 +31,8 @@ jobs:
       (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner) ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    outputs:
+      retry_network: ${{ steps.scan.outputs.retry_network }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -42,11 +44,27 @@ jobs:
         with:
           node-version: 22
       - name: Check nearby listings and queue new candidates
+        id: scan
         env:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
           DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          args=()
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then args+=(--initial); fi
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$DRY_RUN" != "false" ]]; then args+=(--dry-run); fi
-          node --experimental-strip-types registration/discover.mjs "${args[@]}"
+        run: node --experimental-strip-types registration/discover.mjs
+
+  retry-network:
+    needs: discover
+    if: needs.discover.outputs.retry_network == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Retry once on a fresh runner before intake
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node --experimental-strip-types registration/discover.mjs --retry-network
