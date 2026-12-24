@@ -14,7 +14,10 @@ export function catalogIndex() {
   function add(list) {
     for (const row of list) {
       indexRow(index, row);
-      if (meters(office, row.location) <= radius + 100) rows.push({ name: row.name, location: row.location });
+      if (meters(office, row.location) <= radius + 100) rows.push({
+        name: row.name, location: row.location, address: row.address || row.place?.address,
+        availability: row.availability, permitId: row.permitId,
+      });
       count++;
     }
   }

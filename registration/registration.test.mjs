@@ -206,7 +206,8 @@ test("publish appends only approvals, updates district counts, handles replay an
   write(seoul, { restaurants: [] });
   write("public/regions/seoul.summary.json", { restaurants: [] });
   function row(id, key, details) { return { changed: 101, status: "approved", id, key, details }; }
-  const approvals = [row(1, "naver:123", draft),
+  const approvals = [row(1, "naver:123", { ...draft, discovery: {
+    permit: { id: "3210000-101-2026-00678", legalName: "인허가명" }, previous: { name: "폐업 매장" } } }),
     row(2, "kakao:456", { ...draft, name: "다른 지점", scope: "region" }),
     row(3, "kakao:333", draft)];
   assert.throws(() => publish(root, [{ ...approvals[0], status: "pending" }]));
@@ -215,6 +216,8 @@ test("publish appends only approvals, updates district counts, handles replay an
   assert.deepEqual(first.receipts.map((r) => r.status), ["published", "published", "conflict"]);
   assert.deepEqual(read(office).restaurants[0], held);
   assert.equal(read(office).restaurants[1].naver.placeId, "123");
+  assert.equal(read(office).restaurants[1].permitId, "3210000-101-2026-00678");
+  assert.equal(read(office).restaurants[1].discovery, undefined);
   assert.equal(read(seoul).restaurants[0].place.kakaoId, "456");
   assert.equal(read("public/regions/seoul.summary.json").restaurants.length, 1);
   assert.deepEqual(read(regions).regions[0].districts, [{ name: "서초구", count: 1 }]);
@@ -298,4 +301,66 @@ test("automatic cap survives multiple requests, resets daily, stops at 50 and le
   assert.deepEqual((await send(1)).results, ["limit"]);
   assert.equal((await call("submit", { link: url })).status, "submitted");
   assert.equal((await state()).total, 50);
+});
+
+test("same unit and changed permits require reviewer acknowledgment and stay out of the opening filter", async (t) => {
+  const { call, pair, nearby } = await fixture(t);
+  await pair();
+  const address = "서울 서초구 가상로 110 1층 101호,112호";
+  nearby.rows.push({ name: "과거식당", address: "서울 서초구 가상로 110 지상1층 101, 112호",
+    location: draft.location, availability: "inactive" });
+  const modified = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const data = { ...found, address, newOpening: false, lunch: "yes", meal: { name: "백반", price: 10000 },
+    permit: { date: "2021-01-01", dataset: "OA-18673", modified, id: "3210000-101-2021-00821" } };
+  const saved = await call("discover", { dryRun: false, rows: [data] }, discovery);
+  assert.deepEqual(saved.results, ["submitted"]);
+  assert.equal((await call("list", { status: "pending", source: "opening" }, secret)).rows.length, 0);
+  const [row] = (await call("list", { status: "pending", source: "changed" }, secret)).rows;
+  assert.equal(row.details.discovery.previous.name, "과거식당");
+  assert.equal(row.details.discovery.previous.closed, true);
+  assert.equal(row.details.menuName, "백반");
+  assert.equal(row.details.price, 10000);
+  const approve = (details) => call("approve", { id: row.id, changed: row.changed, details }, secret);
+  assert.equal((await approve({ ...draft, address, discovery: {} })).status, 400);
+  assert.equal((await approve({ ...draft, address: address.replace("110", "113"), reviewedEvidence: true })).status, 400);
+  assert.equal((await approve({ ...draft, address, reviewedEvidence: true })).status, "approved");
+  const sent = (await call("export", {}, runner)).rows[0].details;
+  assert.equal(sent.discovery.permit.modified, modified);
+  assert.equal(sent.reviewedEvidence, undefined);
+});
+
+test("announcements retain only allowlisted fields, missing hours require human verification", async (t) => {
+  const { call, pair } = await fixture(t);
+  await pair();
+  const posted = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const row = { ...found, newOpening: false, announcement: { feedId: "123", posted, desc: "not stored" }, lunch: "unknown" };
+  assert.deepEqual((await call("discover", { dryRun: false, rows: [row, { ...row, key: "kakao:123" },
+    { ...row, announcement: { posted, feedId: "invalid" } }, { ...found, lunch: "no" }] }, discovery)).results,
+    ["submitted", "invalid", "invalid", "invalid"]);
+  const [entry] = (await call("list", { status: "pending", source: "opening" }, secret)).rows;
+  assert.deepEqual(entry.details.discovery.announcement, { feedId: "123", posted });
+  assert.equal((await call("approve", { id: entry.id, changed: entry.changed, details: draft }, secret)).status, 400);
+  assert.equal((await call("reject", { id: entry.id, changed: entry.changed, note: "점심 이용 불가" }, secret)).status, "rejected");
+});
+
+test("preflight never bypasses the write limit or stores a forecast even when full", async (t) => {
+  const { call } = await fixture(t);
+  const add = (i, dryRun) => call("discover", { dryRun, preflight: true,
+    rows: [{ ...found, key: "naver:" + (2000 + i), name: "후보 " + i }] }, discovery);
+  for (let i = 0; i < 10; i++) assert.deepEqual((await add(i, false)).results, ["submitted"]);
+  assert.deepEqual((await add(2, true)).results, ["queued"]);
+  assert.deepEqual((await add(11, true)).results, ["eligible"]);
+  assert.deepEqual((await add(11, false)).results, ["limit"]);
+  assert.equal((await call("discoveryState", {}, discovery)).total, 10);
+});
+
+test("same-name tenants on different explicit floors remain separate through atomic D1 insert", async (t) => {
+  const { call } = await fixture(t);
+  const check = (id, unit) => call("discover", { dryRun: false, rows: [
+    { ...found, key: "naver:" + id, address: "서울 서초구 가상로 110 " + unit }] }, discovery);
+  assert.deepEqual((await check(1110, "1층 101호")).results, ["submitted"]);
+  assert.deepEqual((await check(1111, "지하1층 101호")).results, ["submitted"]);
+  assert.deepEqual((await check(1112, "1층 102호")).results, ["submitted"]);
+  assert.deepEqual((await check(1113, "지상1층 101호")).results, ["queued"]);
+  assert.deepEqual((await check(1114, "1층")).results, ["queued"]);
 });

@@ -1,3 +1,4 @@
+import { addressKey, compareSite, premises } from "./premises.mjs";
 import { discoveryIntake, intakeGuard } from "./discovery-intake.mjs";
 import { branch, duplicate, midnight } from "./discovery-rules.mjs";
 import { authorizeRunner, digest } from "./auth.mjs";
@@ -36,15 +37,28 @@ async function matches(db, details, exceptId) {
 
 async function insertPending(db, placeKey, details, now) {
   const key = identity(details);
+  // Keep the atomic distance guard. Exempt only already-read versions whose explicit
+  // floor or unit differs. A concurrent insert or edit still participates in the guard.
+  const separate = [];
+  if (key.site?.floor || key.site?.units?.length) {
+    const prior = await run(db, "SELECT id,changed,details FROM lr_submissions WHERE name_key=? " +
+      "AND status IN ('pending','approved','published')", key.name).all();
+    for (const row of prior.results) {
+      if (compareSite(key.site, premises(JSON.parse(row.details).address)) === "different") {
+        separate.push(row.id + ":" + row.changed);
+      }
+    }
+  }
   return run(db, "INSERT INTO lr_submissions (place_key,status,details,name_key,created,changed) " +
     "SELECT ?,'pending',?,?,?,? WHERE (SELECT count(*) FROM lr_submissions WHERE status='pending') < 500 " +
     "AND NOT EXISTS (SELECT 1 FROM lr_submissions WHERE name_key=? AND name_key<>'' AND status IN ('pending','approved','published') " +
+    "AND (id || ':' || changed) NOT IN (SELECT value FROM json_each(?)) " +
     "AND ((? <> '' AND json_extract(details,'$.address')=?) OR " +
     "((json_extract(details,'$.location.lat')-?)*111000*(json_extract(details,'$.location.lat')-?)*111000+" +
     "(json_extract(details,'$.location.lng')-?)*89000*(json_extract(details,'$.location.lng')-?)*89000 <= 2500))) " +
     (details.discovery ? intakeGuard : "") +
     "ON CONFLICT(place_key) DO NOTHING",
-    placeKey, JSON.stringify(details), key.name, now, now, key.name, details.address || "", details.address || "",
+    placeKey, JSON.stringify(details), key.name, now, now, key.name, JSON.stringify(separate), details.address || "", details.address || "",
     key.lat ?? null, key.lat ?? null, key.lng ?? null, key.lng ?? null, ...(details.discovery ? [midnight(now)] : [])).run();
 }
 
@@ -78,7 +92,10 @@ async function review(env, body, now) {
     const filters = {
       all: "", manual: " AND json_extract(details,'$.discovery') IS NULL",
       auto: " AND json_extract(details,'$.discovery') IS NOT NULL",
-      opening: " AND (json_extract(details,'$.discovery.newOpening')=1 OR json_extract(details,'$.discovery.permit') IS NOT NULL)",
+      opening: " AND (json_extract(details,'$.discovery.newOpening')=1 OR json_extract(details,'$.discovery.announcement') IS NOT NULL " +
+        "OR (json_extract(details,'$.discovery.permit') IS NOT NULL AND coalesce(json_extract(details,'$.discovery.permit.changedOnly'),0)=0))",
+      changed: " AND (json_extract(details,'$.discovery.permit.changedOnly')=1 OR json_extract(details,'$.discovery.previous') IS NOT NULL " +
+        "OR json_extract(details,'$.discovery.legacy') IS NOT NULL)",
     };
     const source = body.source ?? "all";
     if (typeof source !== "string" || !Object.hasOwn(filters, source)) throw new InputError("접수 경로를 확인해 주세요.");
@@ -98,8 +115,17 @@ async function review(env, body, now) {
   const approve = body.action === "approve";
   if (approve) {
     const evidence = details.discovery;
+    const originalAddress = details.address;
     details = validate(body.details);
-    if (evidence) details.discovery = evidence;
+    if (evidence?.permit?.id && (addressKey(originalAddress) !== addressKey(details.address) ||
+        compareSite(premises(originalAddress), premises(details.address)) === "different")) {
+      throw new InputError("인허가 근거와 다른 주소입니다. 해당 지점의 지도 링크로 다시 등록해 주세요.");
+    }
+    if (evidence) {
+      if ((evidence.previous || evidence.legacy || evidence.permit?.changedOnly || evidence.lunch === "unknown") &&
+          body.details?.reviewedEvidence !== true) throw new InputError("점심 영업과 이전 상호·인허가 단서를 확인해 주세요.");
+      details.discovery = evidence;
+    }
     const existing = await checkAssets(env.ASSETS, row.place_key, details);
     if (existing) throw new InputError("이미 등록된 매장입니다. " + existing);
     const others = await matches(db, details, row.id);

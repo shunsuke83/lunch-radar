@@ -2,7 +2,14 @@ export type Details = {
   name?: string; address?: string; category?: string; hint?: string;
   location?: { lat: number; lng: number }; scope?: "office" | "region";
   menuName?: string; price?: number;
-  discovery?: { found: string; meters: number; newOpening?: boolean; permit?: { date: string; dataset: string } };
+  reviewedEvidence?: boolean;
+  discovery?: {
+    found: string; meters: number; newOpening?: boolean; lunch?: "yes" | "unknown";
+    permit?: { date: string; dataset: string; changedOnly?: boolean; id?: string; legalName?: string; modified?: string };
+    previous?: { kind: "permit" | "floor" | "unit"; name?: string; count?: number; closed: boolean };
+    legacy?: { kind: "floor" | "unit"; name: string; id: string };
+    announcement?: { posted: string; feedId: string; date?: string };
+  };
 };
 export type Check = {
   status: "checking" | "invalid" | "exists" | "queued" | "repeated" | "ready" | "submitted" | "error";

@@ -1,6 +1,8 @@
 // No network or secrets in this module. The worker repeats these checks on intake.
 import { categories, fromKey, identity, InputError, normalize, samePlace } from "./places.mjs";
-
+import { addressKey, compareSite, premises, validPermitId } from "./premises.mjs";
+import { lunchMenus } from "../lunch-spots/scripts/lib/lunch-menu.ts";
+export { addressKey };
 export const radius = 800;
 export const dailyLimit = 10;
 export const backlogLimit = 50;
@@ -14,9 +16,13 @@ export const midnight = (now) => Math.floor((now + offset) / day) * day - offset
 export const dateKST = (now) => new Date(now + offset).toISOString().slice(0, 10);
 export const firstDay = (now) => dateKST(now - 89 * day);
 export function recent(value, now) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && value >= firstDay(now) && value <= dateKST(now) &&
-    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
+  return validDate(value) && value >= firstDay(now) && value <= dateKST(now);
 }
+
+export const validDate = (date) => typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+  Number.isFinite(Date.parse(date)) && new Date(date).toISOString().startsWith(date);
+export const evidenceSince = (now) => dateKST(now - 179 * day);
+export const recentlyChanged = (date, now) => validDate(date) && date >= evidenceSince(now) && date <= dateKST(now);
 
 export function meters(a, b) {
   if (![a?.lat, a?.lng, b?.lat, b?.lng].every(Number.isFinite)) return Infinity;
@@ -28,21 +34,15 @@ export function meters(a, b) {
 
 // Match only known local branch suffixes, never a substring ("양재순대" vs "양재순대국").
 export function branch(name) {
-  const raw = normalize(name);
-  const short = raw.replace(/(?:양재역|서초구청|양재|도곡|뱅뱅사거리)(?:직영점|본점|점)?$/, "");
+  const raw = normalize(String(name ?? "").replace(/\([a-zA-Z0-9 &'.-]+\)/g, ""));
+  const short = raw.replace(/(?:양재역|서초구청|양재|도곡|뱅뱅사거리|강남역?)(?:\d+호점|직영점|본점|점)?$/, "");
   return short.length >= 2 ? short : raw;
 }
 export function duplicate(a, b) {
-  // Nearby index records only have coordinates. Skip distant rows before normalizing.
-  if (!a.address && !a.place?.address && (Math.abs(a.location?.lat - b.location?.lat) > 0.0006 ||
-      Math.abs(a.location?.lng - b.location?.lng) > 0.0006)) return false;
-  return samePlace(identity(a), identity(b)) || Boolean(a.name && b.name &&
-    branch(a.name) === branch(b.name) && meters(a.location, b.location) <= 35);
-}
-
-export function addressKey(value) {
-  const m = String(value ?? "").match(/(?:^|\s)(서초구|강남구)\s+([가-힣0-9·.]+(?:로|길))\s+(\d+(?:-\d+)?)(?![\d-])/);
-  return m ? m.slice(1).join(" ") : "";
+  if (!a.name || !b.name || branch(a.name) !== branch(b.name)) return false;
+  const left = identity(a), right = identity(b);
+  if (compareSite(left.site, right.site) === "different") return false;
+  return samePlace(left, right) || meters(a.location, b.location) <= 35;
 }
 
 const clean = (value, max) => typeof value === "string" && value.length <= max &&
@@ -63,14 +63,44 @@ export function candidate(raw, office, now) {
   const info = { found: dateKST(now), meters: Math.round(distance) };
   if (raw.newOpening === true && link.provider === "naver") info.newOpening = true;
   if (raw.permit) {
-    const { date, dataset } = raw.permit;
+    const { date, dataset, modified, id, legalName } = raw.permit;
     const district = districts.find((d) => d.id === dataset);
-    if (!district || !recent(date, now) || !addressKey(address).startsWith(district.name + " ")) {
+    const changedOnly = !recent(date, now);
+    if (!district || !validDate(date) || date > dateKST(now) || !addressKey(address).startsWith(district.name + " ") ||
+        (id != null && (!validPermitId(id) || !id.startsWith(district.code + "-"))) ||
+        (modified != null && (!recentlyChanged(modified, now) || modified < date)) ||
+        (changedOnly && (!id || !modified || modified === date))) {
       throw new InputError("인허가 근거를 확인해 주세요.");
     }
-    info.permit = { date, dataset };
+    info.permit = { date, dataset, ...(changedOnly ? { changedOnly } : {}), ...(id ? { id } : {}),
+      ...(modified ? { modified } : {}), ...(clean(legalName, 80) ? { legalName: clean(legalName, 80) } : {}) };
+  }
+  if (raw.legacy && !info.permit) {
+    const { name: prior, address: priorAddress, id } = raw.legacy;
+    const district = districts.find((d) => id?.startsWith?.(d.code + "-"));
+    const kind = compareSite(premises(address), premises(priorAddress));
+    if (district && validPermitId(id) && addressKey(address).startsWith(district.name + " ") &&
+        clean(prior, 80) && ["unit", "floor"].includes(kind)) {
+      info.legacy = { kind, id, name: clean(prior, 80) };
+    }
+  }
+  if (raw.lunch === "no") throw new InputError("평일 점심시간에 영업하지 않습니다.");
+  if (raw.lunch !== undefined) info.lunch = raw.lunch === "yes" ? "yes" : "unknown";
+  if (raw.announcement) {
+    const { posted, date, feedId } = raw.announcement;
+    if (link.provider !== "naver" || !recentlyChanged(posted, now) || typeof feedId !== "string" ||
+        !/^\d{1,20}$/.test(feedId) || !recent(date ?? posted, now) ||
+        (date && (Date.parse(date) - Date.parse(posted) < -31 * day || Date.parse(date) - Date.parse(posted) > 60 * day))) {
+      throw new InputError("매장 오픈 소식을 확인해 주세요.");
+    }
+    info.announcement = { posted, feedId, ...(date ? { date } : {}) };
   }
   const details = { name, address, location: { lat, lng }, hint,
     category: categories.includes(raw.category) ? raw.category : "", scope: "office", discovery: info };
+  const meal = lunchMenus([raw.meal], 1)[0];
+  if (meal && clean(meal.name, 80)) {
+    details.menuName = meal.name;
+    details.price = meal.price;
+  }
   return { key: link.key, details };
 }

@@ -1,3 +1,4 @@
+import { lunchMenus } from "./lunch-menu.ts";
 import type { DailyHours, GeoPoint, MenuItem, OpeningHours, Weekday } from "./restaurants.ts";
 
 type Apollo = Record<string, Record<string, unknown>>;
@@ -127,7 +128,5 @@ export function parseMenu(sid: string, state: Apollo): MenuItem[] {
       repr: ((v.badges as string[] | undefined) ?? []).includes("repr"),
     }))
     .filter((m) => m.name);
-  return [...items.filter((m) => m.repr), ...items.filter((m) => !m.repr)]
-    .slice(0, 4)
-    .map(({ name, price }) => (price ? { name, price } : { name }));
+  return lunchMenus(items, 4, String(state["PlaceDetailBase:" + sid]?.name ?? ""));
 }

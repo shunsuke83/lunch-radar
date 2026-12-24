@@ -1,3 +1,4 @@
+import { addressKey, validPermitId } from "./premises.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fromKey, indexRow, inCatalog, InputError, toRestaurant, validate } from "./places.mjs";
@@ -53,6 +54,11 @@ export function publish(root, approvals, time = new Date().toISOString()) {
       continue;
     }
     if (slugs.has(row.slug) || inCatalog(index, key, draft)) continue;
+    const permit = request.details.discovery?.permit;
+    if (target === "office" && validPermitId(permit?.id) && addressKey(draft.address).startsWith(
+      permit.id.startsWith("321") ? "서초구 " : "강남구 ")) {
+      row.permitId = permit.id;
+    }
     row.curated = { by: marker, url: link };
     file.restaurants.push(row);
     file.updatedAt = time;

@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "registration/catalog-index.mjs"
+      - "registration/discovery-rules.mjs"
+      - "registration/places.mjs"
+      - "registration/premises.mjs"
       - "scripts/check-sensitive.mjs"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:

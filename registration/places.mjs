@@ -1,3 +1,4 @@
+import { premises, compareSite } from "./premises.mjs";
 // Shared by Pages Functions, the index builder and the main-only publisher.
 import { parseRegion, PROVINCES, locationInProvince, isValidDistrict } from "../lunch-spots/scripts/lib/region-parse.mjs";
 
@@ -70,9 +71,10 @@ export const normalize = (s) => String(s || "").normalize("NFKC").toLowerCase().
 export function identity(row) {
   const name = normalize(row.name);
   const address = normalize(row.address || row.place?.address);
-  return { name, address, lat: row.location?.lat, lng: row.location?.lng };
+  const site = premises(row.address || row.place?.address);
+  return { name, address, ...(site.road ? { site } : {}), lat: row.location?.lat, lng: row.location?.lng };
 }
-export const samePlace = (a, b) => Boolean(a.name && a.name === b.name && (
+export const samePlace = (a, b) => Boolean(a.name && a.name === b.name && compareSite(a.site, b.site) !== "different" && (
   (a.address && b.address === a.address) ||
   Math.hypot((a.lat - b.lat) * 111000, (a.lng - b.lng) * 89000) <= 50
 ));
