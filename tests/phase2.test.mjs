@@ -75,6 +75,7 @@ test("wrong links stay detached and an unverified timetable does not become all-
     assert.equal(row.hours, undefined);
     assert.equal(isOpenAt(row.hours, 720, "금"), false);
   }
+  assert.equal(spot("부대옥 양재역점").availability, "inactive");
   assert.equal(spot("신향원양꼬치마라탕 양재역").availability, "inactive");
   assert.equal(spot("백년교동짬뽕 강남본점").availability, "unconfirmed");
   assert.equal(minPrice(spot("백년교동짬뽕 강남본점")), undefined);
