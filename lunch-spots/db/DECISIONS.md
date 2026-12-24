@@ -30,4 +30,4 @@ These are the defaults Stage 0+ implement against.
 
 ## Yangjae sundae (office)
 
-`양재순대` and `양재순대국` share naver place id `1751873950` in the office catalog only. Merge to one row before unique index on `naver_place_id`; keep both slugs in `legacy_slugs`.
+Keep `양재순대` (Naver `1751873950`, Kakao `770374120`) separate from `양재순대국` (Naver `37883012`, Kakao `16877084`). The latter matches the curated link and the Seoul record at 남부순환로356길 92. Stop import for conflicting office Kakao IDs sharing a Naver ID.

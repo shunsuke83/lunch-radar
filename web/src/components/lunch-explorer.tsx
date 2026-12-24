@@ -112,8 +112,7 @@ function useRegion(region: string, office: Restaurant[]): RegionState & { retry:
     let cancelled = false;
     const listUrl = `${BASE_PATH}/region-data/${region}.list.json`;
     const detailUrl = `${BASE_PATH}/region-data/${region}.detail.json`;
-    // Used when scripts/build-region-assets.mjs has not run (e.g. `next dev`).
-    const summaryUrl = `${BASE_PATH}/regions/${region}.summary.json`;
+    // Legacy summaries lack prices. Fall back directly to the full catalog.
     const fullUrl = `${BASE_PATH}/regions/${region}.json`;
     type Legacy = { restaurants: Restaurant[] };
     const ready = (restaurants: Restaurant[], complete: boolean) =>
@@ -132,7 +131,7 @@ function useRegion(region: string, office: Restaurant[]): RegionState & { retry:
             startTransition(() => ready(full, true));
           })
           .catch(() => {
-            /* the list alone still works; only menu search and price filters see less */
+            /* The list still supports budget filters and price sorting. */
           });
       });
 
@@ -147,14 +146,13 @@ function useRegion(region: string, office: Restaurant[]): RegionState & { retry:
     setLoaded((prev) => ({ ...prev, [region]: { status: "loading" } }));
     fetchJson<RegionListFile>(listUrl)
       .then(expandRegionRows)
-      .catch(() => fetchJson<Legacy>(summaryUrl).then((summary) => summary.restaurants))
       .then(
         (rows) => {
           if (cancelled) return;
           ready(rows, false);
           completeLater(rows);
         },
-        // Neither slim file exists: the full file alone.
+        // Also used by next dev before region assets have been generated.
         () =>
           fetchJson<Legacy>(fullUrl).then((full) => {
             if (!cancelled) ready(full.restaurants, true);

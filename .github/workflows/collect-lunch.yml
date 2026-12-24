@@ -68,6 +68,7 @@ jobs:
         working-directory: lunch-spots
 
       - name: Collect channel history and export catalog
+        id: collect
         if: steps.precheck.outputs.run == 'true'
         working-directory: lunch-spots
         env:
@@ -103,8 +104,8 @@ jobs:
       # Runs even without new Slack messages: new places get coordinates, and
       # Kakao ratings and Naver review counts older than a week are refreshed.
       - name: Add map places, Kakao ratings, and Naver reviews
+        id: enrich
         working-directory: lunch-spots
-        continue-on-error: true
         env:
           LUNCH_SPOTS_SLACK_USER_TOKEN: ${{ secrets.LUNCH_SPOTS_SLACK_USER_TOKEN }}
         run: npm run -s catalog:enrich
@@ -113,6 +114,8 @@ jobs:
         id: diff
         run: |
           file=web/data/restaurants.json
+          previous=$(git show "HEAD:$file" | jq '.restaurants | length')
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
           count=$(jq '.restaurants | length' "$file")
           echo "count=$count" >> "$GITHUB_OUTPUT"
           if [ "$count" -eq 0 ]; then
@@ -132,6 +135,7 @@ jobs:
           fi
 
       - name: Commit catalog
+        id: commit
         if: steps.diff.outputs.changed == 'true'
         run: |
           node scripts/check-sensitive.mjs
@@ -141,8 +145,35 @@ jobs:
           git commit -m "Update lunch catalog (${{ steps.diff.outputs.count }} spots)"
           git push
 
-      - name: Deploy Pages
-        if: steps.diff.outputs.changed == 'true'
+      # GITHUB_TOKEN pushes do not trigger push workflows. Submit both
+      # requests independently so one dispatch failure cannot skip the other.
+      - name: Request GitHub Pages deployment
+        id: pages
+        if: steps.commit.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy-pages.yml --ref main
+
+      - name: Request Cloudflare Pages deployment
+        id: cloudflare
+        if: "!cancelled() && steps.commit.outcome == 'success'"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-cf-pages.yml --ref main
+
+      - name: Summarize collection
+        if: always()
+        env:
+          PREVIOUS: ${{ steps.diff.outputs.previous }}
+          CURRENT: ${{ steps.diff.outputs.count }}
+          WORKFLOWS: ${{ github.server_url }}/${{ github.repository }}/actions/workflows
+        run: |
+          {
+            echo "### 수집 및 배포 요청"
+            echo
+            echo "- Slack 사전 확인 / 신규 수집: ${{ steps.precheck.outcome }} / ${{ steps.collect.outcome }}"
+            echo "- 정보 보강 / 검증: ${{ steps.enrich.outcome }} / ${{ steps.diff.outcome }}"
+            echo "- 음식점 수: ${PREVIOUS:-미확인} → ${CURRENT:-미확인} · 커밋: ${{ steps.commit.outcome }}"
+            echo "- [GitHub Pages]($WORKFLOWS/deploy-pages.yml) 요청: ${{ steps.pages.outcome }}"
+            echo "- [Cloudflare Pages]($WORKFLOWS/deploy-cf-pages.yml) 요청: ${{ steps.cloudflare.outcome }}"
+          } >> "$GITHUB_STEP_SUMMARY"

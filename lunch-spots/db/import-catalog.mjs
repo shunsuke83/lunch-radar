@@ -134,7 +134,7 @@ export function loadOffice() {
   };
 }
 
-/** Collapse office rows that share the same naver place id (양재순대 pair). */
+/** A shared Naver ID alone must not merge different Kakao places. */
 function collapseOfficeByNaver(restaurants) {
   const byNaver = new Map();
   const out = [];
@@ -150,6 +150,9 @@ function collapseOfficeByNaver(restaurants) {
       continue;
     }
     const prev = byNaver.get(nid);
+    if (prev.place?.kakaoId && r.place?.kakaoId && prev.place.kakaoId !== r.place.kakaoId) {
+      throw new Error(`Conflicting Kakao places for office Naver ID ${nid}. Review before import.`);
+    }
     const merged = mergeOfficeRegion(prev, r, "seoul");
     // Prefer naver-{id} slug
     merged.restaurant.slug = `naver-${nid}`;

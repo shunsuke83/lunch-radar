@@ -4582,8 +4582,8 @@
         "lng": 127.03894147626076
       },
       "naver": {
-        "placeId": "1751873950",
-        "url": "https://map.naver.com/p/entry/place/1751873950"
+        "placeId": "37883012",
+        "url": "https://map.naver.com/p/entry/place/37883012"
       },
       "walkMeters": 785,
       "walkFromMap": true,
@@ -4607,7 +4607,6 @@
         "kakaoUrl": "https://place.map.kakao.com/16877084",
         "address": "서울 서초구 남부순환로356길 92"
       },
-      "naverCheckedAt": "2026-12-20T08:31:27.506Z",
       "walkMinutes": 12
     },
     {
