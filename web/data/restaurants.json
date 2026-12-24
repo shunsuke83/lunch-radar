@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T07:37:21.782Z",
+  "updatedAt": "2026-12-24T09:14:00.156Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -4109,7 +4109,7 @@
       "category": "한식",
       "tags": [],
       "addedAt": "2026-11-06T04:18:51.929Z",
-      "updatedAt": "2026-12-24T06:07:20.305Z",
+      "updatedAt": "2026-12-24T09:14:00.156Z",
       "mentionCount": 1,
       "ratingCheckedAt": "2026-11-06T06:08:24.856Z",
       "naverCheckedAt": "2026-12-20T08:29:23.055Z",
@@ -4122,10 +4122,6 @@
       "location": {
         "lat": 37.48447418374935,
         "lng": 127.03667452153694
-      },
-      "hours": {
-        "open": "11:00",
-        "close": "20:30"
       },
       "menu": [
         {
@@ -4144,7 +4140,9 @@
       "priceRange": "10,000~12,000원",
       "walkMeters": 355,
       "walkFromMap": true,
-      "walkMinutes": 6
+      "walkMinutes": 6,
+      "availability": "inactive",
+      "notes": "폐업 확인(2026-12-24). 이 위치에는 프로티너 양재역점이 영업 중입니다. 부대옥 메뉴와 가격은 과거 기록입니다."
     },
     {
       "slug": "브라운돈까스-뱅뱅사거리점",
