@@ -6,20 +6,25 @@ const main = "refs/heads/main";
 const owner = "191452684";
 export const audience = "https://lunch-radar.pages.dev/api/submissions";
 
-export function trustedRun(p, pairing) {
+export function trustedRun(p, pairing, discovery = false) {
   if (p.repository !== repo || p.repository_id !== "1447705583" || p.repository_owner_id !== owner ||
-      p.ref !== main || p.workflow_ref !== repo + "/.github/workflows/manage-submissions.yml@" + main ||
-      p.runner_environment !== "github-hosted") return false;
+      p.ref !== main || p.runner_environment !== "github-hosted") return false;
+  if (discovery) {
+    return !pairing && p.workflow_ref === repo + "/.github/workflows/discover-restaurants.yml@" + main &&
+      (p.event_name === "schedule" || p.event_name === "workflow_run" ||
+        (p.event_name === "workflow_dispatch" && p.actor_id === owner));
+  }
+  if (p.workflow_ref !== repo + "/.github/workflows/manage-submissions.yml@" + main) return false;
   if (p.event_name === "workflow_dispatch") return p.actor_id === owner;
   return !pairing && p.event_name === "workflow_run";
 }
 
-export async function authorizeRunner(token, pairing) {
+export async function authorizeRunner(token, pairing, discovery = false) {
   try {
     const { payload } = await jwtVerify(token, keys, {
       issuer, audience, algorithms: ["RS256"], requiredClaims: ["exp", "iat", "sub"], maxTokenAge: "5m",
     });
-    return trustedRun(payload, pairing);
+    return trustedRun(payload, pairing, discovery);
   } catch { return false; }
 }
 

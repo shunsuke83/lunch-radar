@@ -18,6 +18,8 @@ const share = "https://naver.me/GpCT6pRe";
 const origin = "https://shunsuke83.github.io";
 const secret = "a".repeat(64);
 const runner = "unit-test-only";
+const discovery = "discovery-fixture";
+const office = { lat: 37.4852652574455, lng: 127.036620497399 };
 
 function sqlite(t) {
   const sql = new DatabaseSync(":memory:");
@@ -42,7 +44,8 @@ async function fixture(t) {
   const DB = sqlite(t);
   await initialize(DB);
   const idx = {};
-  const env = { DB, ASSETS: { fetch: async (path) => Response.json(idx[path.match(/(\d+)\.json$/)[1]] || {}) } };
+  const nearby = { office, rows: [] };
+  const env = { DB, ASSETS: { fetch: async (path) => Response.json(path.endsWith("/nearby.json") ? nearby : idx[path.match(/(\d+)\.json$/)[1]] || {}) } };
   let now = Date.now();
   const network = async (link, options) => {
     if (link === share) return new Response(null, { status: 307, headers: { location: url + "?from=share" } });
@@ -60,11 +63,11 @@ async function fixture(t) {
   const call = async (action, data = {}, token, source = origin) => {
     const res = await handle(new Request("https://lunch-radar.pages.dev/api/submissions", { method: "POST",
       headers: { Origin: source, "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
-      body: JSON.stringify({ action, ...data }) }), env, { network, authorize: async (value) => value === runner, now: ++now });
+      body: JSON.stringify({ action, ...data }) }), env, { network, authorize: async (value, _pairing, scan) => value === (scan ? discovery : runner), now: ++now });
     return { status: res.status, ...await res.json() };
   };
   const pair = async () => assert.equal((await call("pair", { code: await digest(secret) }, runner)).paired, true);
-  return { call, pair, idx, env, advance: (ms) => { now += ms; } };
+  return { call, pair, idx, env, nearby, advance: (ms) => { now += ms; } };
 }
 
 test("mobile, desktop and shared place paths canonicalize without tracking fields", async () => {
@@ -219,4 +222,80 @@ test("publish appends only approvals, updates district counts, handles replay an
   assert.equal(second.added, 0);
   assert.deepEqual(first.receipts, second.receipts);
   assert.equal(read(office).restaurants.length, 2);
+});
+
+const found = { ...draft, name: "테스트식당", key: "naver:123", newOpening: true, status: "approved", hint: "한식" };
+
+test("automated intake is pending only, admin filter works and approval keeps original evidence", async (t) => {
+  const { call, pair } = await fixture(t);
+  await pair();
+  const body = { dryRun: false, rows: [found] };
+  for (const token of [undefined, secret, runner]) {
+    assert.equal((await call("discover", body, token)).status, 403);
+    assert.equal((await call("discoveryState", {}, token)).status, 403);
+  }
+  for (const action of ["list", "approve", "ack", "pair", "export"]) assert.equal((await call(action, {}, discovery)).status, 403);
+  assert.equal((await call("discover", { rows: [found] }, discovery)).status, 400);
+  assert.equal((await call("discover", { dryRun: true, rows: Array(5).fill(found) }, discovery)).status, 400);
+  assert.deepEqual((await call("discover", { ...body, dryRun: true }, discovery)).results, ["eligible"]);
+  assert.equal((await call("discoveryState", {}, discovery)).total, 0);
+  assert.deepEqual((await call("discover", body, discovery)).results, ["submitted"]);
+  assert.deepEqual((await call("discover", body, discovery)).results, ["queued"]);
+  assert.equal((await call("submit", { link: kakao })).status, "queued");
+  assert.equal((await call("submit", { link: fromKey("naver:777").url, discovery: {} })).status, "submitted");
+  assert.equal((await call("export", {}, runner)).rows.length, 0);
+  const list = (source) => call("list", { status: "pending", source }, secret);
+  assert.equal((await list("manual")).counts.pending, 1);
+  assert.equal((await list("auto")).rows.length, 1);
+  assert.equal((await list("other")).status, 400);
+  const { rows: [row], counts } = await list("opening");
+  assert.equal(counts.pending, 1);
+  assert.equal(row.status, "pending");
+  assert.equal(row.details.discovery.newOpening, true);
+  assert.equal(row.details.scope, "office");
+  assert(!row.details.status && !row.details.price);
+  const approved = await call("approve", { id: row.id, changed: row.changed,
+    details: { ...draft, discovery: { found: "invalid" } } }, secret);
+  assert.equal(approved.status, "approved");
+  const { rows } = await call("export", {}, runner);
+  assert.deepEqual(rows[0].details.discovery, row.details.discovery);
+  assert.deepEqual(await call("discoveryState", {}, discovery), { status: 200, pending: 0, total: 1, today: 1, remaining: 9 });
+});
+
+test("recheck catalog and all statuses including a rejection on the other map", async (t) => {
+  const { call, pair, idx, nearby } = await fixture(t);
+  const scan = async (...rows) => (await call("discover", { rows, dryRun: false }, discovery)).results;
+  indexRow(idx, { name: "기존 식당", naver: { placeId: "150" } });
+  nearby.rows.push({ name: "가상 분식 양재직영점", location: draft.location });
+  assert.deepEqual(await scan(null, { ...found, key: "naver:150" }, { ...found, name: "가상분식" },
+    { ...found, location: { lat: 37, lng: 127 } }), ["invalid", "exists", "exists", "invalid"]);
+  await pair();
+  assert.equal((await call("submit", { link: url })).status, "submitted");
+  const { rows: [row] } = await call("list", { status: "pending" }, secret);
+  const other = { ...found, key: "kakao:456", name: "테스트 식당" };
+  assert.deepEqual(await scan(other), ["queued"]);
+  await call("reject", { id: row.id, changed: row.changed }, secret);
+  assert.deepEqual(await scan(found, other), ["queued", "queued"]);
+  assert.equal((await call("discoveryState", {}, discovery)).total, 0);
+});
+
+test("automatic cap survives multiple requests, resets daily, stops at 50 and leaves manual slots", async (t) => {
+  const { call, advance } = await fixture(t);
+  let i = 10000;
+  const send = (n) => call("discover", { dryRun: false, rows: Array.from({ length: n }, () =>
+    ({ ...found, key: "naver:" + (++i), name: "가상 후보 " + i })) }, discovery);
+  const state = () => call("discoveryState", {}, discovery);
+  for (let day = 0; day < 5; day++) {
+    assert.equal((await state()).remaining, 10);
+    await send(4);
+    await send(4);
+    assert.deepEqual((await send(4)).results, ["submitted", "submitted", "limit", "limit"]);
+    assert.equal((await state()).today, 10);
+    assert.equal((await state()).remaining, 0);
+    advance(86400000);
+  }
+  assert.equal((await state()).pending, 50);
+  assert.deepEqual((await send(1)).results, ["limit"]);
+  assert.equal((await call("submit", { link: url })).status, "submitted");
+  assert.equal((await state()).total, 50);
 });

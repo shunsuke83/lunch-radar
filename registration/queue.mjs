@@ -1,3 +1,5 @@
+import { discoveryIntake, intakeGuard } from "./discovery-intake.mjs";
+import { branch, duplicate, midnight } from "./discovery-rules.mjs";
 import { authorizeRunner, digest } from "./auth.mjs";
 import { lookup } from "./lookup.mjs";
 import { checkAssets, fromKey, identity, InputError, resolveLink, samePlace, validate } from "./places.mjs";
@@ -24,9 +26,26 @@ const byId = (db, id) => run(db, "SELECT * FROM lr_submissions WHERE id=?", id).
 async function matches(db, details, exceptId) {
   const key = identity(details);
   if (!key.name) return [];
-  const { results } = await run(db, "SELECT * FROM lr_submissions WHERE name_key=? AND id<>? AND status IN ('pending','approved','published')",
-    key.name, exceptId).all();
-  return results.filter((r) => samePlace(key, identity(JSON.parse(r.details))));
+  const { results } = await run(db, "SELECT * FROM lr_submissions WHERE name_key LIKE ? AND id<>? AND status IN ('pending','approved','published')",
+    branch(key.name) + "%", exceptId).all();
+  return results.filter((r) => {
+    const existing = JSON.parse(r.details);
+    return details.discovery || existing.discovery ? duplicate(details, existing) : samePlace(key, identity(existing));
+  });
+}
+
+async function insertPending(db, placeKey, details, now) {
+  const key = identity(details);
+  return run(db, "INSERT INTO lr_submissions (place_key,status,details,name_key,created,changed) " +
+    "SELECT ?,'pending',?,?,?,? WHERE (SELECT count(*) FROM lr_submissions WHERE status='pending') < 500 " +
+    "AND NOT EXISTS (SELECT 1 FROM lr_submissions WHERE name_key=? AND name_key<>'' AND status IN ('pending','approved','published') " +
+    "AND ((? <> '' AND json_extract(details,'$.address')=?) OR " +
+    "((json_extract(details,'$.location.lat')-?)*111000*(json_extract(details,'$.location.lat')-?)*111000+" +
+    "(json_extract(details,'$.location.lng')-?)*89000*(json_extract(details,'$.location.lng')-?)*89000 <= 2500))) " +
+    (details.discovery ? intakeGuard : "") +
+    "ON CONFLICT(place_key) DO NOTHING",
+    placeKey, JSON.stringify(details), key.name, now, now, key.name, details.address || "", details.address || "",
+    key.lat ?? null, key.lat ?? null, key.lng ?? null, key.lng ?? null, ...(details.discovery ? [midnight(now)] : [])).run();
 }
 
 async function publicLink(env, body, submit, now, request) {
@@ -42,16 +61,7 @@ async function publicLink(env, body, submit, now, request) {
   if ((await matches(db, details, 0)).length) return { ...link, status: "queued" };
   if (!submit) return { ...link, status: "ready", details };
   // Server re-resolves the canonical place. No user-supplied metadata or reviewer fields are stored.
-  const key = identity(details);
-  const result = await run(db, "INSERT INTO lr_submissions (place_key,status,details,name_key,created,changed) " +
-    "SELECT ?,'pending',?,?,?,? WHERE (SELECT count(*) FROM lr_submissions WHERE status='pending') < 500 " +
-    "AND NOT EXISTS (SELECT 1 FROM lr_submissions WHERE name_key=? AND name_key<>'' AND status IN ('pending','approved','published') " +
-    "AND ((? <> '' AND json_extract(details,'$.address')=?) OR " +
-    "((json_extract(details,'$.location.lat')-?)*111000*(json_extract(details,'$.location.lat')-?)*111000+" +
-    "(json_extract(details,'$.location.lng')-?)*89000*(json_extract(details,'$.location.lng')-?)*89000 <= 2500))) " +
-    "ON CONFLICT(place_key) DO NOTHING",
-    link.key, JSON.stringify(details), key.name, now, now, key.name, details.address || "", details.address || "",
-    key.lat ?? null, key.lat ?? null, key.lng ?? null, key.lng ?? null).run();
+  const result = await insertPending(db, link.key, details, now);
   if (!result.meta.changes) {
     if (await run(db, "SELECT id FROM lr_submissions WHERE place_key=?", link.key).first() ||
         (await matches(db, details, 0)).length) return { ...link, status: "queued" };
@@ -65,9 +75,17 @@ async function review(env, body, now) {
   if (body.action === "list") {
     const states = ["pending", "approved", "rejected", "published", "conflict"];
     if (!states.includes(body.status)) throw new InputError("상태를 확인해 주세요.");
+    const filters = {
+      all: "", manual: " AND json_extract(details,'$.discovery') IS NULL",
+      auto: " AND json_extract(details,'$.discovery') IS NOT NULL",
+      opening: " AND (json_extract(details,'$.discovery.newOpening')=1 OR json_extract(details,'$.discovery.permit') IS NOT NULL)",
+    };
+    const source = body.source ?? "all";
+    if (typeof source !== "string" || !Object.hasOwn(filters, source)) throw new InputError("접수 경로를 확인해 주세요.");
+    const filter = filters[source];
     const before = Number.isSafeInteger(body.before) && body.before > 0 ? body.before : Number.MAX_SAFE_INTEGER;
-    const { results } = await run(db, "SELECT * FROM lr_submissions WHERE status=? AND id<? ORDER BY id DESC LIMIT 21", body.status, before).all();
-    const counts = await db.prepare("SELECT status, count(*) AS n FROM lr_submissions GROUP BY status").all();
+    const { results } = await run(db, "SELECT * FROM lr_submissions WHERE status=? AND id<?" + filter + " ORDER BY id DESC LIMIT 21", body.status, before).all();
+    const counts = await db.prepare("SELECT status, count(*) AS n FROM lr_submissions WHERE 1" + filter + " GROUP BY status").all();
     return { rows: results.slice(0, 20).map(item), more: results.length > 20,
       counts: Object.fromEntries(counts.results.map((r) => [r.status, r.n])) };
   }
@@ -79,7 +97,9 @@ async function review(env, body, now) {
   let details = JSON.parse(row.details);
   const approve = body.action === "approve";
   if (approve) {
+    const evidence = details.discovery;
     details = validate(body.details);
+    if (evidence) details.discovery = evidence;
     const existing = await checkAssets(env.ASSETS, row.place_key, details);
     if (existing) throw new InputError("이미 등록된 매장입니다. " + existing);
     const others = await matches(db, details, row.id);
@@ -156,11 +176,12 @@ export async function handle(request, env, { network = fetch, authorize = author
     let body;
     try { body = JSON.parse(raw + decoder.decode()); } catch { throw new InputError("JSON 형식을 확인해 주세요."); }
     const action = body?.action;
-    const runner = ["probe", "pair", "export", "ack"].includes(action);
+    const discovery = ["discover", "discoveryState"].includes(action);
+    const runner = discovery || ["probe", "pair", "export", "ack"].includes(action);
     const admin = ["list", "approve", "reject", "logout"].includes(action);
     if (!runner && !admin && !["health", "inspect", "submit"].includes(action)) throw new InputError("지원하지 않는 작업입니다.");
     const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/)?.[1];
-    if (runner && (!token || !(await authorize(token, action === "pair")))) return denied();
+    if (runner && (!token || !(await authorize(token, action === "pair", discovery)))) return denied();
     if (admin && (!token || !/^[a-f0-9]{64}$/.test(token))) return denied();
     const db = env.DB;
     if (!initialized) {
@@ -171,6 +192,7 @@ export async function handle(request, env, { network = fetch, authorize = author
       await db.prepare("SELECT id FROM lr_submissions LIMIT 1").first();
       return send({ ok: true });
     }
+    if (discovery) return send(await discoveryIntake(env, body, now, insertPending));
     if (runner) return send(await automation(db, body, now));
     if (admin) {
       const code = await digest(token);

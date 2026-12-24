@@ -2,6 +2,7 @@
 export const hosts = {
   address: "dapi.kakao.com",
   keyword: "dapi.kakao.com",
+  category: "dapi.kakao.com",
   walk: "dapi.kakao.com",
   rating: "place-api.map.kakao.com",
   search: "m.place.naver.com",
