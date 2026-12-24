@@ -14,7 +14,7 @@
 ## 웹에서 할 수 있는 것
 
 - **범위**: 회사 근처 / 전국(시·도 → 시·군·구). 필터는 URL·localStorage에 남아 공유 가능.
-- **퀵 칩**: 도보 5분 이내, 지금 영업 중, 브레이크 없음, 식대 상한(8천·1만·1.2만·1.5만), 안 가본 곳만.
+- **퀵 칩**: 도보 5분 이내, 지금 영업 중, 브레이크 없음, 식대 상한(8천·1만·1.2만·1.5만), 안 가본 곳만. 도보 조건은 표시 시간과 동일하게 카카오 경로 시간을 우선하고, 시간이 없을 때만 80m당 1분으로 올림합니다. 지역 목록은 메뉴 상세를 받기 전에도 숫자형 메뉴 최저가로 식대 조건을 적용합니다.
 - **영업·휴무**: Asia/Seoul 요일·시간. `hours.closedDays`(예: 월 휴무) 반영. 점심 가능은 11:30–13:30. 공휴일은 미반영.
 - **테마**: 상황·메뉴·모음(기본 접힘). 비 오면 Open-Meteo 배너 + 「비 오는 날」제안.
 - **정렬**: 리뷰 많은 순(기본), 평점 높은 순(Bayesian), 가까운 순, 내 주변 가까운 순(전국·위치 권한), 저렴한 순.
@@ -138,10 +138,11 @@ npx wrangler pages deploy web/out --project-name=lunch-radar --branch=main
 
 ### Slack 자동 수집 (`collect-lunch.yml`)
 
-1. **사전 확인**: Slack 최신 메시지 ts ↔ `lastMessageTs`. 새 글 없으면 종료(모델 호출 없음).
+1. **사전 확인**: Slack 최신 메시지 ts ↔ `lastMessageTs`. 새 글이 없으면 모델 호출을 건너뛰고 정보 보강을 진행합니다.
 2. **증분 수집**: `seed-from-catalog` → `ingest-channel-history`(이후 메시지만) → upsert → export. `lastMessageTs` 없으면 전체 재구성.
-3. **enrich**: `catalog:enrich` — 회사 주소 지오코딩(지도 핀), 가게 좌표·카카오맵, 별점·리뷰, 카카오 도보 길찾기(`walkMeters`/`walkMinutes`, 실패 시 직선거리·`walkFromMap`), 빈 `hours` 보강. 평점·리뷰는 약 7일마다. 실패해도 수집 커밋은 진행.
-4. **커밋·배포**: 실질 변경이 있을 때만. export 0곳이면 실패·기존 유지.
+3. **정보 보강** 단계에서 좌표, 평점·리뷰, 도보 경로와 누락된 영업시간을 갱신합니다. 이름이 비슷한 Slack 링크로 등록된 네이버 ID를 교체하거나 다른 가게의 ID를 재사용하지 않습니다.
+4. **오류 감지** 기준은 실제 조회를 시도한 가게 중 조회 예외 또는 도보 경로 실패가 발생한 가게의 비율입니다. 일부 실패는 경고를 남기고, 5% 초과 또는 스크립트 실행 실패 시 커밋과 배포를 중단합니다. 검색 결과 없음과 평점 없음은 별도 집계합니다.
+5. **커밋·배포** 단계에서 빈 목록과 불완전한 수집을 차단합니다. 변경을 푸시한 뒤 GitHub Pages와 Cloudflare Pages 배포를 각각 요청합니다. 수집 실행의 Summary에서 단계별 처리 결과를 확인하고, 실제 배포 완료 여부는 각 배포 링크에서 확인하세요. 요청 실패 시 해당 배포의 Run workflow에서 main을 선택해 재시도할 수 있습니다.
 
 지시문: [`lunch-spots/ci/collect-prompt.md`](lunch-spots/ci/collect-prompt.md). 수동 실행 시 `force`면 새 글 없어도 봇 실행. 전체 재구성은 JSON에서 `lastMessageTs` 삭제.
 
@@ -177,6 +178,15 @@ npx wrangler pages deploy web/out --project-name=lunch-radar --branch=main
 - Pages는 **공개**입니다(비공개 저장소도 일반 플랜이면 사이트는 공개).
 - Pages에는 서버가 없어 `POST /api/restaurants`는 동작하지 않습니다. 데이터는 JSON 커밋으로만.
 - Slack 멘션·DM 봇은 상시 서버가 필요합니다. 수집만 Actions가 담당합니다.
+
+### 운영 회귀 테스트
+
+저장소 루트에서 Node.js 22.13 이상으로 실행합니다. 지역별 목록 파일을 생성한 후 도보 조건, 전국 예산 필터, 양재 두 음식점의 DB 매핑과 정보 보강 경계값을 검사합니다. CI는 정적 빌드 직후에 같은 테스트를 실행합니다.
+
+```bash
+node web/scripts/build-region-assets.mjs --check
+node --experimental-strip-types --test tests/*.test.mjs
+```
 
 ## 민감정보 검사
 

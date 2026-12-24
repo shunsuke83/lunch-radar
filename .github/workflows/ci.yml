@@ -32,6 +32,8 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build:pages
+      - name: Test office filters, regional prices and collection safeguards
+        run: node --experimental-strip-types --test ../tests/*.test.mjs
 
   lunch-spots:
     runs-on: ubuntu-latest

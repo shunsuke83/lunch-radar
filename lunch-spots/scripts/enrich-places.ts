@@ -5,10 +5,11 @@
 //   LUNCH_SPOTS_SLACK_USER_TOKEN + LUNCH_SPOTS_CHANNEL_ID
 //                          naver.me / place links in the channel → naver (+ location if Kakao missed)
 // Usage: npm run catalog:enrich [-- --dry-run] [-- --force]
-import { readFile, writeFile } from "node:fs/promises";
+import { appendFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { GeoPoint, PlaceRating, Restaurant } from "../bot/lib/restaurants.js";
 import { matchesPlaceName } from "../bot/lib/place-match.js";
+import { enrichmentHealth, naverAssignments } from "./lib/enrich-health.js";
 import {
   distanceM,
   kakaoRating,
@@ -146,6 +147,8 @@ async function collectNaverLinks(): Promise<NaverLink[]> {
 }
 
 const catalog = JSON.parse(await readFile(file, "utf8")) as Catalog;
+const assignNaver = naverAssignments(catalog.restaurants);
+const attempted = new Set<string>();
 const stats = {
   located: 0,
   notFound: [] as string[],
@@ -161,13 +164,15 @@ const stats = {
 };
 
 let naverLinks: NaverLink[] = [];
+let linksFailed = false;
 const fullPass = !hoursOnly && !walkOnly;
 
 if (fullPass && SLACK_TOKEN && CHANNEL_ID) {
   try {
     naverLinks = await collectNaverLinks();
-  } catch (err) {
-    console.error(`naver links: skipped (${err instanceof Error ? err.message : String(err)})`);
+  } catch {
+    linksFailed = true;
+    console.warn("::warning::Slack link lookup failed. Keeping existing Naver mappings.");
   }
 }
 
@@ -180,6 +185,7 @@ const office = catalog.office;
 
 for (const r of catalog.restaurants) {
   if (fullPass && KAKAO_KEY && office && (force || !r.place)) {
+    attempted.add(r.slug);
     const place = await kakaoSearch(KAKAO_KEY, r.name, r.location ?? office, r.location ? 300 : SEARCH_RADIUS_M);
     if (place) {
       r.location = { lat: Number(place.y), lng: Number(place.x) };
@@ -200,10 +206,12 @@ for (const r of catalog.restaurants) {
     }
   }
 
-  if (fullPass) {
-    const link = naverLinks.find((l) => matchesPlaceName(r.name, l.title));
-    if (link) {
-      r.naver = { placeId: link.placeId, url: `https://map.naver.com/p/entry/place/${link.placeId}` };
+  if (fullPass && !r.naver) {
+    const candidates = naverLinks.filter((l) =>
+      matchesPlaceName(r.name, l.title) && (!r.location || !l.point || distanceM(r.location, l.point) <= 300),
+    );
+    const link = candidates.length === 1 ? candidates[0] : undefined;
+    if (link && assignNaver(r, link.placeId)) {
       const nearOffice = !office || !link.point || distanceM(office, link.point) <= SEARCH_RADIUS_M;
       if (!r.location && link.point && nearOffice) r.location = link.point;
     }
@@ -222,6 +230,7 @@ for (const r of catalog.restaurants) {
 
   try {
     if (fullPass && r.place?.kakaoId && (stale(r.ratingCheckedAt) || r.rating?.source !== "kakao")) {
+      attempted.add(r.slug);
       const score = await kakaoRating(r.place.kakaoId);
       r.ratingCheckedAt = new Date().toISOString();
       if (score) {
@@ -241,10 +250,10 @@ for (const r of catalog.restaurants) {
 
     const near = r.location ?? office;
     if (fullPass && near && stale(r.naverCheckedAt)) {
+      attempted.add(r.slug);
       const hit = await naverSearch(r.name, near, r.location ? 300 : SEARCH_RADIUS_M);
       r.naverCheckedAt = new Date().toISOString();
-      if (hit && (!r.naver || r.naver.placeId === hit.placeId)) {
-        r.naver = { placeId: hit.placeId, url: `https://map.naver.com/p/entry/place/${hit.placeId}` };
+      if (hit && assignNaver(r, hit.placeId)) {
         if (hit.reviews) r.naverReviews = hit.reviews;
         else delete r.naverReviews;
         if (hit.score) r.naverScore = hit.score;
@@ -257,6 +266,7 @@ for (const r of catalog.restaurants) {
     }
 
     if ((hoursOnly || fullPass) && !r.hours && r.naver?.placeId) {
+      attempted.add(r.slug);
       console.log(`hours: ${r.name}`);
       const detail = await naverPlaceDetail(r.naver.placeId);
       if (detail.hours) {
@@ -274,6 +284,7 @@ for (const r of catalog.restaurants) {
       r.location &&
       (force || r.walkFromMap || r.walkMinutes === undefined)
     ) {
+      attempted.add(r.slug);
       const route = await kakaoWalkRoute(KAKAO_KEY, WALK_ORIGIN, r.location);
       await new Promise((resolve) => setTimeout(resolve, 200));
       if (route) {
@@ -307,6 +318,27 @@ console.log(
 if (stats.notFound.length) console.log(`kakao not found: ${stats.notFound.join(", ")}`);
 if (stats.naverMissed.length) console.log(`naver missed: ${stats.naverMissed.join(", ")}`);
 if (stats.errors.length) console.log(`errors:\n  ${stats.errors.join("\n  ")}`);
+
+// A caught exception ends that row. A missing walk route is the last lookup,
+// so a row cannot be counted in both groups.
+const failures = stats.errors.length + stats.walkFailed;
+const health = enrichmentHealth(attempted.size, failures);
+const result = `보강 실패 ${failures}/${attempted.size}곳 (${health.percent}%)`;
+if (process.env.GITHUB_STEP_SUMMARY) {
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, [
+    "### 장소 정보 보강",
+    "",
+    `- ${result} · 조회 예외 ${stats.errors.length}곳 · 도보 경로 없음 ${stats.walkFailed}곳`,
+    `- 카카오 좌표 추가 ${stats.located}곳 · 좌표 미확인 ${stats.notFound.length}곳 · 평점 갱신 ${stats.rated}곳`,
+    `- 네이버 일치 ${stats.naverFound}곳 · 미일치 ${stats.naverMissed.length}곳 · 영업시간 추가 ${stats.hoursFilled}곳`,
+    `- 도보 경로 갱신 ${stats.walkRouted}곳 · Slack 링크 ${linksFailed ? "조회 실패" : naverLinks.length + "개"}`,
+    "",
+  ].join("\n") + "\n");
+}
+if (health.level === "error") {
+  throw new Error(`${result} — 5% 초과로 카탈로그 게시 중단`);
+}
+if (health.level === "warning") console.warn(`::warning::${result}`);
 
 if (!dryRun) {
   await writeFile(file, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");

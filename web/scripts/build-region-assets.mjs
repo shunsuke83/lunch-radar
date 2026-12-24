@@ -36,6 +36,9 @@ function pick(obj, keys) {
 /** Slim row: drops what the client can rebuild from ids (see expandRegionRows in src/lib/catalog.ts). */
 function listRow(r) {
   const o = pick(r, LIST_KEYS);
+  // The budget filter and price sort must work before the menu download.
+  const prices = (r.menu ?? []).map((m) => m.price).filter(Number.isFinite);
+  if (prices.length) o.listMinPrice = Math.min(...prices);
   if (Array.isArray(o.tags) && o.tags.length === 0) delete o.tags;
   if (o.hours) o.hours = pick(o.hours, HOURS_KEYS);
   if (o.place) {
@@ -92,6 +95,7 @@ for (const file of readdirSync(regionsDir).filter((f) => f.endsWith(".json") && 
     if (Object.keys(d).length) details[r.slug] = d;
     if (check) {
       const merged = { ...rebuilt, ...d };
+      delete merged.listMinPrice;
       for (const [k, v] of Object.entries(r)) {
         if (!isDeepStrictEqual(merged[k], v)) {
           mismatches++;

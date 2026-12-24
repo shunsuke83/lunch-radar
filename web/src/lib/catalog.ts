@@ -82,6 +82,8 @@ export type Restaurant = {
   walkMinutes?: number;
   hours?: OpeningHours;
   menu?: MenuItem[];
+  /** Precomputed on slim region rows only, until the full menu arrives. */
+  listMinPrice?: number;
   address?: string;
   location?: GeoPoint;
   place?: MapPlace;
@@ -164,7 +166,10 @@ export function expandRegionRows(file: RegionListFile): Restaurant[] {
 export function mergeRegionDetails(rows: Restaurant[], file: RegionDetailFile): Restaurant[] {
   return rows.map((r) => {
     const d = file.details[r.slug];
-    return d ? { ...r, ...d } : r;
+    if (!d) return r;
+    const merged = { ...r, ...d };
+    delete merged.listMinPrice;
+    return merged;
   });
 }
 
@@ -362,7 +367,7 @@ export type RestaurantFilters = {
   theme?: string;
   /** 시·군·구 for region files, or "all". */
   district?: string;
-  /** Walking distance within NEAR_METERS. */
+  /** Same walking time as the list and detail views. */
   near?: boolean;
   /** Minutes since midnight (Asia/Seoul); keeps only places open then. */
   openAt?: number | null;
@@ -397,7 +402,6 @@ export function hasNoBreak(hours: OpeningHours | undefined): boolean {
 
 const METERS_PER_MINUTE = 80;
 export const NEAR_MINUTES = 5;
-export const NEAR_METERS = NEAR_MINUTES * METERS_PER_MINUTE;
 export const BUDGET_WON = 10_000;
 export const BUDGET_OPTIONS = [8_000, 10_000, 12_000, 15_000] as const;
 /** Bayesian prior strength for rating sort. */
@@ -464,7 +468,8 @@ export function haversineM(a: GeoPoint, b: GeoPoint): number {
 }
 
 export function minPrice(r: Restaurant): number | undefined {
-  const prices = (r.menu ?? [])
+  if (!r.menu) return r.listMinPrice;
+  const prices = r.menu
     .map((m) => m.price)
     .filter((p): p is number => typeof p === "number");
   return prices.length ? Math.min(...prices) : undefined;
@@ -666,8 +671,9 @@ export function filterRestaurants(
       if (!(r.tags ?? []).some((t) => t.toLowerCase() === tag)) return false;
     }
     if (filters.theme && filters.theme !== "all" && !matchesTheme(r, filters.theme)) return false;
-    if (filters.near && !(r.walkMeters !== undefined && r.walkMeters <= NEAR_METERS)) {
-      return false;
+    if (filters.near) {
+      const minutes = displayWalkMinutes(r);
+      if (minutes === undefined || minutes > NEAR_MINUTES) return false;
     }
     if (typeof openAt === "number" && !isOpenAt(r.hours, openAt, weekday)) return false;
     if (filters.noBreak && !hasNoBreak(r.hours)) return false;
