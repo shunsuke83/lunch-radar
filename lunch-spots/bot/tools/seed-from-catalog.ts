@@ -5,7 +5,9 @@ import path from "node:path";
 import * as z from "zod/v4";
 import { lunchChannelId, MISSING_CHANNEL_MESSAGE } from "../lib/config.js";
 import {
+  ALIASES_KEY,
   INDEX_KEY,
+  catalogAliases,
   historyStateKey,
   restaurantKey,
   type HistoryState,
@@ -55,12 +57,14 @@ export default defineTool({
       };
     }
 
+    const aliases = catalogAliases(restaurants);
     const index: string[] = [];
     for (const r of restaurants) {
       if (!r?.slug || !r?.name) continue;
       await ctx.host.kv.put(restaurantKey(r.slug), r);
       index.push(r.slug);
     }
+    await ctx.host.kv.put(ALIASES_KEY, aliases);
     await ctx.host.kv.put(INDEX_KEY, index);
 
     const now = new Date().toISOString();

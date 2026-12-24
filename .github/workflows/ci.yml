@@ -49,3 +49,5 @@ jobs:
           cache-dependency-path: lunch-spots/package-lock.json
       - run: npm ci
       - run: npm run check
+      - run: npm run -s catalog:quality
+      - run: node --import tsx --test ci/quality.test.mjs

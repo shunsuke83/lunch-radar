@@ -22,7 +22,7 @@ const LIST_KEYS = [
   "slug", "name", "area", "district", "category", "subcategory", "location", "naverReviews", "naverScore",
   "rating", "collections", "addedAt", "tags", "walkMeters", "walkMinutes", "hours", "naver", "place",
 ];
-const HOURS_KEYS = ["open", "close", "breakStart", "breakEnd", "closedDays"];
+const HOURS_KEYS = ["open", "close", "breakStart", "breakEnd", "closedDays", "byDay"];
 
 const kakaoPlaceUrl = (id) => `https://place.map.kakao.com/${id}`;
 const naverPlaceUrl = (id) => `https://map.naver.com/p/entry/place/${id}`;
@@ -37,7 +37,8 @@ function pick(obj, keys) {
 function listRow(r) {
   const o = pick(r, LIST_KEYS);
   // The budget filter and price sort must work before the menu download.
-  const prices = (r.menu ?? []).map((m) => m.price).filter(Number.isFinite);
+  const prices = (r.menu ?? []).filter((m) => m.priceBasis !== "order")
+    .map((m) => m.price).filter((price) => Number.isSafeInteger(price) && price > 0);
   if (prices.length) o.listMinPrice = Math.min(...prices);
   if (Array.isArray(o.tags) && o.tags.length === 0) delete o.tags;
   if (o.hours) o.hours = pick(o.hours, HOURS_KEYS);

@@ -23,12 +23,19 @@ function write(store: Store): void {
   }
 }
 
-export function getVisitMarks(): Store {
-  return read();
+export function getVisitMarks(aliases?: ReadonlyMap<string, string>): Store {
+  const store = read();
+  for (const [old, slug] of aliases ?? []) {
+    if (store[old]) {
+      store[slug] ??= store[old];
+      delete store[old];
+    }
+  }
+  return store;
 }
 
-export function setVisitMark(slug: string, mark: VisitMark | null): Store {
-  const store = read();
+export function setVisitMark(slug: string, mark: VisitMark | null, aliases?: ReadonlyMap<string, string>): Store {
+  const store = getVisitMarks(aliases);
   if (!mark) delete store[slug];
   else store[slug] = mark;
   write(store);

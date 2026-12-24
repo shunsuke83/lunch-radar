@@ -11,6 +11,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { KakaoCacheEntry } from "./lib/place-sources.js";
 
+import { apolloState, parseHome, parseMenu, type NaverPlaceDetail as PlaceDetail } from "./lib/naver-detail.js";
+
 const root = path.resolve(import.meta.dirname, "..");
 const webDir = path.resolve(root, "..", "web");
 const listFile = path.join(root, ".naver-folders.local");
@@ -105,28 +107,6 @@ const CATEGORY_RULES: [string, RegExp][] = [
 const NON_FOOD_CATEGORY =
   /동물원|워터파크|테마파크|놀이공원|서점|도서|사진|스튜디오|신발|의류|옷가게|미용|헤어|네일|병원|약국|호텔|리조트|펜션|캠핑|주차장|주유소|은행|부동산|학원|교회|성당|사찰(?!요리|음식)|박물관|미술관|갤러리|공방|꽃집|화원|세탁|편의점|마트|슈퍼|마트\b|PC방|노래방|볼링|당구|스크린골프|골프장|헬스|피트니스|요가|필라테스|사우나|목욕|찜질(?!방)|온천(?!골)|스파(?!게티)|키즈카페|만화|오락|게임/;
 
-type MenuItem = { name: string; price?: number };
-type Weekday = "월" | "화" | "수" | "목" | "금" | "토" | "일";
-type Hours = {
-  open: string;
-  close: string;
-  breakStart?: string;
-  breakEnd?: string;
-  closedDays?: Weekday[];
-};
-type PlaceDetail = {
-  name?: string;
-  category?: string;
-  roadAddress?: string;
-  address?: string;
-  reviews?: number;
-  /** Visitor star score; Naver only publishes it when the owner opts in. */
-  score?: number;
-  hours?: Hours;
-  closedDays?: Weekday[];
-  menu?: MenuItem[];
-  fetchedAt: string;
-};
 type Bookmark = {
   name: string;
   sid: string;
@@ -174,76 +154,11 @@ async function folderBookmarks(shareId: string): Promise<{ name: string; list: B
   return { name: data.folder?.name ?? shareId, list: data.bookmarkList ?? [] };
 }
 
-type Apollo = Record<string, Record<string, unknown>>;
-
-function apollo(html: string): Apollo {
-  const m = html.match(/window\.__APOLLO_STATE__\s*=\s*(\{.*?\});\s*window\./s);
-  return m ? (JSON.parse(m[1]) as Apollo) : {};
-}
-
-type WorkingDay = {
-  day: string;
-  businessHours?: { start: string; end: string } | null;
-  breakHours?: { start: string; end: string }[] | null;
-  description?: string | null;
-};
-
 async function placeDetail(sid: string): Promise<PlaceDetail> {
-  const home = apollo(await fetchText(`https://m.place.naver.com/restaurant/${sid}/home`));
-  const base = (home[`PlaceDetailBase:${sid}`] ?? {}) as Record<string, unknown>;
-  const rootQuery = home.ROOT_QUERY ?? {};
-  const detailKey = Object.keys(rootQuery).find((k) => k.startsWith("placeDetail"));
-  const detail = (detailKey ? rootQuery[detailKey] : {}) as Record<string, unknown>;
-  const hoursKey = Object.keys(detail).find((k) => k.startsWith("newBusinessHours"));
-  const days = ((hoursKey ? (detail[hoursKey] as { businessHours?: WorkingDay[] }[]) : [])[0]?.businessHours ?? []);
-  const closedDays = days
-    .filter((d) => /휴무/.test(d.description ?? ""))
-    .map((d) => d.day)
-    .filter((d): d is Weekday => "월화수목금토일".includes(d) && d.length === 1);
-  const openRow =
-    days.find((d) => "월화수목금".includes(d.day) && d.businessHours) ??
-    days.find((d) => d.businessHours);
-  const hours: Hours | undefined = openRow?.businessHours
-    ? {
-        open: openRow.businessHours.start,
-        close: openRow.businessHours.end,
-        ...(openRow.breakHours?.[0]
-          ? { breakStart: openRow.breakHours[0].start, breakEnd: openRow.breakHours[0].end }
-          : {}),
-        ...(closedDays.length ? { closedDays } : {}),
-      }
-    : undefined;
-
-  const menuState = apollo(await fetchText(`https://m.place.naver.com/restaurant/${sid}/menu/list`));
-  const items = Object.entries(menuState)
-    .filter(([k]) => k.startsWith("PlaceMenuItem:"))
-    .map(([, v]) => {
-      const price = v.price as { priceType?: string; displayText?: string } | undefined;
-      const value =
-        price?.priceType === "fixed" ? Number(String(price.displayText ?? "").replace(/[^\d]/g, "")) : NaN;
-      return {
-        name: String(v.name ?? "").trim(),
-        price: Number.isFinite(value) && value > 0 ? value : undefined,
-        repr: ((v.badges as string[] | undefined) ?? []).includes("repr"),
-      };
-    })
-    .filter((m) => m.name);
-  const menu = [...items.filter((m) => m.repr), ...items.filter((m) => !m.repr)]
-    .slice(0, 4)
-    .map(({ name, price }) => (price ? { name, price } : { name }));
-
-  return {
-    name: base.name as string | undefined,
-    category: base.category as string | undefined,
-    roadAddress: base.roadAddress as string | undefined,
-    address: base.address as string | undefined,
-    reviews: base.visitorReviewsTotal as number | undefined,
-    score: typeof base.visitorReviewsScore === "number" ? base.visitorReviewsScore : undefined,
-    hours,
-    closedDays,
-    menu,
-    fetchedAt: new Date().toISOString(),
-  };
+  const url = `https://m.place.naver.com/restaurant/${sid}`;
+  const home = parseHome(sid, apolloState(await fetchText(url + "/home")));
+  const menu = parseMenu(sid, apolloState(await fetchText(url + "/menu/list")));
+  return { ...home, menu };
 }
 
 function isDistrictToken(token: string | undefined): boolean {

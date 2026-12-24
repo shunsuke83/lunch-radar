@@ -1,18 +1,19 @@
 const KEY = "lunch-radar:wishlist:v1";
 
-export function getWishlist(): string[] {
+export function getWishlist(aliases?: ReadonlyMap<string, string>): string[] {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return [];
     const data = JSON.parse(raw) as unknown;
-    return Array.isArray(data) ? data.filter((x) => typeof x === "string") : [];
+    const rows = Array.isArray(data) ? data.filter((x): x is string => typeof x === "string") : [];
+    return [...new Set(rows.map((slug) => aliases?.get(slug) ?? slug))];
   } catch {
     return [];
   }
 }
 
-export function toggleWishlist(slug: string): string[] {
-  const set = new Set(getWishlist());
+export function toggleWishlist(slug: string, aliases?: ReadonlyMap<string, string>): string[] {
+  const set = new Set(getWishlist(aliases));
   if (set.has(slug)) set.delete(slug);
   else set.add(slug);
   const next = [...set];

@@ -23,18 +23,23 @@ export type CategoryGroup = (typeof CATEGORY_GROUPS)[number];
 
 export type MenuItem = {
   name: string;
-  /** Won per person. */
+  /** Won for the listed item. A shared order has no per-person estimate. */
   price?: number;
+  priceBasis?: "order";
 };
 
 /** "HH:MM" local (Asia/Seoul) times; close may be "24:00" or past midnight. */
 export type Weekday = "월" | "화" | "수" | "목" | "금" | "토" | "일";
 
-export type OpeningHours = {
+export type DailyHours = {
   open: string;
   close: string;
   breakStart?: string;
   breakEnd?: string;
+};
+
+export type OpeningHours = DailyHours & {
+  byDay?: Partial<Record<Weekday, DailyHours>>;
   closedDays?: Weekday[];
 };
 
@@ -60,6 +65,8 @@ export type CuratedInfo = {
 export type NaverPlace = {
   placeId: string;
   url: string;
+  /** Manually matched transliteration for this exact place ID. */
+  verifiedName?: string;
 };
 
 /** Public web rating (Kakao Map reviews; older rows Google), refreshed by the enrich script. */
@@ -74,6 +81,8 @@ export type PlaceRating = {
 export type Restaurant = {
   slug: string;
   name: string;
+  legacySlugs?: string[];
+  availability?: "inactive" | "unconfirmed";
   area?: string;
   /** One of CATEGORY_GROUPS. */
   category?: string;
@@ -146,6 +155,19 @@ export type HistoryState = {
 };
 
 export const INDEX_KEY = "restaurant:index";
+export const ALIASES_KEY = "restaurant:aliases";
+
+export function catalogAliases(rows: Restaurant[]): Record<string, string> {
+  const current = new Set(rows.map((row) => row.slug));
+  const aliases = new Map<string, string>();
+  for (const row of rows) {
+    for (const old of row.legacySlugs ?? []) {
+      if (current.has(old) || aliases.has(old)) throw new Error(`Ambiguous legacy slug: ${old}`);
+      aliases.set(old, row.slug);
+    }
+  }
+  return Object.fromEntries(aliases);
+}
 
 export function historyStateKey(channelId: string): string {
   return `restaurant:history:${channelId}`;
@@ -244,6 +266,7 @@ export function matchesQuery(
     const q = query.trim().toLowerCase();
     const hay = [
       restaurant.name,
+      ...(restaurant.legacySlugs ?? []),
       restaurant.area,
       restaurant.category,
       restaurant.subcategory,

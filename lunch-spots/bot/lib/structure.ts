@@ -229,7 +229,8 @@ export function structureRestaurant<T extends Restaurant>(r: T): T {
   const walkMeters = r.walkMeters ?? parsed.walkMeters;
   if (menu?.length) next.menu = menu;
   else delete (next as { menu?: MenuItem[] }).menu;
-  if (hours) next.hours = hours;
+  if (r.availability) delete next.hours;
+  else if (hours) next.hours = hours;
   if (walkMeters !== undefined) next.walkMeters = walkMeters;
   // Strip notes that are only internal memos so re-export cannot revive them as menu.
   if (r.notes?.trim()) {

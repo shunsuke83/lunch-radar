@@ -110,6 +110,10 @@ jobs:
           LUNCH_SPOTS_SLACK_USER_TOKEN: ${{ secrets.LUNCH_SPOTS_SLACK_USER_TOKEN }}
         run: npm run -s catalog:enrich
 
+      - name: Check office data quality
+        working-directory: lunch-spots
+        run: npm run -s catalog:quality
+
       - name: Check exported catalog
         id: diff
         run: |
@@ -177,3 +181,27 @@ jobs:
             echo "- [GitHub Pages]($WORKFLOWS/deploy-pages.yml) 요청: ${{ steps.pages.outcome }}"
             echo "- [Cloudflare Pages]($WORKFLOWS/deploy-cf-pages.yml) 요청: ${{ steps.cloudflare.outcome }}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  review-hours:
+    # One seventh of linked listings on the first daily run, after collection and deployment requests.
+    if: github.event.schedule == '17 2 * * *'
+    needs: collect
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lunch-spots/package-lock.json
+      - run: npm ci
+        working-directory: lunch-spots
+      - name: Review regular opening hours without publishing
+        working-directory: lunch-spots
+        run: npm run -s catalog:quality -- --review-hours
