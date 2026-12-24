@@ -1,6 +1,6 @@
 # 점심맛집 (Lunch Radar)
 
-저장된 음식점을 검색하고 지도에서 비교하는 정적 웹 앱입니다. 새 음식점은 지도 링크로 신청하고 관리자가 확인한 뒤 추가합니다. 자동 발굴과 Slack 연동은 사용하지 않습니다.
+저장된 음식점을 검색하고 지도에서 비교하는 정적 웹 앱입니다. 지도 링크 신청과 회사 주변 자동 발견으로 후보를 모읍니다. 관리자가 승인한 매장만 게시합니다. Slack 연동은 사용하지 않습니다.
 
 [GitHub Pages](https://shunsuke83.github.io/lunch-radar/) · [Cloudflare Pages](https://lunch-radar.pages.dev/)
 
@@ -9,6 +9,10 @@
 ## 지도 링크로 맛집 등록
 
 [맛집 등록](https://lunch-radar.pages.dev/add/)에서 네이버지도·카카오맵 링크를 한 번에 20개까지 확인하고 선택해 제출합니다. [관리자 승인](https://lunch-radar.pages.dev/add/#review)과 [게시 절차](docs/map-submissions.md)를 확인하세요. 대기 목록은 Cloudflare D1에 분리하고 승인된 매장만 기존 JSON에 추가합니다.
+
+## 회사 주변 자동 발견
+
+매일 한국 시간 09:23에 회사 반경 800m의 음식점을 탐색합니다. [관리자 승인](https://lunch-radar.pages.dev/add/#review)에서 **접수 경로**를 **주변 자동 발견** 또는 **신규 오픈 · 최근 인허가**로 좁힐 수 있습니다. [판정 기준 및 한도](docs/map-submissions.md#회사-주변-자동-발견)를 확인하세요.
 
 ## 웹에서 할 수 있는 것
 
@@ -94,6 +98,7 @@ npm run build:pages   # 결과물: web/out/
 
 | 워크플로 | 트리거 | 하는 일 |
 | --- | --- | --- |
+| [discover-restaurants.yml](.github/workflows/discover-restaurants.yml) | 매일 09:23, 배포 후 최초 접수, 소유자 수동 실행 | 지도와 서울시 인허가 자료 대조 후 중복 없는 후보만 승인 대기 |
 | [manage-submissions.yml](.github/workflows/manage-submissions.yml) | 소유자 수동 실행, 정기 갱신 종료, Cloudflare 배포 성공 | 관리자 연결, 승인 건 게시 또는 운영 연결 점검 |
 | [refresh-lunch.yml](.github/workflows/refresh-lunch.yml) | 매일 2회 또는 main에서 수동 실행 | 기존 매장 갱신·검증 후 변경이 있을 때만 커밋하고 두 사이트 배포 요청 |
 | [d1-shadow.yml](.github/workflows/d1-shadow.yml) | 매일 00:30 또는 수동 실행 | 기존 JSON의 SQLite 미러 검증 |

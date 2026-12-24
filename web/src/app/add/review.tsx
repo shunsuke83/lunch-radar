@@ -7,6 +7,8 @@ import { CATEGORY_GROUPS } from "@/lib/catalog";
 import { type Details, problem, send, workflow } from "@/lib/submission";
 
 const titles = { pending: "승인 대기", approved: "게시 대기", conflict: "재검토", rejected: "반려", published: "저장소 반영" };
+const sources = { all: "전체", manual: "지도 링크 신청", auto: "주변 자동 발견", opening: "신규 오픈 · 최근 인허가" };
+type Source = keyof typeof sources;
 type Status = keyof typeof titles;
 type Row = {
   key: string; url: string; id: number; status: Status; changed: number; created: number;
@@ -21,6 +23,7 @@ export function Review() {
   const [token, setToken] = useState("");
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<Status>("pending");
+  const [source, setSource] = useState<Source>("all");
   const [page, setPage] = useState<Page>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -42,15 +45,16 @@ export function Review() {
     }
   }, []);
 
-  async function load(state: Status, secret: string, before?: number, notice = "") {
+  async function load(state: Status, secret: string, filter: Source = "all", before?: number, notice = "") {
     setBusy(true);
     setMessage("");
     try {
-      const data = await send<Page>({ action: "list", status: state, before }, secret);
+      const data = await send<Page>({ action: "list", status: state, before, source: filter }, secret);
       window.sessionStorage.setItem(session, secret);
       setCode("");
       setPage((old) => old && before ? { ...data, rows: [...old.rows, ...data.rows] } : data);
       setStatus(state);
+      setSource(filter);
       setMessage(notice);
     } catch (error) {
       setMessage(problem(error));
@@ -96,14 +100,20 @@ export function Review() {
           <div className="flex flex-wrap gap-group-sm">
             {(Object.keys(titles) as Status[]).map((key) => <Button key={key} disabled={busy}
               variant={key === status ? "primary" : "tertiary"} aria-pressed={key === status}
-              onClick={() => load(key, token)}>{titles[key]} {page.counts[key] ?? 0}</Button>)}
+              onClick={() => load(key, token, source)}>{titles[key]} {page.counts[key] ?? 0}</Button>)}
           </div>
           <div className="flex gap-group-xs">
-            <Button disabled={busy} onClick={() => load(status, token)} aria-label="목록 새로고침">
+            <Button disabled={busy} onClick={() => load(status, token, source)} aria-label="목록 새로고침">
               <RotateCw className="size-size-icon-sm" aria-hidden />
             </Button>
             <Button disabled={busy} onClick={logout}>로그아웃</Button>
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-group-sm">
+          <FilterSelect label="접수 경로" value={source} onChange={(value: Source) => {
+            if (!busy) void load(status, token, value);
+          }} options={(Object.keys(sources) as Source[]).map((value) => ({ value, label: sources[value] }))} />
+          {source !== "all" && <span className="text-text-secondary typography-body-sm-regular">상태별 건수는 선택한 경로 기준입니다.</span>}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-group-sm rounded-xs bg-surface-subtle p-inline-md">
           <p className="text-text-secondary typography-body-sm-regular">
@@ -126,21 +136,40 @@ export function Review() {
           {new Date(row.created).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })} · {row.key}
           {row.details.hint && " · " + row.details.hint} {row.note}
         </p>
+        {row.details.discovery && <DiscoveryInfo info={row.details.discovery} />}
         {status === "pending" || status === "conflict"
           ? <Decision row={row} busy={busy} decide={async (action, details, note) => {
               setBusy(true);
               try {
                 await send({ action, id: row.id, changed: row.changed, details, note }, token);
-                await load(status, token, undefined, "#" + row.id + (action === "approve" ? " 승인 완료 · 게시 대기" : " 반려 완료"));
+                await load(status, token, source, undefined, "#" + row.id + (action === "approve" ? " 승인 완료 · 게시 대기" : " 반려 완료"));
               } catch (e) { setBusy(false); throw e; }
             }} />
           : <span className="text-text-secondary typography-body-md-regular">{row.details.address} {row.details.category}
             {row.details.scope && (row.details.scope === "office" ? " · 회사 근처" : " · 전국")}</span>}
       </article>)}
       {page?.more && <Button size="md" disabled={busy}
-        onClick={() => load(status, token, page.rows[page.rows.length - 1].id)}>더 보기</Button>}
+        onClick={() => load(status, token, source, page.rows[page.rows.length - 1].id)}>더 보기</Button>}
     </section>
   </>;
+}
+
+function DiscoveryInfo({ info }: { info: NonNullable<Details["discovery"]> }) {
+  const permit = info.permit;
+  return <div className="flex flex-col gap-stack-sm rounded-xs bg-surface-subtle p-inline-md typography-body-sm-regular">
+    <div className="flex flex-wrap items-center gap-group-sm">
+      <Tag>주변 자동 발견</Tag>
+      {info.newOpening && <Tag color="brand">네이버 신규 오픈</Tag>}
+      {permit && <Tag color="brand">최근 인허가</Tag>}
+      <span className="text-text-secondary">{info.found} 발견 · 회사에서 직선 {info.meters}m</span>
+    </div>
+    {permit && <div className="flex flex-wrap items-center gap-group-sm">
+      <span>인허가일 {permit.date} · 실제 개업일과 다를 수 있습니다.</span>
+      <LinkButton href={"https://data.seoul.go.kr/dataList/" + permit.dataset + "/S/1/datasetView.do"}>
+        서울시 인허가 자료 <ExternalLink aria-hidden className="size-size-icon-sm" />
+      </LinkButton>
+    </div>}
+  </div>;
 }
 
 function Decision({ row, busy, decide }: { row: Row; busy: boolean;
@@ -193,7 +222,7 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
     <div className="flex flex-wrap items-center gap-group-sm">
       <input className={field + " flex-1"} maxLength={120} name="note" aria-label="반려 사유" placeholder="반려 사유 (선택)" />
       <Button type="submit" value="reject" formNoValidate disabled={busy}>반려</Button>
-      <Button type="submit" value="approve" disabled={busy || !check} variant="primary">
+      <Button type="submit" value="approve" disabled={busy || !check || !category} variant="primary">
         <Check aria-hidden className="size-size-icon-sm" /> 승인
       </Button>
     </div>

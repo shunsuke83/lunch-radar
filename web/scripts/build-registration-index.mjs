@@ -1,16 +1,9 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { indexRow } from "../../registration/places.mjs";
-const read = (name) => JSON.parse(readFileSync(new URL("../" + name, import.meta.url), "utf8"));
+import { mkdirSync, writeFileSync } from "node:fs";
+import { catalogIndex } from "../../registration/catalog-index.mjs";
 const out = new URL("../public/registration-index/", import.meta.url);
-const index = {};
-let count = 0;
-for (const file of ["data/restaurants.json", ...read("data/regions.json").regions.map((r) => "public/regions/" + r.id + ".json")]) {
-  for (const row of read(file).restaurants) {
-    indexRow(index, row);
-    count++;
-  }
-}
+const { office, index, rows, count } = catalogIndex();
 mkdirSync(out, { recursive: true });
+writeFileSync(new URL("nearby.json", out), JSON.stringify({ office, rows }));
 for (let id = 0; id < 256; id++) {
   writeFileSync(new URL(id + ".json", out), JSON.stringify(index[id] ?? {}));
 }

@@ -2,6 +2,7 @@ export type Details = {
   name?: string; address?: string; category?: string; hint?: string;
   location?: { lat: number; lng: number }; scope?: "office" | "region";
   menuName?: string; price?: number;
+  discovery?: { found: string; meters: number; newOpening?: boolean; permit?: { date: string; dataset: string } };
 };
 export type Check = {
   status: "checking" | "invalid" | "exists" | "queued" | "repeated" | "ready" | "submitted" | "error";

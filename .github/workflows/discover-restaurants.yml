@@ -1,0 +1,52 @@
+name: Discover nearby restaurants
+
+on:
+  schedule:
+    - cron: "23 0 * * *" # 09:23 KST
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 중복 검사와 예상 건수만 확인 (체크 해제 시 승인 대기 추가)
+        required: true
+        type: boolean
+        default: true
+  workflow_run:
+    workflows: ["Deploy web to Cloudflare Pages"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: discover-office
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    if: >-
+      github.ref == 'refs/heads/main' && vars.DISCOVERY_ENABLED != 'false' &&
+      (github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check nearby listings and queue new candidates
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=()
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_run" ]]; then args+=(--initial); fi
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$DRY_RUN" != "false" ]]; then args+=(--dry-run); fi
+          node --experimental-strip-types registration/discover.mjs "${args[@]}"
