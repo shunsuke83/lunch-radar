@@ -17,8 +17,8 @@ import {
 import { RestaurantDetail } from "@/components/restaurant-detail";
 import { RestaurantList } from "@/components/restaurant-list";
 import { RestaurantMap, type MapBounds } from "@/components/restaurant-map";
-import { Check, Dices, Heart, Link2, RotateCcw } from "lucide-react";
-import { Button, EmptyState, PageHeader, SegmentedControl } from "@/components/ds";
+import { Check, Dices, Heart, Link2, Plus, RotateCcw } from "lucide-react";
+import { Button, EmptyState, LinkButton, PageHeader, SegmentedControl } from "@/components/ds";
 import {
   collectionSourceLabel,
   expandRegionRows,
@@ -658,25 +658,30 @@ export function LunchExplorer({ catalog, regions }: Props) {
 
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-stack-xxxl px-inline-lg py-stack-xxl sm:px-inline-xxl">
-      <PageHeader
-        title="점심맛집"
-        description={
-          isOffice
-            ? "회사 근처 점심 맛집을 종류·거리·영업시간·가격으로 골라 보세요."
-            : "지역별 저장 맛집 지도에서 목록·거리·평판으로 골라 보세요."
-        }
-        meta={[
-          {
-            label: "표시",
-            value:
-              view === "map" && mapBounds && viewportCount !== restaurants.length
-                ? `${restaurants.length.toLocaleString("ko-KR")}곳 · 지도 ${viewportCount.toLocaleString("ko-KR")}`
-                : `${restaurants.length.toLocaleString("ko-KR")} / ${source.length.toLocaleString("ko-KR")}곳`,
-          },
-          { label: "출처", value: sourceLabel },
-          { label: "갱신", value: stamp },
-        ]}
-      />
+      <div className="flex flex-col items-start justify-between gap-group-md sm:flex-row">
+        <PageHeader
+          title="점심맛집"
+          description={
+            isOffice
+              ? "회사 근처 점심 맛집을 종류·거리·영업시간·가격으로 골라 보세요."
+              : "지역별 저장 맛집 지도에서 목록·거리·평판으로 골라 보세요."
+          }
+          meta={[
+            {
+              label: "표시",
+              value:
+                view === "map" && mapBounds && viewportCount !== restaurants.length
+                  ? `${restaurants.length.toLocaleString("ko-KR")}곳 · 지도 ${viewportCount.toLocaleString("ko-KR")}`
+                  : `${restaurants.length.toLocaleString("ko-KR")} / ${source.length.toLocaleString("ko-KR")}곳`,
+            },
+            { label: "출처", value: sourceLabel },
+            { label: "갱신", value: stamp },
+          ]}
+        />
+        <LinkButton size="md" variant="primary" target="_self" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/add/"}>
+          <Plus aria-hidden className="size-size-icon-sm" /> 맛집 등록
+        </LinkButton>
+      </div>
 
       {weatherRainy && isOffice ? (
         <p className="rounded-sm bg-surface-subtle px-inline-lg py-stack-sm text-text-secondary typography-body-sm-regular">

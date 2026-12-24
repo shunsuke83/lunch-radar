@@ -2,6 +2,8 @@
 
 저장된 맛집을 브라우저에서 검색·필터하는 Next.js 앱입니다. 배포본: [GitHub Pages](https://shunsuke83.github.io/lunch-radar/) · [Cloudflare Pages](https://lunch-radar.pages.dev/)
 
+[맛집 등록과 승인 안내](../docs/map-submissions.md)에서 지도 링크를 통한 등록 절차와 별도 Pages 함수 설정을 확인할 수 있습니다.
+
 ## 실행
 
 Node.js 20 이상이 필요합니다 (저장소 전체 기준 22.13+ 권장). 설치·문제 해결은 [루트 README](../README.md)를 참고하세요.

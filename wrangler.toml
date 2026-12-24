@@ -1,0 +1,9 @@
+name = "lunch-radar"
+pages_build_output_dir = "./web/out"
+compatibility_date = "2025-11-01"
+
+# Bind the existing D1 database only for production. Catalog tables stay untouched.
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "lunch-radar"
+database_id = "b39ab49f-2eb4-4c10-8a76-c059f1739d1a"

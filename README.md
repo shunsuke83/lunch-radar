@@ -1,10 +1,14 @@
 # 점심맛집 (Lunch Radar)
 
-저장된 음식점을 검색하고 지도에서 비교하는 정적 웹 앱입니다. 새 음식점 수집과 Slack 읽기·게시 기능은 종료했습니다. 기존 매장의 정보만 갱신합니다.
+저장된 음식점을 검색하고 지도에서 비교하는 정적 웹 앱입니다. 새 음식점은 지도 링크로 신청하고 관리자가 확인한 뒤 추가합니다. 자동 발굴과 Slack 연동은 사용하지 않습니다.
 
 [GitHub Pages](https://shunsuke83.github.io/lunch-radar/) · [Cloudflare Pages](https://lunch-radar.pages.dev/)
 
 [웹 앱 안내](web/README.md)에는 필터와 지도 설정이, [카탈로그 관리](lunch-spots/README.md)에는 갱신 조건과 확인 방법이 있습니다.
+
+## 지도 링크로 맛집 등록
+
+[맛집 등록](https://lunch-radar.pages.dev/add/)에서 네이버지도·카카오맵 링크를 한 번에 20개까지 확인하고 선택해 제출합니다. [관리자 승인](https://lunch-radar.pages.dev/add/#review)과 [게시 절차](docs/map-submissions.md)를 확인하세요. 대기 목록은 Cloudflare D1에 분리하고 승인된 매장만 기존 JSON에 추가합니다.
 
 ## 웹에서 할 수 있는 것
 
@@ -65,7 +69,7 @@ npm run build
 npm run start
 ```
 
-서버 모드에서 `GET /api/restaurants`로 목록을 조회할 수 있습니다. 음식점을 등록하거나 일괄 교체하는 API는 없습니다.
+서버 모드에서 `GET /api/restaurants`로 목록을 조회할 수 있습니다. 지도 등록 요청은 별도의 Cloudflare Pages 함수에서 처리합니다.
 
 맛집 목록은 빌드 시점의 `web/data/restaurants.json`(·`public/regions/`)을 읽습니다. `npm run start`에서는 데이터가 바뀌면 `npm run build`를 다시 해야 합니다.
 
@@ -90,6 +94,7 @@ npm run build:pages   # 결과물: web/out/
 
 | 워크플로 | 트리거 | 하는 일 |
 | --- | --- | --- |
+| [manage-submissions.yml](.github/workflows/manage-submissions.yml) | 소유자 수동 실행, 정기 갱신 종료, Cloudflare 배포 성공 | 관리자 연결, 승인 건 게시 또는 운영 연결 점검 |
 | [refresh-lunch.yml](.github/workflows/refresh-lunch.yml) | 매일 2회 또는 main에서 수동 실행 | 기존 매장 갱신·검증 후 변경이 있을 때만 커밋하고 두 사이트 배포 요청 |
 | [d1-shadow.yml](.github/workflows/d1-shadow.yml) | 매일 00:30 또는 수동 실행 | 기존 JSON의 SQLite 미러 검증 |
 | [`deploy-pages.yml`](.github/workflows/deploy-pages.yml) | `main`의 `web/**` 푸시, 수동 | `build:pages` → GitHub Pages (`/lunch-radar` base path) |
@@ -103,6 +108,7 @@ cd web
 # Windows에서 api rename EPERM이면 api를 잠깐 옮긴 뒤 STATIC_EXPORT=true npx next build
 npm run build:pages
 cd ..
+npm ci --ignore-scripts --prefix registration
 npx wrangler pages deploy web/out --project-name=lunch-radar --branch=main
 ```
 

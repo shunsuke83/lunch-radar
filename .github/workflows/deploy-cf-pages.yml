@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "registration/**"
+      - "functions/**"
+      - "wrangler.toml"
+      - "lunch-spots/scripts/lib/naver-detail.ts"
+      - "lunch-spots/scripts/lib/region-parse.mjs"
       - "scripts/check-sensitive.mjs"
       - ".github/workflows/deploy-cf-pages.yml"
   workflow_dispatch:
@@ -33,6 +38,8 @@ jobs:
         run: node scripts/check-sensitive.mjs
 
       - run: npm ci
+      - run: npm ci --ignore-scripts
+        working-directory: registration
 
       # Cloudflare Pages serves at domain root (no /lunch-radar prefix).
       - run: npm run build:pages

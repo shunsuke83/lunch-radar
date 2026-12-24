@@ -1,0 +1,107 @@
+name: Manage map submissions
+
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: 본인 브라우저의 관리자 연결 코드만 입력하세요. 비워 두면 승인된 매장을 게시합니다.
+        required: false
+        type: string
+  workflow_run:
+    workflows: ["Refresh existing lunch spots", "Deploy web to Cloudflare Pages"]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  connect:
+    if: github.event_name == 'workflow_dispatch' && inputs.code != '' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            registration
+            lunch-spots/scripts/lib
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node registration/manage.mjs pair
+        env:
+          PAIRING_CODE: ${{ inputs.code }}
+
+  verify:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Deploy web to Cloudflare Pages' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            registration
+            lunch-spots/scripts/lib
+            web/data
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node registration/manage.mjs probe
+
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.code == '' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Refresh existing lunch spots' && github.event.workflow_run.event == 'schedule' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: publish-approved-links
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: write
+      id-token: write
+    steps:
+      # Only the trusted default branch, never a triggering run's code or artifacts.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: export
+        run: node registration/manage.mjs publish
+      - name: Validate and push approved additions
+        if: steps.export.outputs.added != '0'
+        run: |
+          node --experimental-strip-types lunch-spots/scripts/catalog-quality.ts
+          node web/scripts/build-region-assets.mjs --check
+          node scripts/check-sensitive.mjs
+          git add -- web/data/restaurants.json web/data/regions.json web/public/regions
+          git diff --cached --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish approved map submissions"
+          git push origin HEAD:main
+      - name: Request deployments
+        if: steps.export.outputs.ready != '0'
+        run: |
+          status=0
+          gh workflow run deploy-pages.yml --ref main || status=1
+          gh workflow run deploy-cf-pages.yml --ref main || status=1
+          exit "$status"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Confirm publication in the queue
+        if: steps.export.outputs.count != '0'
+        run: node registration/manage.mjs ack
