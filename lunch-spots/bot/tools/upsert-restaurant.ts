@@ -2,8 +2,9 @@ import { prompt } from "@grok/agent-sdk";
 import { defineTool } from "@grok/agent-sdk/tools";
 import * as z from "zod/v4";
 import { updateKey } from "../lib/kv-atomic.js";
-import { isGroup, structureRestaurant } from "../lib/structure.js";
+import { isGroup, parseNotes, structureRestaurant } from "../lib/structure.js";
 import {
+  ALIASES_KEY,
   CATEGORY_GROUPS,
   INDEX_KEY,
   mentionId,
@@ -59,7 +60,9 @@ export default defineTool({
   async execute(input, ctx) {
     const kv = ctx.host.kv;
     const name = input.name.trim();
-    const slug = toSlug(name);
+    const inputSlug = toSlug(name);
+    const aliases = (await kv.get(ALIASES_KEY)) as Record<string, string> | null;
+    const slug = aliases && Object.hasOwn(aliases, inputSlug) ? aliases[inputSlug] : inputSlug;
     const now = new Date().toISOString();
 
     const messageTs = input.sourceMessageTs?.trim();
@@ -77,10 +80,12 @@ export default defineTool({
         const counted = prior?.countedMessages ?? [];
         newMention = !mention || !counted.includes(mention);
         const sameName =
-          prior && normalizeName(prior.name) === normalizeName(name);
+          prior && (slug !== inputSlug || normalizeName(prior.name) === normalizeName(name));
         const category = input.category?.trim();
-        // New notes re-derive the parsed fields unless they are passed too.
-        const notesChanged = Boolean(input.notes?.trim());
+        // A comment alone must not erase verified prices, weekday schedules or walking distances.
+        const parsed = parseNotes(input.notes?.trim());
+        const menu = input.menu ?? parsed.menu;
+        const preservePrices = !menu?.some((m) => m.price) && prior?.menu?.some((m) => m.price);
         // Spread first so enrichment fields (location, place, rating) survive.
         return structureRestaurant({
           ...prior,
@@ -93,10 +98,9 @@ export default defineTool({
             (category && !isGroup(category) ? undefined : prior?.subcategory),
           priceRange: input.priceRange?.trim() || prior?.priceRange,
           notes: input.notes?.trim() || prior?.notes,
-          menu: input.menu ?? (notesChanged ? undefined : prior?.menu),
-          hours: input.hours ?? (notesChanged ? undefined : prior?.hours),
-          walkMeters:
-            input.walkMeters ?? (notesChanged ? undefined : prior?.walkMeters),
+          menu: preservePrices ? prior?.menu : menu ?? prior?.menu,
+          hours: input.hours ?? (prior?.hours?.byDay ? prior.hours : parsed.hours ?? prior?.hours),
+          walkMeters: input.walkMeters ?? parsed.walkMeters ?? prior?.walkMeters,
           tags: mergeTags(prior?.tags ?? [], input.tags ?? []),
           source:
             input.sourceChannelId || prior?.source

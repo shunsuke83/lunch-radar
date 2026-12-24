@@ -19,8 +19,9 @@ export const CATEGORY_GROUPS = [
 
 export type MenuItem = {
   name: string;
-  /** Won per person. */
+  /** Won for the listed item. Shared orders are not individual budget estimates. */
   price?: number;
+  priceBasis?: "order";
 };
 
 export type Weekday = "월" | "화" | "수" | "목" | "금" | "토" | "일";
@@ -29,11 +30,16 @@ export type Weekday = "월" | "화" | "수" | "목" | "금" | "토" | "일";
 export const WEEKDAYS: readonly Weekday[] = ["일", "월", "화", "수", "목", "금", "토"];
 
 /** "HH:MM" in Asia/Seoul; close may be "24:00" or earlier than open (past midnight). */
-export type OpeningHours = {
+export type DailyHours = {
   open: string;
   close: string;
   breakStart?: string;
   breakEnd?: string;
+};
+
+export type OpeningHours = DailyHours & {
+  /** Complete replacements. An omitted break means no break on that day. */
+  byDay?: Partial<Record<Weekday, DailyHours>>;
   /** Days the place is closed (Korean short names). Holidays are out of scope. */
   closedDays?: Weekday[];
 };
@@ -54,6 +60,7 @@ export type CuratedInfo = {
 export type NaverPlace = {
   placeId: string;
   url: string;
+  verifiedName?: string;
 };
 
 export type PlaceRating = {
@@ -69,6 +76,8 @@ export type Office = GeoPoint & { name: string; address: string };
 export type Restaurant = {
   slug: string;
   name: string;
+  legacySlugs?: string[];
+  availability?: "inactive" | "unconfirmed";
   area?: string;
   /** One of CATEGORY_GROUPS. */
   category?: string;
@@ -171,6 +180,14 @@ export function mergeRegionDetails(rows: Restaurant[], file: RegionDetailFile): 
     delete merged.listMinPrice;
     return merged;
   });
+}
+
+export function officeAliases(rows: Restaurant[]): Map<string, string> {
+  const aliases = new Map<string, string>();
+  for (const row of rows) {
+    for (const key of row.legacySlugs ?? []) aliases.set(key, row.slug);
+  }
+  return aliases;
 }
 
 /** Place pages when the enrich script found them, otherwise name searches. */
@@ -396,8 +413,10 @@ export const UNCATEGORIZED = "미분류";
 export const LEGACY_NO_BREAK_THEME = "늦은 점심";
 
 /** Hours are known and there is no break time. Unknown hours → false. */
-export function hasNoBreak(hours: OpeningHours | undefined): boolean {
-  return !!hours && !(hours.breakStart && hours.breakEnd);
+export function hasNoBreak(hours: OpeningHours | undefined, weekday?: Weekday | null): boolean {
+  if (!hours || isClosedOn(hours, weekday)) return false;
+  const day = hoursForDay(hours, weekday);
+  return !(day.breakStart && day.breakEnd);
 }
 
 const METERS_PER_MINUTE = 80;
@@ -422,6 +441,30 @@ export function displayWalkMinutes(r: Restaurant): number | undefined {
 
 export function isClosedOn(hours: OpeningHours | undefined, weekday: Weekday | null | undefined): boolean {
   return !!weekday && !!hours?.closedDays?.includes(weekday);
+}
+
+export function hoursForDay(hours: OpeningHours, weekday?: Weekday | null): DailyHours {
+  return (weekday && hours.byDay?.[weekday]) || hours;
+}
+
+export function hoursText(day: DailyHours, showBreak = false): string {
+  const range = day.open === day.close || (day.open === "00:00" && day.close === "24:00")
+    ? "24시간" : `${day.open}–${day.close}`;
+  return showBreak && day.breakStart && day.breakEnd
+    ? `${range} · 브레이크 ${day.breakStart}–${day.breakEnd}` : range;
+}
+
+export function weeklyHoursText(hours: OpeningHours): string {
+  const exceptions = new Map<string, string[]>();
+  for (const [day, value] of Object.entries(hours.byDay ?? {})) {
+    const text = hoursText(value, true);
+    exceptions.set(text, [...(exceptions.get(text) ?? []), day]);
+  }
+  return [
+    (exceptions.size ? "기본 " : "") + hoursText(hours, true),
+    ...Array.from(exceptions, ([text, days]) => days.join("·") + " " + text),
+    closedDaysLabel(hours.closedDays),
+  ].filter(Boolean).join(" / ");
 }
 
 export function closedDaysLabel(days: Weekday[] | undefined): string | null {
@@ -470,8 +513,9 @@ export function haversineM(a: GeoPoint, b: GeoPoint): number {
 export function minPrice(r: Restaurant): number | undefined {
   if (!r.menu) return r.listMinPrice;
   const prices = r.menu
+    .filter((m) => m.priceBasis !== "order")
     .map((m) => m.price)
-    .filter((p): p is number => typeof p === "number");
+    .filter((p): p is number => typeof p === "number" && Number.isSafeInteger(p) && p > 0);
   return prices.length ? Math.min(...prices) : undefined;
 }
 
@@ -489,23 +533,30 @@ export const LUNCH_START = 11 * 60 + 30;
 export const LUNCH_END = 13 * 60 + 30;
 const CLOSING_SOON_MIN = 30;
 
-/** Open at `now` (minutes since midnight), outside the break. Unknown hours → false. */
-export function isOpenAt(
-  hours: OpeningHours | undefined,
-  now: number,
-  weekday?: Weekday | null,
-): boolean {
-  if (!hours) return false;
-  if (isClosedOn(hours, weekday)) return false;
-  const open = toMinutes(hours.open);
-  const close = toMinutes(hours.close);
-  // close===24:00 alone is not all-day — only when open is midnight too.
-  const allDay = open === close || (open === 0 && close === 24 * 60);
-  if (!allDay && !within(now, open, close)) return false;
-  if (hours.breakStart && hours.breakEnd) {
-    return !within(now, toMinutes(hours.breakStart), toMinutes(hours.breakEnd));
+/** Before midnight an overnight shift belongs to today, after midnight to yesterday. */
+function activeShift(hours: OpeningHours, now: number, weekday?: Weekday | null): DailyHours | undefined {
+  if (weekday) {
+    const yesterday = WEEKDAYS[(WEEKDAYS.indexOf(weekday) + 6) % 7];
+    const prev = hoursForDay(hours, yesterday);
+    if (!isClosedOn(hours, yesterday) && prev.close < prev.open && now < toMinutes(prev.close)) {
+      return prev;
+    }
   }
-  return true;
+  if (isClosedOn(hours, weekday)) return;
+  const day = hoursForDay(hours, weekday);
+  const start = toMinutes(day.open);
+  const end = toMinutes(day.close);
+  if (start === end || (weekday && end < start ? now >= start : within(now, start, end))) return day;
+}
+
+function onBreak(day: DailyHours, now: number): boolean {
+  return !!(day.breakStart && day.breakEnd && within(now, toMinutes(day.breakStart), toMinutes(day.breakEnd)));
+}
+
+/** Open at `now` (minutes since midnight), outside the break. Unknown hours → false. */
+export function isOpenAt(hours: OpeningHours | undefined, now: number, weekday?: Weekday | null): boolean {
+  const day = hours && activeShift(hours, now, weekday);
+  return !!day && !onBreak(day, now);
 }
 
 export type OpenKind = "open" | "break" | "closingSoon" | "closed" | "unknown";
@@ -530,19 +581,16 @@ export function openStatus(
       isOpenAt(hours, Math.floor((LUNCH_START + LUNCH_END) / 2), weekday) ||
       isOpenAt(hours, LUNCH_END - 1, weekday));
   if (!hours || now === null) return { kind: "unknown", label: "시간 미확인", lunchOk };
-  if (isClosedOn(hours, weekday)) {
-    return { kind: "closed", label: closedDaysLabel(hours.closedDays) ?? "휴무", lunchOk: false };
+  const day = activeShift(hours, now, weekday);
+  if (!day) {
+    const label = isClosedOn(hours, weekday) ? closedDaysLabel(hours.closedDays) ?? "휴무" : "영업 전·종료";
+    return { kind: "closed", label, lunchOk };
   }
-  if (hours.breakStart && hours.breakEnd) {
-    const bs = toMinutes(hours.breakStart);
-    const be = toMinutes(hours.breakEnd);
-    if (within(now, bs, be)) {
-      return { kind: "break", label: `브레이크 ${hours.breakStart}–${hours.breakEnd}`, lunchOk };
-    }
+  if (onBreak(day, now)) {
+    return { kind: "break", label: `브레이크 ${day.breakStart}–${day.breakEnd}`, lunchOk };
   }
-  if (!isOpenAt(hours, now, weekday)) return { kind: "closed", label: "영업 전·종료", lunchOk };
-  const open = toMinutes(hours.open);
-  const close = toMinutes(hours.close);
+  const open = toMinutes(day.open);
+  const close = toMinutes(day.close);
   const allDay = open === close || (open === 0 && close === 24 * 60);
   if (!allDay) {
     const minsLeft = close >= now ? close - now : close + 24 * 60 - now;
@@ -624,6 +672,7 @@ function searchHay(r: Restaurant): string {
     hay = normalizeSearchText(
       [
         r.name,
+        ...(r.legacySlugs ?? []),
         r.area,
         r.category,
         r.subcategory,
@@ -676,7 +725,7 @@ export function filterRestaurants(
       if (minutes === undefined || minutes > NEAR_MINUTES) return false;
     }
     if (typeof openAt === "number" && !isOpenAt(r.hours, openAt, weekday)) return false;
-    if (filters.noBreak && !hasNoBreak(r.hours)) return false;
+    if (filters.noBreak && !hasNoBreak(r.hours, weekday)) return false;
     if (budgetCap !== null) {
       const p = minPrice(r);
       if (p === undefined || p > budgetCap) return false;

@@ -17,6 +17,7 @@ import {
   kakaoWalkRoute,
   naverPlaceDetail,
   naverSearch,
+  sameListing,
   setHostDelay,
 } from "./lib/place-sources.js";
 
@@ -150,6 +151,8 @@ const catalog = JSON.parse(await readFile(file, "utf8")) as Catalog;
 const assignNaver = naverAssignments(catalog.restaurants);
 const attempted = new Set<string>();
 const stats = {
+  held: 0,
+  identityMisses: 0,
   located: 0,
   notFound: [] as string[],
   walkComputed: 0,
@@ -184,6 +187,11 @@ if (KAKAO_KEY && (force || !catalog.office || catalog.office.address !== OFFICE_
 const office = catalog.office;
 
 for (const r of catalog.restaurants) {
+  // Historical and disputed listings require review before attaching any new map data.
+  if (r.availability) {
+    stats.held++;
+    continue;
+  }
   if (fullPass && KAKAO_KEY && office && (force || !r.place)) {
     attempted.add(r.slug);
     const place = await kakaoSearch(KAKAO_KEY, r.name, r.location ?? office, r.location ? 300 : SEARCH_RADIUS_M);
@@ -269,13 +277,17 @@ for (const r of catalog.restaurants) {
       attempted.add(r.slug);
       console.log(`hours: ${r.name}`);
       const detail = await naverPlaceDetail(r.naver.placeId);
-      if (detail.hours) {
-        r.hours = detail.hours;
-        stats.hoursFilled++;
+      if (sameListing(r, detail)) {
+        if (detail.hours) {
+          r.hours = detail.hours;
+          stats.hoursFilled++;
+        }
+        if (detail.menu?.length && !r.menu?.length) r.menu = detail.menu;
+        if (detail.reviews) r.naverReviews = detail.reviews;
+        if (detail.score) r.naverScore = detail.score;
+      } else {
+        stats.identityMisses++;
       }
-      if (detail.menu?.length && !r.menu?.length) r.menu = detail.menu;
-      if (detail.reviews) r.naverReviews = detail.reviews;
-      if (detail.score) r.naverScore = detail.score;
     }
 
     if (
@@ -308,6 +320,7 @@ console.log(
     `walk straight-line: ${stats.walkComputed}`,
     `walk routed: ${stats.walkRouted}, failed ${stats.walkFailed}`,
     `hours filled: ${stats.hoursFilled}`,
+    `manual holds: ${stats.held}, identity mismatches: ${stats.identityMisses}`,
     `kakao rating: rated ${stats.rated}, no reviews ${stats.unrated}`,
     `naver: found ${stats.naverFound}, missed ${stats.naverMissed.length}`,
     naverLinks.length ? `naver links from Slack: ${naverLinks.length}` : "",
@@ -331,6 +344,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
     `- ${result} · 조회 예외 ${stats.errors.length}곳 · 도보 경로 없음 ${stats.walkFailed}곳`,
     `- 카카오 좌표 추가 ${stats.located}곳 · 좌표 미확인 ${stats.notFound.length}곳 · 평점 갱신 ${stats.rated}곳`,
     `- 네이버 일치 ${stats.naverFound}곳 · 미일치 ${stats.naverMissed.length}곳 · 영업시간 추가 ${stats.hoursFilled}곳`,
+    `- 자동 보강 보류 ${stats.held}곳 · 지점 대조 실패 ${stats.identityMisses}곳`,
     `- 도보 경로 갱신 ${stats.walkRouted}곳 · Slack 링크 ${linksFailed ? "조회 실패" : naverLinks.length + "개"}`,
     "",
   ].join("\n") + "\n");

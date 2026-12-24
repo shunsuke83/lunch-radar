@@ -56,7 +56,7 @@ export function mergeOfficeRegion(officeR, regionR, regionId) {
     officeR?.slug ||
     regionR?.slug;
   const legacy = new Set();
-  for (const s of [officeR?.slug, regionR?.slug]) {
+  for (const s of [officeR?.slug, regionR?.slug, ...(officeR?.legacySlugs ?? [])]) {
     if (s && s !== slug) legacy.add(s);
   }
   const base = {

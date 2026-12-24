@@ -40,7 +40,7 @@ export default defineTool({
       const row = (await ctx.host.kv.get(restaurantKey(slug))) as
         | Restaurant
         | null;
-      if (!row) continue;
+      if (!row || row.availability) continue;
       if (
         !matchesQuery(
           row,

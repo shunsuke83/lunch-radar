@@ -25,6 +25,7 @@ import {
   filterRestaurants,
   isOpenAt,
   mergeRegionDetails,
+  officeAliases,
   OFFICE_REGION,
   presentGroups,
   seoulMinutes,
@@ -251,6 +252,7 @@ export function LunchExplorer({ catalog, regions }: Props) {
   const isOffice = region === OFFICE_REGION;
   const scope: ScopeTab = isOffice ? "office" : "nationwide";
   const defaultProvince = regions.regions[0]?.id ?? OFFICE_REGION;
+  const aliases = useMemo(() => officeAliases(catalog.restaurants), [catalog.restaurants]);
 
   const knownRegions = useMemo(
     () => new Set([OFFICE_REGION, ...regions.regions.map((r) => r.id)]),
@@ -275,17 +277,19 @@ export function LunchExplorer({ catalog, regions }: Props) {
       setFilters(next);
     }
     if (patch.place) {
-      setSelectedSlug(patch.place);
-      setDetailSlug(patch.place);
+      const slug = (patch.region ?? OFFICE_REGION) === OFFICE_REGION
+        ? aliases.get(patch.place) ?? patch.place : patch.place;
+      setSelectedSlug(slug);
+      setDetailSlug(slug);
     }
     if (patch.map) setMapCenter(patch.map);
-    setVisits(getVisitMarks());
-    setWishlist(getWishlist());
+    setVisits(getVisitMarks(aliases));
+    setWishlist(getWishlist(aliases));
     setHydrated(true);
     queueMicrotask(() => {
       skipUrlWrite.current = false;
     });
-  }, [knownRegions]);
+  }, [knownRegions, aliases]);
 
   useEffect(() => {
     if (!isOffice || !catalog.office) {
@@ -379,7 +383,8 @@ export function LunchExplorer({ catalog, regions }: Props) {
       setRegion(next.region);
       setView(next.view);
       setFilters(next.filters);
-      setSelectedSlug(next.place ?? null);
+      setSelectedSlug(next.place && next.region === OFFICE_REGION
+        ? aliases.get(next.place) ?? next.place : next.place ?? null);
       // Never reopen the drawer from place= on browser back/forward.
       setDetailSlug(null);
       queueMicrotask(() => {
@@ -388,7 +393,7 @@ export function LunchExplorer({ catalog, regions }: Props) {
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [knownRegions]);
+  }, [knownRegions, aliases]);
 
   const state = useRegion(region, catalog.restaurants);
   const isLg = useIsLg();
@@ -573,7 +578,7 @@ export function LunchExplorer({ catalog, regions }: Props) {
     view === "map" && mapBounds
       ? restaurants.filter((r) => inBounds(r, mapBounds))
       : restaurants;
-  const rollPoolOrAll = rollPool.length ? rollPool : restaurants;
+  const rollPoolOrAll = (rollPool.length ? rollPool : restaurants).filter((r) => !r.availability);
   const openAwarePool = () => {
     if (now == null || !weekday) return rollPoolOrAll;
     const open = rollPoolOrAll.filter((r) => r.hours && isOpenAt(r.hours, now, weekday));
@@ -607,7 +612,7 @@ export function LunchExplorer({ catalog, regions }: Props) {
   };
 
   const markVisit = (slug: string, mark: VisitMark | null) => {
-    setVisits(setVisitMark(slug, mark));
+    setVisits(setVisitMark(slug, mark, aliases));
   };
 
   const provinceOptions = regions.regions.map((r) => ({
@@ -728,7 +733,7 @@ export function LunchExplorer({ catalog, regions }: Props) {
                 size="md"
                 onClick={() => {
                   if (!selectedSlug) return;
-                  setWishlist(toggleWishlist(selectedSlug));
+                  setWishlist(toggleWishlist(selectedSlug, aliases));
                 }}
                 disabled={!selectedSlug}
                 aria-label="내 리스트에 담기"

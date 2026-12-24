@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T08:51:48.796Z",
+  "updatedAt": "2026-12-24T06:07:20.305Z",
   "source": "slack-export",
   "lastMessageTs": "1797991218.271009",
   "restaurants": [
@@ -236,7 +236,7 @@
         "떡볶이"
       ],
       "addedAt": "2026-11-06T04:19:30.864Z",
-      "updatedAt": "2026-12-08T13:21:33.574Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 5,
       "subcategory": "즉석떡볶이",
       "menu": [
@@ -251,7 +251,17 @@
       ],
       "hours": {
         "open": "11:00",
-        "close": "20:50"
+        "close": "20:50",
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "20:30"
+          },
+          "일": {
+            "open": "11:00",
+            "close": "20:30"
+          }
+        }
       },
       "walkMeters": 433,
       "location": {
@@ -401,7 +411,7 @@
         "분식"
       ],
       "addedAt": "2026-11-06T04:19:39.364Z",
-      "updatedAt": "2026-11-26T11:00:28.572Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 4,
       "subcategory": "김밥·분식",
       "menu": [
@@ -416,7 +426,10 @@
       ],
       "hours": {
         "open": "08:30",
-        "close": "20:30"
+        "close": "20:30",
+        "closedDays": [
+          "일"
+        ]
       },
       "walkMeters": 508,
       "ratingCheckedAt": "2026-11-06T06:08:14.853Z",
@@ -431,7 +444,8 @@
         "lng": 127.0299448
       },
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "address": "서울 서초구 서운로 6 코날빌딩 1층"
     },
     {
       "slug": "미소야-양재점",
@@ -1063,7 +1077,7 @@
         "콩국수"
       ],
       "addedAt": "2026-11-06T04:19:34.807Z",
-      "updatedAt": "2026-11-16T09:50:37.941Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 3,
       "subcategory": "청국장·콩국수",
       "menu": [
@@ -1078,7 +1092,16 @@
       ],
       "hours": {
         "open": "10:30",
-        "close": "21:00"
+        "close": "21:00",
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "15:00"
+          }
+        },
+        "closedDays": [
+          "일"
+        ]
       },
       "walkMeters": 598,
       "location": {
@@ -1172,13 +1195,13 @@
       "area": "양재",
       "category": "중식",
       "priceRange": "11,000~15,000원",
-      "notes": "차돌짬뽕 11,000 / 꿔보러우 15,000 · 11:00-23:00 · 도보 약 259m",
+      "notes": "폐업 기록이 있는 이전 매장입니다. 지도는 당시 건물 위치이며 메뉴는 과거 기록입니다.",
       "tags": [
         "마라탕",
         "중식"
       ],
       "addedAt": "2026-11-06T04:20:27.975Z",
-      "updatedAt": "2026-11-24T12:34:46.265Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 3,
       "subcategory": "마라탕·중식",
       "menu": [
@@ -1191,13 +1214,15 @@
           "price": 15000
         }
       ],
-      "hours": {
-        "open": "11:00",
-        "close": "23:00"
-      },
       "walkMeters": 259,
       "ratingCheckedAt": "2026-11-06T06:08:26.490Z",
-      "naverCheckedAt": "2026-12-20T08:22:14.308Z"
+      "naverCheckedAt": "2026-12-20T08:22:14.308Z",
+      "address": "서울 서초구 강남대로39길 16 더나빌딩 2층",
+      "location": {
+        "lat": 37.4861022,
+        "lng": 127.0321359
+      },
+      "availability": "inactive"
     },
     {
       "slug": "얌얌",
@@ -1548,12 +1573,12 @@
       "area": "양재",
       "category": "일식",
       "priceRange": "10,000~12,000원",
-      "notes": "로스카츠 12,000 / 직화소고기우동 10,000 · 11:00-21:00 (15:00-17:00 브레이크) · 도보 약 494m",
+      "notes": "로스카츠 12,000 / 직화소고기우동 10,000 · 11:00-21:00 · 도보 약 494m",
       "tags": [
         "돈까스"
       ],
       "addedAt": "2026-11-06T04:18:58.061Z",
-      "updatedAt": "2026-12-01T19:26:46.350Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 3,
       "subcategory": "돈까스",
       "menu": [
@@ -1569,8 +1594,9 @@
       "hours": {
         "open": "11:00",
         "close": "21:00",
-        "breakStart": "15:00",
-        "breakEnd": "17:00"
+        "closedDays": [
+          "일"
+        ]
       },
       "walkMeters": 669,
       "location": {
@@ -2274,26 +2300,6 @@
       "walkFromMap": true
     },
     {
-      "slug": "미다재",
-      "name": "미다재",
-      "category": "한식",
-      "priceRange": "15,000원",
-      "notes": "시레기밥 15,000원. 그 이상은 예산 초과",
-      "tags": [],
-      "addedAt": "2026-11-06T04:18:50.983Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
-      "mentionCount": 2,
-      "menu": [
-        {
-          "name": "시레기밥",
-          "price": 15000
-        }
-      ],
-      "ratingCheckedAt": "2026-11-06T06:08:23.879Z",
-      "subcategory": "시래기밥",
-      "naverCheckedAt": "2026-12-20T08:25:45.727Z"
-    },
-    {
       "slug": "석문어-양재점",
       "name": "석문어 양재점",
       "area": "양재",
@@ -2585,13 +2591,13 @@
       "area": "양재",
       "category": "분식",
       "priceRange": "5,000~6,000원",
-      "notes": "쫄면 6,000 / 국물떡볶이 5,000 · 08:00-20:00 · 도보 약 289m",
+      "notes": "쫄면 6,000 / 국물떡볶이 5,000 · 도보 약 289m",
       "tags": [
         "김밥",
         "분식"
       ],
       "addedAt": "2026-11-06T04:20:20.060Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 2,
       "subcategory": "김밥·분식",
       "menu": [
@@ -2606,10 +2612,30 @@
       ],
       "hours": {
         "open": "08:00",
-        "close": "20:00"
+        "close": "20:00",
+        "closedDays": [
+          "일"
+        ],
+        "byDay": {
+          "토": {
+            "open": "08:00",
+            "close": "19:00"
+          }
+        }
       },
       "walkMeters": 289,
-      "naverCheckedAt": "2026-12-20T08:26:28.806Z"
+      "naverCheckedAt": "2026-12-24T06:07:20.305Z",
+      "naver": {
+        "placeId": "1084760532",
+        "url": "https://map.naver.com/p/entry/place/1084760532"
+      },
+      "naverReviews": 470,
+      "naverScore": 4.88,
+      "address": "서울 서초구 남부순환로356길 18-3 103호",
+      "location": {
+        "lat": 37.4840812,
+        "lng": 127.0378121
+      }
     },
     {
       "slug": "예당",
@@ -2620,10 +2646,11 @@
       "notes": "찐만두 10,000 / 감자전 15,000 · 11:00-22:00 · 도보 약 467m",
       "tags": [
         "만두",
-        "한식"
+        "한식",
+        "영업확인필요"
       ],
       "addedAt": "2026-11-06T04:20:36.920Z",
-      "updatedAt": "2026-11-18T10:16:06.386Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 2,
       "subcategory": "만두국·손만두전골",
       "menu": [
@@ -2835,22 +2862,53 @@
       "walkFromMap": true
     },
     {
-      "slug": "인덕원국수집",
-      "name": "인덕원국수집",
+      "slug": "인덕원비빔국수-양재직영점",
+      "name": "인덕원비빔국수 양재직영점",
       "category": "한식",
-      "notes": "수제비",
       "tags": [],
       "addedAt": "2026-11-06T04:18:50.984Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 2,
-      "subcategory": "국수",
+      "subcategory": "비빔국수",
       "menu": [
         {
-          "name": "수제비"
+          "name": "비빔국수",
+          "price": 10000
+        },
+        {
+          "name": "잔치국수",
+          "price": 9000
+        },
+        {
+          "name": "동치미(열무)국수",
+          "price": 9000
         }
       ],
       "ratingCheckedAt": "2026-11-06T06:08:18.824Z",
-      "naverCheckedAt": "2026-12-20T08:27:03.503Z"
+      "naverCheckedAt": "2026-12-24T06:07:20.305Z",
+      "legacySlugs": [
+        "인덕원국수집"
+      ],
+      "area": "양재",
+      "naver": {
+        "placeId": "1090964067",
+        "url": "https://map.naver.com/p/entry/place/1090964067"
+      },
+      "naverReviews": 2607,
+      "address": "서울 서초구 남부순환로 2656",
+      "location": {
+        "lat": 37.485222,
+        "lng": 127.0410552
+      },
+      "hours": {
+        "open": "11:00",
+        "close": "21:00",
+        "breakStart": "16:00",
+        "breakEnd": "17:00"
+      },
+      "priceRange": "9,000~10,000원",
+      "walkMeters": 560,
+      "walkFromMap": true
     },
     {
       "slug": "찌개집1979-양재역점",
@@ -3828,9 +3886,9 @@
         "낙지볶음",
         "한식"
       ],
-      "addedAt": "2026-11-24T12:34:45.155Z",
-      "updatedAt": "2026-11-24T12:34:45.155Z",
-      "mentionCount": 1,
+      "addedAt": "2026-11-06T04:18:50.983Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
+      "mentionCount": 3,
       "location": {
         "lat": 37.4850444817521,
         "lng": 127.039774734705
@@ -3856,7 +3914,10 @@
       "naverReviews": 1531,
       "naverScore": 4.76,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "legacySlugs": [
+        "미다재"
+      ]
     },
     {
       "slug": "미면정-양재칼국수-샤브샤브",
@@ -3870,7 +3931,7 @@
         "샤브샤브"
       ],
       "addedAt": "2026-11-06T04:20:22.792Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 1,
       "subcategory": "칼국수·샤브샤브",
       "menu": [
@@ -3887,7 +3948,10 @@
         "open": "11:00",
         "close": "21:00",
         "breakStart": "15:00",
-        "breakEnd": "16:50"
+        "breakEnd": "16:50",
+        "closedDays": [
+          "월"
+        ]
       },
       "walkMeters": 596,
       "location": {
@@ -4038,15 +4102,46 @@
       "walkFromMap": true
     },
     {
-      "slug": "부대옥",
-      "name": "부대옥",
+      "slug": "부대옥-양재역점",
+      "name": "부대옥 양재역점",
       "category": "한식",
       "tags": [],
       "addedAt": "2026-11-06T04:18:51.929Z",
-      "updatedAt": "2026-11-09T08:24:41.899Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 1,
       "ratingCheckedAt": "2026-11-06T06:08:24.856Z",
-      "naverCheckedAt": "2026-12-20T08:29:23.055Z"
+      "naverCheckedAt": "2026-12-20T08:29:23.055Z",
+      "legacySlugs": [
+        "부대옥"
+      ],
+      "area": "양재",
+      "subcategory": "부대찌개",
+      "address": "서울 서초구 남부순환로 2614 1층 101, 112호",
+      "location": {
+        "lat": 37.48447418374935,
+        "lng": 127.03667452153694
+      },
+      "hours": {
+        "open": "11:00",
+        "close": "20:30"
+      },
+      "menu": [
+        {
+          "name": "부대찌개",
+          "price": 10000
+        },
+        {
+          "name": "부대전골",
+          "price": 11000
+        },
+        {
+          "name": "옥(玉)불장 부대전골",
+          "price": 12000
+        }
+      ],
+      "priceRange": "10,000~12,000원",
+      "walkMeters": 178,
+      "walkFromMap": true
     },
     {
       "slug": "브라운돈까스-뱅뱅사거리점",
@@ -4725,10 +4820,11 @@
       "notes": "고등어구이 10,000",
       "tags": [
         "백반",
-        "생선구이"
+        "생선구이",
+        "영업확인필요"
       ],
       "addedAt": "2026-11-13T01:34:06.246Z",
-      "updatedAt": "2026-11-13T01:34:06.246Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 1,
       "address": "서울 강남구 남부순환로365길 17",
       "curated": {
@@ -4765,7 +4861,11 @@
         "url": "https://map.naver.com/p/entry/place/31535630"
       },
       "naverReviews": 143,
-      "walkMinutes": 9
+      "walkMinutes": 9,
+      "hours": {
+        "open": "11:00",
+        "close": "21:00"
+      }
     },
     {
       "slug": "연탄불생선구이",
@@ -4887,7 +4987,7 @@
         "막국수"
       ],
       "addedAt": "2026-11-13T01:52:20.322Z",
-      "updatedAt": "2026-11-13T01:52:20.322Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 1,
       "address": "서울 서초구 남부순환로358길 8 1층 영동족발 본점",
       "curated": {
@@ -4927,7 +5027,13 @@
         "close": "23:00",
         "closedDays": [
           "일"
-        ]
+        ],
+        "byDay": {
+          "토": {
+            "open": "11:30",
+            "close": "22:00"
+          }
+        }
       },
       "ratingCheckedAt": "2026-12-23T12:41:36.922Z",
       "place": {
@@ -5071,10 +5177,11 @@
       "notes": "닭칼국수 9,000 / 닭곰탕 8,000 · 10:00-21:00 · 도보 약 407m",
       "tags": [
         "닭칼국수",
-        "닭곰탕"
+        "닭곰탕",
+        "영업확인필요"
       ],
       "addedAt": "2026-11-06T04:20:32.045Z",
-      "updatedAt": "2026-11-09T08:25:51.900Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 1,
       "subcategory": "닭칼국수·닭곰탕",
       "menu": [
@@ -5089,7 +5196,10 @@
       ],
       "hours": {
         "open": "10:00",
-        "close": "21:00"
+        "close": "21:00",
+        "closedDays": [
+          "일"
+        ]
       },
       "walkMeters": 520,
       "location": {
@@ -5176,7 +5286,7 @@
         "경양식"
       ],
       "addedAt": "2026-11-25T04:31:47.000Z",
-      "updatedAt": "2026-11-25T04:51:05.188Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 1,
       "location": {
         "lat": 37.4898316677221,
@@ -5212,7 +5322,26 @@
         "closedDays": [
           "일"
         ]
-      }
+      },
+      "menu": [
+        {
+          "name": "돈까스(등심)",
+          "price": 12000
+        },
+        {
+          "name": "돼지함박가스",
+          "price": 13000
+        },
+        {
+          "name": "소함박가스",
+          "price": 14000
+        },
+        {
+          "name": "대장정식(돈가스&돼지함박&생선가스)",
+          "price": 14000
+        }
+      ],
+      "priceRange": "12,000~14,000원"
     },
     {
       "slug": "kakao-13293236",
@@ -5457,7 +5586,7 @@
         "소고기"
       ],
       "addedAt": "2026-11-13T01:52:20.322Z",
-      "updatedAt": "2026-11-13T01:52:20.322Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 1,
       "address": "서울 서초구 강남대로37길 24-7 호원빌딩 1,2층",
       "curated": {
@@ -5466,10 +5595,20 @@
       },
       "menu": [
         {
-          "name": "뭉티기 대 (250g)"
+          "name": "육회비빔밥 (점심)",
+          "price": 10000
         },
         {
-          "name": "모듬구이 1인분 150g"
+          "name": "뚝배기 등심덮밥 (점심)",
+          "price": 11000
+        },
+        {
+          "name": "뭉티기 대 (250g)",
+          "price": 55000
+        },
+        {
+          "name": "모듬구이 1인분 150g",
+          "price": 43000
         }
       ],
       "location": {
@@ -5494,7 +5633,8 @@
       },
       "naverCheckedAt": "2026-12-20T08:33:15.654Z",
       "naverReviews": 724,
-      "walkMinutes": 6
+      "walkMinutes": 6,
+      "priceRange": "10,000~55,000원"
     },
     {
       "slug": "장꼬방묵은김치찌개전문",
@@ -5975,7 +6115,7 @@
       "subcategory": "감자탕",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 강남구 도곡로13길 19",
       "location": {
@@ -6026,7 +6166,14 @@
           "name": "오리한방 백숙",
           "price": 45000
         }
-      ]
+      ],
+      "hours": {
+        "open": "08:00",
+        "close": "23:00",
+        "closedDays": [
+          "일"
+        ]
+      }
     },
     {
       "slug": "kakao-1212385345",
@@ -6036,7 +6183,7 @@
       "subcategory": "곱창",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:32.761Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 남부순환로347길 59",
       "location": {
@@ -6075,8 +6222,29 @@
         "close": "23:00",
         "closedDays": [
           "일"
-        ]
-      }
+        ],
+        "byDay": {
+          "토": {
+            "open": "17:00",
+            "close": "22:00"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "야채곱창",
+          "price": 15000
+        },
+        {
+          "name": "알곱창",
+          "price": 15000
+        },
+        {
+          "name": "소금막창",
+          "price": 15000
+        }
+      ],
+      "priceRange": "15,000원"
     },
     {
       "slug": "고려향",
@@ -6280,7 +6448,7 @@
         "포장추천"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 85 · https://www.jmtguri.com/?lat=37.485717&lng=127.034599&place=1900928923&zoom=16",
       "location": {
@@ -6301,10 +6469,24 @@
       },
       "menu": [
         {
-          "name": "그릭요거트"
+          "name": "그릴드머쉬룸파니니",
+          "price": 11900
         },
         {
-          "name": "샐러드"
+          "name": "그릭바질파스타샐러드",
+          "price": 12500
+        },
+        {
+          "name": "그릭연어샌드위치",
+          "price": 8900
+        },
+        {
+          "name": "치킨베리샌드위치",
+          "price": 7900
+        },
+        {
+          "name": "DIY 골라먹는 그릭요거트",
+          "price": 4500
         }
       ],
       "ratingCheckedAt": "2026-12-23T12:42:01.964Z",
@@ -6329,7 +6511,8 @@
         ]
       },
       "walkMinutes": 3,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "4,500~12,500원"
     },
     {
       "slug": "김밥천국-양재점",
@@ -6337,13 +6520,12 @@
       "area": "양재",
       "category": "분식",
       "subcategory": "김밥",
-      "notes": "시간 부족할 때 대안 · 메뉴·영업 확인 · 방문 전 영업·메뉴 확인 필요",
+      "notes": "시간 부족할 때 대안",
       "tags": [
-        "김밥",
-        "영업확인필요"
+        "김밥"
       ],
       "addedAt": "2026-11-16T01:31:39.000Z",
-      "updatedAt": "2026-11-16T01:31:39.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로 221 1층 114호",
       "curated": {
@@ -6371,14 +6553,24 @@
       "naverScore": 4.02,
       "menu": [
         {
-          "name": "시간 부족할 때 대안"
+          "name": "야채김밥",
+          "price": 4500
+        },
+        {
+          "name": "참치김밥",
+          "price": 5000
+        },
+        {
+          "name": "라면",
+          "price": 5500
         }
       ],
       "hours": {
         "open": "06:00",
         "close": "22:00"
       },
-      "walkMinutes": 5
+      "walkMinutes": 5,
+      "priceRange": "4,500~5,500원"
     },
     {
       "slug": "kakao-16992549",
@@ -6388,7 +6580,7 @@
       "category": "카페·디저트",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 서초구 효령로 403",
       "location": {
@@ -6424,7 +6616,23 @@
       "hours": {
         "open": "08:00",
         "close": "22:30"
-      }
+      },
+      "menu": [
+        {
+          "name": "아메리카노",
+          "price": 4500
+        },
+        {
+          "name": "카페라떼",
+          "price": 5200
+        },
+        {
+          "name": "에스프레소",
+          "price": 3800
+        }
+      ],
+      "priceRange": "3,800~5,200원",
+      "notes": "음료 가격 기준입니다. 빵은 변동가입니다."
     },
     {
       "slug": "kakao-14503487",
@@ -6434,7 +6642,7 @@
       "subcategory": "치킨",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로 243",
       "location": {
@@ -6485,7 +6693,11 @@
           "name": "빠삭커리네순살치킨",
           "price": 23000
         }
-      ]
+      ],
+      "hours": {
+        "open": "15:00",
+        "close": "00:50"
+      }
     },
     {
       "slug": "깐부치킨-양재역점-점심뷔페",
@@ -6500,7 +6712,7 @@
         "가성비"
       ],
       "addedAt": "2026-11-06T09:00:00.000Z",
-      "updatedAt": "2026-11-06T09:00:00.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로 243 1층",
       "curated": {
@@ -6519,7 +6731,13 @@
       "walkMeters": 195,
       "walkFromMap": true,
       "naverCheckedAt": "2026-12-20T08:35:36.291Z",
-      "walkMinutes": 4
+      "walkMinutes": 4,
+      "menu": [
+        {
+          "name": "점심 한식뷔페 (1인)",
+          "price": 9900
+        }
+      ]
     },
     {
       "slug": "kakao-17382395",
@@ -6529,7 +6747,7 @@
       "category": "양식",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:30.288Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 강남구 양재천로 167",
       "location": {
@@ -6549,7 +6767,45 @@
       "walkMeters": 822,
       "walkMinutes": 10,
       "ratingCheckedAt": "2026-12-23T12:42:21.748Z",
-      "naverCheckedAt": "2026-12-19T08:02:32.938Z"
+      "naverCheckedAt": "2026-12-24T06:07:20.305Z",
+      "naver": {
+        "placeId": "21407004",
+        "url": "https://map.naver.com/p/entry/place/21407004",
+        "verifiedName": "cuisson82"
+      },
+      "naverReviews": 861,
+      "hours": {
+        "open": "11:50",
+        "close": "22:00",
+        "breakStart": "15:00",
+        "breakEnd": "18:00",
+        "closedDays": [
+          "월"
+        ],
+        "byDay": {
+          "일": {
+            "open": "11:50",
+            "close": "21:30",
+            "breakStart": "15:00",
+            "breakEnd": "18:00"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "랍스터 라비올리",
+          "price": 35000
+        },
+        {
+          "name": "리조또",
+          "price": 32000
+        },
+        {
+          "name": "문어 오일 파스타",
+          "price": 33000
+        }
+      ],
+      "priceRange": "32,000~35,000원"
     },
     {
       "slug": "kakao-1725027508",
@@ -6559,7 +6815,7 @@
       "subcategory": "치킨",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 강남구 역삼로20길 22",
       "location": {
@@ -6595,8 +6851,36 @@
       "naverReviews": 22,
       "hours": {
         "open": "15:00",
-        "close": "00:30"
-      }
+        "close": "00:30",
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "00:30"
+          },
+          "일": {
+            "open": "11:00",
+            "close": "00:30"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "엄청 큰 후라이드",
+          "price": 20000,
+          "priceBasis": "order"
+        },
+        {
+          "name": "노랑 3종 치킨",
+          "price": 23000,
+          "priceBasis": "order"
+        },
+        {
+          "name": "일싸한 마늘 치킨",
+          "price": 23000,
+          "priceBasis": "order"
+        }
+      ],
+      "priceRange": "20,000~23,000원 (주문 단위)"
     },
     {
       "slug": "naver-1987901281",
@@ -6666,7 +6950,7 @@
         "주차가능"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 78 · https://www.jmtguri.com/?lat=37.487308&lng=127.03493&place=26785216&zoom=16",
       "location": {
@@ -6687,10 +6971,11 @@
       },
       "menu": [
         {
-          "name": "사케"
+          "name": "디너 오마카세",
+          "price": 73000
         },
         {
-          "name": "오마카세"
+          "name": "사케"
         }
       ],
       "ratingCheckedAt": "2026-12-23T12:42:24.105Z",
@@ -6701,9 +6986,28 @@
         "url": "https://place.map.kakao.com/26785216",
         "fetchedAt": "2026-12-23T12:42:24.105Z"
       },
-      "naverCheckedAt": "2026-12-23T12:42:28.529Z",
+      "naverCheckedAt": "2026-12-24T06:07:20.305Z",
       "walkMinutes": 7,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "naver": {
+        "placeId": "36538658",
+        "url": "https://map.naver.com/p/entry/place/36538658"
+      },
+      "naverReviews": 259,
+      "hours": {
+        "open": "17:30",
+        "close": "24:00",
+        "closedDays": [
+          "일"
+        ],
+        "byDay": {
+          "토": {
+            "open": "17:00",
+            "close": "23:30"
+          }
+        }
+      },
+      "priceRange": "73,000원"
     },
     {
       "slug": "더대박칼국수",
@@ -6716,7 +7020,7 @@
         "칼국수"
       ],
       "addedAt": "2026-11-16T01:31:39.000Z",
-      "updatedAt": "2026-11-16T01:31:39.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 바우뫼로 188",
       "curated": {
@@ -6725,12 +7029,32 @@
       },
       "menu": [
         {
-          "name": "바지락칼국수"
+          "name": "바지락칼국수",
+          "price": 11000
+        },
+        {
+          "name": "들깨칼국수",
+          "price": 10000
+        },
+        {
+          "name": "손칼국수",
+          "price": 9000
         }
       ],
       "hours": {
-        "open": "10:00",
-        "close": "21:00"
+        "open": "09:30",
+        "close": "20:30",
+        "breakStart": "16:00",
+        "breakEnd": "17:00",
+        "closedDays": [
+          "토"
+        ],
+        "byDay": {
+          "일": {
+            "open": "10:00",
+            "close": "20:30"
+          }
+        }
       },
       "location": {
         "lat": 37.478962415123,
@@ -6758,7 +7082,8 @@
       },
       "naverReviews": 273,
       "walkMinutes": 17,
-      "naverScore": 4.79
+      "naverScore": 4.79,
+      "priceRange": "9,000~11,000원"
     },
     {
       "slug": "naver-2030628967",
@@ -7150,7 +7475,7 @@
       "subcategory": "이탈리아식, 파스타",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 강남구 강남대로62길 18",
       "location": {
@@ -7178,7 +7503,37 @@
         "url": "http://place.map.kakao.com/26573079",
         "fetchedAt": "2026-12-19T08:03:05.346Z"
       },
-      "naverCheckedAt": "2026-12-19T08:03:09.716Z"
+      "naverCheckedAt": "2026-12-24T06:07:20.305Z",
+      "naver": {
+        "placeId": "36324600",
+        "url": "https://map.naver.com/p/entry/place/36324600",
+        "verifiedName": "라망드쉐프"
+      },
+      "naverReviews": 485,
+      "hours": {
+        "open": "17:30",
+        "close": "23:30",
+        "closedDays": [
+          "일"
+        ],
+        "byDay": {
+          "토": {
+            "open": "17:30",
+            "close": "23:00"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "라망드 코스요리 1",
+          "price": 78000
+        },
+        {
+          "name": "라망드쉐프 코스요리 2",
+          "price": 98000
+        }
+      ],
+      "priceRange": "78,000~98,000원"
     },
     {
       "slug": "로마옥-도곡",
@@ -7251,7 +7606,7 @@
       "subcategory": "프랑스식",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 강남구 양재천로 179",
       "location": {
@@ -7284,7 +7639,22 @@
         "close": "22:00",
         "breakStart": "15:00",
         "breakEnd": "18:00"
-      }
+      },
+      "menu": [
+        {
+          "name": "점심코스/단품선택가능",
+          "price": 39000
+        },
+        {
+          "name": "디너코스/단품 선택가능",
+          "price": 59000
+        },
+        {
+          "name": "비프웰링턴 (하루전예약 필수)",
+          "price": 68000
+        }
+      ],
+      "priceRange": "39,000~68,000원"
     },
     {
       "slug": "naver-19882458",
@@ -7352,7 +7722,7 @@
         "혼밥"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 98 · https://www.jmtguri.com/?lat=37.483201&lng=127.03838&place=2024702746&zoom=16",
       "location": {
@@ -7373,10 +7743,20 @@
       },
       "menu": [
         {
-          "name": "만두전골"
+          "name": "만두국",
+          "price": 8000
         },
         {
-          "name": "튀김만두"
+          "name": "칼만두국",
+          "price": 8000
+        },
+        {
+          "name": "튀김만두",
+          "price": 6000
+        },
+        {
+          "name": "만두전골",
+          "price": 9000
         },
         {
           "name": "군만두"
@@ -7407,7 +7787,8 @@
         ]
       },
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "6,000~9,000원"
     },
     {
       "slug": "kakao-7877343",
@@ -7423,7 +7804,7 @@
         "주차가능"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 80 · https://www.jmtguri.com/?lat=37.483483&lng=127.036099&place=7877343&zoom=16",
       "location": {
@@ -7444,10 +7825,19 @@
       },
       "menu": [
         {
-          "name": "메기불고기"
+          "name": "메기매운탕 소",
+          "price": 40000,
+          "priceBasis": "order"
         },
         {
-          "name": "메기매운탕"
+          "name": "메기매운탕 대",
+          "price": 68000,
+          "priceBasis": "order"
+        },
+        {
+          "name": "메기불고기 소",
+          "price": 52000,
+          "priceBasis": "order"
         },
         {
           "name": "수제비"
@@ -7473,7 +7863,8 @@
         "close": "23:00"
       },
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "40,000~68,000원 (주문 단위)"
     },
     {
       "slug": "멘츠루-양재점",
@@ -7553,7 +7944,7 @@
         "코스요리"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 93 · https://www.jmtguri.com/?lat=37.484409&lng=127.038791&place=2050715157&zoom=16",
       "location": {
@@ -7574,7 +7965,12 @@
       },
       "menu": [
         {
-          "name": "JMTguri 데이터 판정"
+          "name": "맡김차림 (점심)",
+          "price": 50000
+        },
+        {
+          "name": "알아차림",
+          "price": 80000
         }
       ],
       "ratingCheckedAt": "2026-12-23T12:42:52.938Z",
@@ -7598,7 +7994,8 @@
         "breakEnd": "17:30"
       },
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "50,000~80,000원"
     },
     {
       "slug": "미몽-양재역점",
@@ -7649,9 +8046,11 @@
       "area": "강남구",
       "district": "강남구",
       "subcategory": "짬뽕",
-      "tags": [],
+      "tags": [
+        "영업확인필요"
+      ],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-19T01:38:49.951Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 강남구 도곡로1길 14",
       "location": {
@@ -7665,32 +8064,11 @@
       "curated": {
         "by": "eatmyseoul"
       },
-      "place": {
-        "kakaoId": "2069139051",
-        "kakaoUrl": "http://place.map.kakao.com/2069139051"
-      },
-      "naver": {
-        "placeId": "1780112044",
-        "url": "https://m.place.naver.com/restaurant/1780112044/home"
-      },
       "walkMeters": 733,
       "walkMinutes": 9,
       "category": "중식",
-      "ratingCheckedAt": "2026-11-19T14:45:54.697Z",
-      "rating": {
-        "score": 3.7,
-        "count": 3,
-        "source": "kakao",
-        "url": "http://place.map.kakao.com/2069139051",
-        "fetchedAt": "2026-11-19T14:45:54.697Z"
-      },
-      "naverCheckedAt": "2026-11-19T14:45:59.089Z",
-      "hours": {
-        "open": "10:30",
-        "close": "21:30"
-      },
-      "naverReviews": 986,
-      "naverScore": 4.65
+      "availability": "unconfirmed",
+      "notes": "연결된 지도에서 다른 매장이 확인되어 영업 여부와 가격을 재확인 중입니다."
     },
     {
       "slug": "백소정-도곡매봉점",
@@ -7765,7 +8143,7 @@
       "district": "강남구",
       "tags": [],
       "addedAt": "2026-11-19T00:40:54.417Z",
-      "updatedAt": "2026-11-19T00:40:54.417Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 강남구 도곡로 112",
       "location": {
@@ -7804,9 +8182,38 @@
         "open": "11:00",
         "close": "21:00",
         "breakStart": "15:00",
-        "breakEnd": "16:30"
+        "breakEnd": "16:30",
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "21:00"
+          },
+          "일": {
+            "open": "11:00",
+            "close": "21:00"
+          }
+        }
       },
-      "category": "한식"
+      "category": "한식",
+      "menu": [
+        {
+          "name": "100% 국내산 들기름 막국수",
+          "price": 13000
+        },
+        {
+          "name": "100%국내산 참기름 막국수",
+          "price": 14000
+        },
+        {
+          "name": "들기름막국수&소고기 육전",
+          "price": 14000
+        },
+        {
+          "name": "참기름 막국수&소고기 육전",
+          "price": 15000
+        }
+      ],
+      "priceRange": "13,000~15,000원"
     },
     {
       "slug": "버거킹-양재점",
@@ -7879,12 +8286,10 @@
       "area": "양재",
       "category": "한식",
       "subcategory": "회",
-      "notes": "환승주차장 인근 회·탕 후보 · 점심 메뉴·영업 재확인 · 방문 전 영업·메뉴 확인 필요",
-      "tags": [
-        "영업확인필요"
-      ],
+      "notes": "환승주차장 인근",
+      "tags": [],
       "addedAt": "2026-11-16T01:31:39.000Z",
-      "updatedAt": "2026-11-16T01:31:39.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로 224 지하1층",
       "curated": {
@@ -7918,16 +8323,44 @@
       "naverReviews": 92,
       "menu": [
         {
-          "name": "환승주차장 인근 회·탕 후보"
+          "name": "회덮밥",
+          "price": 13000
+        },
+        {
+          "name": "생대구",
+          "price": 20000
+        },
+        {
+          "name": "고등어구이",
+          "price": 13000
+        },
+        {
+          "name": "물회",
+          "price": 20000
         }
       ],
       "hours": {
         "open": "11:30",
         "close": "22:00",
         "breakStart": "14:30",
-        "breakEnd": "16:30"
+        "breakEnd": "16:30",
+        "byDay": {
+          "토": {
+            "open": "11:30",
+            "close": "21:30",
+            "breakStart": "14:30",
+            "breakEnd": "16:30"
+          },
+          "일": {
+            "open": "11:30",
+            "close": "21:30",
+            "breakStart": "14:30",
+            "breakEnd": "16:30"
+          }
+        }
       },
-      "walkMinutes": 4
+      "walkMinutes": 4,
+      "priceRange": "13,000~20,000원"
     },
     {
       "slug": "naver-1262599736",
@@ -7938,22 +8371,36 @@
       "subcategory": "양식",
       "tags": [],
       "addedAt": "2026-11-18T12:13:55.598Z",
-      "updatedAt": "2026-11-18T12:13:55.598Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 강남구 논현로63길 69 1층",
       "menu": [
         {
-          "name": "디너 메뉴"
+          "name": "런치코스",
+          "price": 19000
         },
         {
-          "name": "런치메뉴"
+          "name": "베이직 코스",
+          "price": 69000
+        },
+        {
+          "name": "프리미어 코스",
+          "price": 99000
         }
       ],
       "hours": {
         "open": "11:30",
         "close": "22:00",
         "breakStart": "14:30",
-        "breakEnd": "17:00"
+        "breakEnd": "17:00",
+        "byDay": {
+          "월": {
+            "open": "11:30",
+            "close": "22:00",
+            "breakStart": "14:30",
+            "breakEnd": "17:30"
+          }
+        }
       },
       "location": {
         "lat": 37.4911907203256,
@@ -7983,7 +8430,8 @@
         "url": "https://place.map.kakao.com/1101448385",
         "fetchedAt": "2026-12-19T08:03:41.409Z"
       },
-      "naverCheckedAt": "2026-12-19T08:03:45.839Z"
+      "naverCheckedAt": "2026-12-19T08:03:45.839Z",
+      "priceRange": "19,000~99,000원"
     },
     {
       "slug": "산들해-양재점",
@@ -8321,7 +8769,7 @@
       "subcategory": "육회",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 강남구 강남대로62길 13",
       "location": {
@@ -8363,8 +8811,31 @@
         "breakEnd": "16:30",
         "closedDays": [
           "일"
-        ]
-      }
+        ],
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "21:00",
+            "breakStart": "14:30",
+            "breakEnd": "16:30"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "영천식육회비빔밥 + 미니한우무국",
+          "price": 13000
+        },
+        {
+          "name": "함평식육회비빔밥 + 미니한우무국",
+          "price": 13000
+        },
+        {
+          "name": "한우우거지국밥",
+          "price": 10000
+        }
+      ],
+      "priceRange": "10,000~13,000원"
     },
     {
       "slug": "naver-1429930181",
@@ -8441,13 +8912,11 @@
       "area": "양재",
       "category": "한식",
       "subcategory": "순대국",
-      "notes": "정성순대와 같은 건물권 비교 후보 · 메뉴·영업 확인 · 방문 전 영업·메뉴 확인 필요",
       "tags": [
-        "순대",
-        "영업확인필요"
+        "순대"
       ],
       "addedAt": "2026-11-16T01:31:39.000Z",
-      "updatedAt": "2026-11-16T01:31:39.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 남부순환로350길 11 1층",
       "curated": {
@@ -8482,7 +8951,20 @@
       "naverScore": 4.9,
       "menu": [
         {
-          "name": "정성순대와 같은 건물권 비교 후보"
+          "name": "(점심특선) 순대국",
+          "price": 8900
+        },
+        {
+          "name": "순대국",
+          "price": 10000
+        },
+        {
+          "name": "곱창순대국",
+          "price": 10000
+        },
+        {
+          "name": "얼큰순대국",
+          "price": 11000
         }
       ],
       "hours": {
@@ -8494,7 +8976,8 @@
           "일"
         ]
       },
-      "walkMinutes": 4
+      "walkMinutes": 4,
+      "priceRange": "8,900~11,000원"
     },
     {
       "slug": "kakao-2144615451",
@@ -8504,7 +8987,7 @@
       "subcategory": "한식(어패류), 굴비, 게장, 한식(일반한식), 한정식",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 서초구 서운로 11",
       "location": {
@@ -8543,8 +9026,33 @@
         "open": "11:00",
         "close": "22:00",
         "breakStart": "15:00",
-        "breakEnd": "17:00"
-      }
+        "breakEnd": "17:00",
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "21:00",
+            "breakStart": "15:00",
+            "breakEnd": "16:30"
+          },
+          "일": {
+            "open": "11:00",
+            "close": "21:00",
+            "breakStart": "15:00",
+            "breakEnd": "16:30"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "보리굴비 한상차림(주중점심)",
+          "price": 39000
+        },
+        {
+          "name": "보리굴비 식사",
+          "price": 35000
+        }
+      ],
+      "priceRange": "35,000~39,000원"
     },
     {
       "slug": "신선설농탕-도곡점",
@@ -8944,7 +9452,7 @@
       "notes": "일 휴무",
       "tags": [],
       "addedAt": "2026-11-18T12:13:55.598Z",
-      "updatedAt": "2026-11-19T00:40:56.314Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 남부순환로350길 25 가화빌딩 1층 양재닭집",
       "menu": [
@@ -8970,11 +9478,17 @@
         "close": "23:00",
         "closedDays": [
           "일"
-        ]
+        ],
+        "byDay": {
+          "토": {
+            "open": "15:00",
+            "close": "22:00"
+          }
+        }
       },
       "location": {
-        "lat": 37.4844372,
-        "lng": 127.0378751
+        "lat": 37.4837319610904,
+        "lng": 127.03619892075255
       },
       "naver": {
         "placeId": "35136252",
@@ -8996,10 +9510,10 @@
         "Sikr",
         "맛준 맛집"
       ],
-      "walkMeters": 144,
-      "walkMinutes": 2,
+      "walkMeters": 182,
       "ratingCheckedAt": "2026-12-19T08:04:35.438Z",
-      "naverCheckedAt": "2026-12-19T08:04:39.868Z"
+      "naverCheckedAt": "2026-12-19T08:04:39.868Z",
+      "walkFromMap": true
     },
     {
       "slug": "양재카츠",
@@ -9072,7 +9586,7 @@
         "주차가능"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 76 · https://www.jmtguri.com/?lat=37.48401&lng=127.035118&place=227026753&zoom=16",
       "location": {
@@ -9093,7 +9607,19 @@
       },
       "menu": [
         {
-          "name": "옛날통닭"
+          "name": "옛날 통닭",
+          "price": 26000,
+          "priceBasis": "order"
+        },
+        {
+          "name": "후라이드 치킨",
+          "price": 22000,
+          "priceBasis": "order"
+        },
+        {
+          "name": "청양크리스피 치킨",
+          "price": 22000,
+          "priceBasis": "order"
         }
       ],
       "ratingCheckedAt": "2026-12-23T12:43:10.447Z",
@@ -9112,10 +9638,21 @@
       "naverReviews": 441,
       "hours": {
         "open": "15:00",
-        "close": "02:00"
+        "close": "02:00",
+        "byDay": {
+          "토": {
+            "open": "13:00",
+            "close": "24:00"
+          },
+          "일": {
+            "open": "13:00",
+            "close": "24:00"
+          }
+        }
       },
       "walkMinutes": 4,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "22,000~26,000원 (주문 단위)"
     },
     {
       "slug": "kakao-11957716",
@@ -9125,7 +9662,7 @@
       "subcategory": "이탈리아식",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 강남구 논현로28길 42",
       "location": {
@@ -9168,7 +9705,22 @@
         "closedDays": [
           "일"
         ]
-      }
+      },
+      "menu": [
+        {
+          "name": "한우 라구 파파르델레",
+          "price": 36000
+        },
+        {
+          "name": "새우 마늘 크림 스파게티",
+          "price": 35000
+        },
+        {
+          "name": "해산물 오일 파스타",
+          "price": 37000
+        }
+      ],
+      "priceRange": "35,000~37,000원"
     },
     {
       "slug": "오선채",
@@ -9295,12 +9847,10 @@
       "name": "용짜장",
       "area": "양재",
       "category": "중식",
-      "notes": "간짜장 후보·가까운 점심 · 메뉴·영업 확인 · 방문 전 영업·메뉴 확인 필요",
-      "tags": [
-        "영업확인필요"
-      ],
+      "notes": "가까운 점심",
+      "tags": [],
       "addedAt": "2026-11-16T01:31:39.000Z",
-      "updatedAt": "2026-11-16T01:31:39.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로 221 1층",
       "curated": {
@@ -9334,11 +9884,25 @@
       "naverReviews": 338,
       "menu": [
         {
-          "name": "간짜장 후보·가까운 점심"
+          "name": "옛날짜장",
+          "price": 8000
+        },
+        {
+          "name": "해물짬뽕",
+          "price": 9000
+        },
+        {
+          "name": "간짜장",
+          "price": 9000
         }
       ],
       "walkMinutes": 5,
-      "naverScore": 4.08
+      "naverScore": 4.08,
+      "hours": {
+        "open": "09:00",
+        "close": "21:00"
+      },
+      "priceRange": "8,000~9,000원"
     },
     {
       "slug": "kakao-1781842732",
@@ -9351,7 +9915,7 @@
         "포장추천"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 77 · https://www.jmtguri.com/?lat=37.486126&lng=127.031429&place=1781842732&zoom=16",
       "location": {
@@ -9372,7 +9936,20 @@
       },
       "menu": [
         {
-          "name": "참치회"
+          "name": "점심)정식",
+          "price": 27000
+        },
+        {
+          "name": "점심)특정식",
+          "price": 35000
+        },
+        {
+          "name": "참치초밥(12p)",
+          "price": 25000
+        },
+        {
+          "name": "참치회",
+          "price": 42000
         },
         {
           "name": "회덮밥"
@@ -9400,10 +9977,17 @@
         "close": "21:50",
         "closedDays": [
           "일"
-        ]
+        ],
+        "byDay": {
+          "토": {
+            "open": "16:00",
+            "close": "21:00"
+          }
+        }
       },
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "25,000~42,000원"
     },
     {
       "slug": "kakao-965790489",
@@ -9413,7 +9997,7 @@
       "subcategory": "이탈리아식, 파스타",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:28.640Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 강남구 논현로26길 8",
       "location": {
@@ -9451,8 +10035,37 @@
         "open": "11:30",
         "close": "22:00",
         "breakStart": "14:30",
-        "breakEnd": "18:00"
-      }
+        "breakEnd": "18:00",
+        "byDay": {
+          "토": {
+            "open": "11:30",
+            "close": "22:00",
+            "breakStart": "15:00",
+            "breakEnd": "18:00"
+          },
+          "일": {
+            "open": "11:30",
+            "close": "22:00",
+            "breakStart": "15:00",
+            "breakEnd": "18:00"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "가지 라자냐",
+          "price": 22000
+        },
+        {
+          "name": "시즈널 샐러드",
+          "price": 22000
+        },
+        {
+          "name": "방어 까르파치오",
+          "price": 28000
+        }
+      ],
+      "priceRange": "22,000~28,000원"
     },
     {
       "slug": "kakao-1125532774",
@@ -9462,7 +10075,7 @@
       "subcategory": "곱창",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:32.407Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 강남구 도곡로7길 7",
       "location": {
@@ -9500,7 +10113,22 @@
       "hours": {
         "open": "17:00",
         "close": "24:00"
-      }
+      },
+      "menu": [
+        {
+          "name": "소곱창 구이",
+          "price": 19900
+        },
+        {
+          "name": "특양구이",
+          "price": 20900
+        },
+        {
+          "name": "차돌박이",
+          "price": 17900
+        }
+      ],
+      "priceRange": "17,900~20,900원"
     },
     {
       "slug": "naver-1672141709",
@@ -9577,7 +10205,7 @@
       "subcategory": "기타, 비건, 채소요리",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 강남구 논현로28길 47",
       "location": {
@@ -9619,8 +10247,37 @@
         "breakEnd": "17:30",
         "closedDays": [
           "월"
-        ]
-      }
+        ],
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "21:00",
+            "breakStart": "15:00",
+            "breakEnd": "17:00"
+          },
+          "일": {
+            "open": "11:00",
+            "close": "21:00",
+            "breakStart": "15:00",
+            "breakEnd": "17:00"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "칙피&서리태 후무스 아일랜드(VG)",
+          "price": 17000
+        },
+        {
+          "name": "홈메이드 당근라페 치킨 가든샐러드",
+          "price": 18500
+        },
+        {
+          "name": "시트러스 비트 퀴노아 렌틸 샐러드",
+          "price": 18500
+        }
+      ],
+      "priceRange": "17,000~18,500원"
     },
     {
       "slug": "kakao-322986802",
@@ -9634,7 +10291,7 @@
         "리필가능"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 83 · https://www.jmtguri.com/?lat=37.485398&lng=127.034781&place=322986802&zoom=16",
       "location": {
@@ -9655,13 +10312,23 @@
       },
       "menu": [
         {
-          "name": "양갈비"
+          "name": "양등심꼬치 250g",
+          "price": 23000
+        },
+        {
+          "name": "양갈비 250g",
+          "price": 26000
+        },
+        {
+          "name": "양왕꼬치 250g",
+          "price": 18000
+        },
+        {
+          "name": "가지요리",
+          "price": 20000
         },
         {
           "name": "양꼬치"
-        },
-        {
-          "name": "가지요리"
         }
       ],
       "ratingCheckedAt": "2026-12-23T12:43:35.050Z",
@@ -9683,7 +10350,8 @@
         "close": "23:30"
       },
       "walkMinutes": 2,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "18,000~26,000원"
     },
     {
       "slug": "kakao-895068966",
@@ -9693,7 +10361,7 @@
       "subcategory": "프랑스식",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 강남구 논현로57길 38",
       "location": {
@@ -9732,7 +10400,19 @@
         "close": "22:00",
         "breakStart": "15:00",
         "breakEnd": "17:30"
-      }
+      },
+      "menu": [
+        {
+          "name": "런치 코스(1인)",
+          "price": 80000
+        },
+        {
+          "name": "디너 코스(1인)",
+          "price": 150000
+        }
+      ],
+      "priceRange": "80,000~150,000원",
+      "notes": "카카오맵 1인 코스 기준입니다. 예약 전 가격을 확인하세요."
     },
     {
       "slug": "kakao-1141880063",
@@ -9742,7 +10422,7 @@
       "subcategory": "한식주점, 한식(어패류), 해물",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울특별시 서초구 남부순환로356길 18-5",
       "location": {
@@ -9782,7 +10462,22 @@
         "closedDays": [
           "일"
         ]
-      }
+      },
+      "menu": [
+        {
+          "name": "A코스 & 혼술코스",
+          "price": 35000
+        },
+        {
+          "name": "B코스",
+          "price": 50000
+        },
+        {
+          "name": "C코스",
+          "price": 70000
+        }
+      ],
+      "priceRange": "35,000~70,000원"
     },
     {
       "slug": "장모사랑",
@@ -9790,12 +10485,13 @@
       "area": "양재",
       "category": "한식",
       "subcategory": "한정식",
-      "notes": "업무 식사·제철 한식, 단품 여부 확인 · 점심 메뉴 재확인",
+      "notes": "기존 메뉴판에는 점심특선 오전 11시부터 오후 3시까지로 표기되어 있습니다. 현재 영업시간은 매장에 확인하세요.",
       "tags": [
-        "한정식"
+        "한정식",
+        "영업확인필요"
       ],
       "addedAt": "2026-11-16T01:31:39.000Z",
-      "updatedAt": "2026-11-16T01:31:39.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 남부순환로350길 36",
       "curated": {
@@ -9804,7 +10500,16 @@
       },
       "menu": [
         {
-          "name": "한정식/식사(메뉴확인)"
+          "name": "장모 한정식[C]",
+          "price": 40000
+        },
+        {
+          "name": "장모 한정식[B]",
+          "price": 50000
+        },
+        {
+          "name": "삼합",
+          "price": 58000
         }
       ],
       "location": {
@@ -9832,7 +10537,8 @@
         "url": "https://map.naver.com/p/entry/place/1144486302"
       },
       "naverReviews": 91,
-      "walkMinutes": 6
+      "walkMinutes": 6,
+      "priceRange": "40,000~58,000원"
     },
     {
       "slug": "naver-31600260",
@@ -9973,7 +10679,7 @@
       "subcategory": "국밥",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-19T01:39:04.709Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로 321",
       "location": {
@@ -9992,8 +10698,8 @@
         "kakaoUrl": "http://place.map.kakao.com/176494232"
       },
       "naver": {
-        "placeId": "2094934063",
-        "url": "https://m.place.naver.com/restaurant/2094934063/home"
+        "placeId": "38704938",
+        "url": "https://map.naver.com/p/entry/place/38704938"
       },
       "walkMeters": 916,
       "walkMinutes": 11,
@@ -10006,14 +10712,32 @@
         "url": "http://place.map.kakao.com/176494232",
         "fetchedAt": "2026-12-19T08:07:06.313Z"
       },
-      "naverCheckedAt": "2026-12-19T08:07:10.397Z",
+      "naverCheckedAt": "2026-12-24T06:07:20.305Z",
       "hours": {
-        "open": "11:00",
-        "close": "21:00",
-        "breakStart": "15:00",
-        "breakEnd": "17:00"
+        "open": "06:00",
+        "close": "22:30"
       },
-      "naverReviews": 744
+      "naverReviews": 711,
+      "naverScore": 4.2,
+      "menu": [
+        {
+          "name": "콩나물국밥",
+          "price": 8500
+        },
+        {
+          "name": "수제순대국",
+          "price": 10000
+        },
+        {
+          "name": "콩나물제육덮밥",
+          "price": 10000
+        },
+        {
+          "name": "수제돈까스",
+          "price": 11000
+        }
+      ],
+      "priceRange": "8,500~11,000원"
     },
     {
       "slug": "정성순대-양재역점",
@@ -10086,7 +10810,7 @@
         "가성비"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 81 · https://www.jmtguri.com/?lat=37.483549&lng=127.037916&place=1539389679&zoom=16",
       "location": {
@@ -10107,7 +10831,16 @@
       },
       "menu": [
         {
-          "name": "감자채전"
+          "name": "매콤낙지비빔밥(점심)",
+          "price": 10000
+        },
+        {
+          "name": "제육생채비빔밥(점심)",
+          "price": 9000
+        },
+        {
+          "name": "치즈감자채전",
+          "price": 21000
         },
         {
           "name": "파전"
@@ -10135,10 +10868,21 @@
         "open": "11:30",
         "close": "24:00",
         "breakStart": "14:00",
-        "breakEnd": "16:00"
+        "breakEnd": "16:00",
+        "byDay": {
+          "토": {
+            "open": "16:00",
+            "close": "24:00"
+          },
+          "일": {
+            "open": "16:00",
+            "close": "24:00"
+          }
+        }
       },
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "9,000~21,000원"
     },
     {
       "slug": "naver-1184011870",
@@ -10279,7 +11023,7 @@
       "subcategory": "곱창",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-19T01:38:28.746Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 강남구 강남대로 324",
       "location": {
@@ -10298,8 +11042,8 @@
         "kakaoUrl": "http://place.map.kakao.com/714973826"
       },
       "naver": {
-        "placeId": "1444094897",
-        "url": "https://m.place.naver.com/restaurant/1444094897/home"
+        "placeId": "1880659013",
+        "url": "https://map.naver.com/p/entry/place/1880659013"
       },
       "walkMeters": 914,
       "walkMinutes": 11,
@@ -10312,15 +11056,44 @@
         "url": "http://place.map.kakao.com/714973826",
         "fetchedAt": "2026-12-19T08:07:27.582Z"
       },
-      "naverCheckedAt": "2026-12-19T08:07:31.922Z",
+      "naverCheckedAt": "2026-12-24T06:07:20.305Z",
       "hours": {
         "open": "11:00",
-        "close": "23:00",
-        "breakStart": "14:30",
-        "breakEnd": "16:30"
+        "close": "22:20",
+        "breakStart": "15:30",
+        "breakEnd": "16:30",
+        "byDay": {
+          "토": {
+            "open": "11:30",
+            "close": "22:00"
+          },
+          "일": {
+            "open": "11:30",
+            "close": "22:00"
+          }
+        }
       },
-      "naverReviews": 1211,
-      "naverScore": 4.64
+      "naverReviews": 1968,
+      "naverScore": 4.7,
+      "menu": [
+        {
+          "name": "투뿔 한우국밥",
+          "price": 12000
+        },
+        {
+          "name": "보양 양곰탕",
+          "price": 15000
+        },
+        {
+          "name": "시그니처 차깍밥",
+          "price": 16000
+        },
+        {
+          "name": "꼬들 양밥",
+          "price": 16000
+        }
+      ],
+      "priceRange": "12,000~16,000원"
     },
     {
       "slug": "청정해참치",
@@ -10328,13 +11101,12 @@
       "area": "양재",
       "category": "일식",
       "subcategory": "참치",
-      "notes": "점심 특식/소규모 모임 · 런치 정식 여부 확인 · 방문 전 영업·메뉴 확인 필요",
+      "notes": "점심 특식·소규모 모임",
       "tags": [
-        "참치",
-        "영업확인필요"
+        "참치"
       ],
       "addedAt": "2026-11-16T01:31:39.000Z",
-      "updatedAt": "2026-11-16T01:31:39.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로 221 2층 201호",
       "curated": {
@@ -10369,7 +11141,20 @@
       "naverScore": 4.61,
       "menu": [
         {
-          "name": "점심 특식/소규모 모임"
+          "name": "회덮밥",
+          "price": 12000
+        },
+        {
+          "name": "돼지애호박국밥",
+          "price": 10000
+        },
+        {
+          "name": "특회덮밥",
+          "price": 18000
+        },
+        {
+          "name": "멍게비빔밥",
+          "price": 18000
         }
       ],
       "hours": {
@@ -10379,9 +11164,16 @@
         "breakEnd": "17:00",
         "closedDays": [
           "일"
-        ]
+        ],
+        "byDay": {
+          "토": {
+            "open": "17:00",
+            "close": "21:00"
+          }
+        }
       },
-      "walkMinutes": 5
+      "walkMinutes": 5,
+      "priceRange": "10,000~18,000원"
     },
     {
       "slug": "춘업-순댓국",
@@ -10647,7 +11439,7 @@
         "조용한"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 89 · https://www.jmtguri.com/?lat=37.485986&lng=127.035641&place=142672055&zoom=16",
       "location": {
@@ -10668,7 +11460,20 @@
       },
       "menu": [
         {
-          "name": "밀크티"
+          "name": "아메리카노",
+          "price": 3800
+        },
+        {
+          "name": "강남밀크티",
+          "price": 5500
+        },
+        {
+          "name": "호밀 크림빵",
+          "price": 4500
+        },
+        {
+          "name": "카페라떼",
+          "price": 4500
         },
         {
           "name": "핸드드립 커피"
@@ -10694,10 +11499,21 @@
       "naverScore": 4.57,
       "hours": {
         "open": "08:00",
-        "close": "21:00"
+        "close": "21:00",
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "18:00"
+          },
+          "일": {
+            "open": "11:00",
+            "close": "18:00"
+          }
+        }
       },
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "3,800~5,500원"
     },
     {
       "slug": "kakao-89923407",
@@ -10713,7 +11529,7 @@
         "인스타감성"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 80 · https://www.jmtguri.com/?lat=37.487799&lng=127.031876&place=89923407&zoom=16",
       "location": {
@@ -10734,7 +11550,16 @@
       },
       "menu": [
         {
-          "name": "JMTguri 데이터 판정"
+          "name": "아메리카노",
+          "price": 4800
+        },
+        {
+          "name": "얼그레이_Black Tea",
+          "price": 8000
+        },
+        {
+          "name": "에소프레소",
+          "price": 4800
         }
       ],
       "ratingCheckedAt": "2026-12-23T12:44:09.838Z",
@@ -10756,10 +11581,17 @@
         "close": "23:00",
         "closedDays": [
           "일"
-        ]
+        ],
+        "byDay": {
+          "토": {
+            "open": "10:00",
+            "close": "22:00"
+          }
+        }
       },
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "4,800~8,000원"
     },
     {
       "slug": "코시",
@@ -10835,14 +11667,13 @@
       "name": "콩부자 전주콩나물국밥 양재역점",
       "area": "양재",
       "category": "한식",
-      "notes": "메뉴·가격 미확인",
       "tags": [
         "한식",
         "국밥",
         "콩나물국밥"
       ],
       "addedAt": "2026-11-06T09:00:00.000Z",
-      "updatedAt": "2026-11-06T09:00:00.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 강남구 남부순환로359길 8 1층",
       "curated": {
@@ -10852,7 +11683,16 @@
       "subcategory": "콩나물국밥",
       "menu": [
         {
-          "name": "메뉴·가격 미확인"
+          "name": "콩나물국밥",
+          "price": 7000
+        },
+        {
+          "name": "김치콩나물국밥",
+          "price": 8000
+        },
+        {
+          "name": "황태콩나물국밥",
+          "price": 9000
         }
       ],
       "location": {
@@ -10875,7 +11715,22 @@
         "fetchedAt": "2026-12-20T08:39:42.743Z"
       },
       "naverCheckedAt": "2026-12-20T08:39:46.938Z",
-      "walkMinutes": 5
+      "walkMinutes": 5,
+      "hours": {
+        "open": "00:00",
+        "close": "24:00",
+        "byDay": {
+          "일": {
+            "open": "00:00",
+            "close": "21:00"
+          },
+          "월": {
+            "open": "09:00",
+            "close": "24:00"
+          }
+        }
+      },
+      "priceRange": "7,000~9,000원"
     },
     {
       "slug": "kakao-974101487",
@@ -10885,7 +11740,7 @@
       "subcategory": "쿠시아게",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-19T00:24:34.478Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "강남구 논현로 24길 37, Seoul",
       "location": {
@@ -10927,7 +11782,18 @@
         "closedDays": [
           "일"
         ]
-      }
+      },
+      "menu": [
+        {
+          "name": "스페셜 런치 오마카세",
+          "price": 55000
+        },
+        {
+          "name": "쿠시아게 오마카세",
+          "price": 120000
+        }
+      ],
+      "priceRange": "55,000~120,000원"
     },
     {
       "slug": "naver-19872942",
@@ -11009,7 +11875,7 @@
         "힙한/감성"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 83 · https://www.jmtguri.com/?lat=37.484594&lng=127.03127&place=1591519824&zoom=16",
       "location": {
@@ -11030,7 +11896,16 @@
       },
       "menu": [
         {
-          "name": "베이글"
+          "name": "플레인 베이글",
+          "price": 3900
+        },
+        {
+          "name": "올리브 베이글",
+          "price": 4100
+        },
+        {
+          "name": "블루베리 베이글",
+          "price": 4100
         },
         {
           "name": "크림치즈"
@@ -11056,10 +11931,21 @@
       "naverScore": 4.75,
       "hours": {
         "open": "08:00",
-        "close": "20:00"
+        "close": "20:00",
+        "byDay": {
+          "토": {
+            "open": "10:00",
+            "close": "20:00"
+          },
+          "일": {
+            "open": "10:00",
+            "close": "20:00"
+          }
+        }
       },
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "3,900~4,100원"
     },
     {
       "slug": "kakao-357638639",
@@ -11069,7 +11955,7 @@
       "subcategory": "육회",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로39길 16",
       "location": {
@@ -11108,14 +11994,39 @@
         "open": "11:00",
         "close": "21:30",
         "breakStart": "14:30",
-        "breakEnd": "16:30"
-      }
+        "breakEnd": "16:30",
+        "byDay": {
+          "토": {
+            "open": "11:30",
+            "close": "21:50"
+          },
+          "일": {
+            "open": "11:30",
+            "close": "21:50"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "100%한우뭉티기 150g (중)",
+          "price": 33000
+        },
+        {
+          "name": "100% 한우뭉티기 250g (대)",
+          "price": 55000
+        },
+        {
+          "name": "명품한우모듬구이1++(1인분150g)",
+          "price": 48000
+        }
+      ],
+      "priceRange": "33,000~55,000원"
     },
     {
       "slug": "kakao-1063875260",
       "name": "트래키",
       "area": "강남구",
-      "subcategory": "패스트푸드",
+      "subcategory": "수제버거",
       "tags": [
         "웨이팅있음",
         "넓은/단체석",
@@ -11123,7 +12034,7 @@
         "반려동물동반"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 85 · https://www.jmtguri.com/?lat=37.48561&lng=127.035933&place=1063875260&zoom=16",
       "location": {
@@ -11143,6 +12054,22 @@
         "by": "jmtguri"
       },
       "menu": [
+        {
+          "name": "트래키버거",
+          "price": 11300
+        },
+        {
+          "name": "치즈버거",
+          "price": 9900
+        },
+        {
+          "name": "해쉬브라운버거",
+          "price": 12300
+        },
+        {
+          "name": "하와이안버거",
+          "price": 13000
+        },
         {
           "name": "수제버거"
         },
@@ -11173,10 +12100,18 @@
         "close": "21:20",
         "closedDays": [
           "일"
-        ]
+        ],
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "20:50"
+          }
+        }
       },
       "walkMinutes": 4,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "9,900~13,000원",
+      "category": "양식"
     },
     {
       "slug": "포-브라더스-도곡점",
@@ -11443,7 +12378,7 @@
       "subcategory": "돼지국밥",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-18T12:14:24.996Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로47길 25",
       "location": {
@@ -11471,7 +12406,32 @@
         "url": "http://place.map.kakao.com/1139858709",
         "fetchedAt": "2026-12-19T08:08:10.500Z"
       },
-      "naverCheckedAt": "2026-12-19T08:08:14.795Z"
+      "naverCheckedAt": "2026-12-19T08:08:14.795Z",
+      "hours": {
+        "open": "11:00",
+        "close": "20:00",
+        "breakStart": "15:00",
+        "breakEnd": "17:00",
+        "closedDays": [
+          "토",
+          "일"
+        ]
+      },
+      "menu": [
+        {
+          "name": "국밥대표 돈듬뿍돼지국밥",
+          "price": 11000
+        },
+        {
+          "name": "불티나 돈폭탄제육덮밥",
+          "price": 11000
+        },
+        {
+          "name": "육즙품은 돈가득삼겹수육국밥",
+          "price": 11000
+        }
+      ],
+      "priceRange": "11,000원"
     },
     {
       "slug": "한양돈까스",
@@ -11546,13 +12506,13 @@
       "area": "양재",
       "category": "한식",
       "subcategory": "백반",
-      "notes": "양재역 지하상가 점심 후보, 메뉴 미확인 · 인허가상 영업, 시간 확인 · 방문 전 영업·메뉴 확인 필요",
+      "notes": "2025년 게시 메뉴판 기준의 주문당 가격입니다. 영업시간이 유동적이므로 방문 전 확인하세요.",
       "tags": [
         "백반",
         "영업확인필요"
       ],
       "addedAt": "2026-11-16T01:31:39.000Z",
-      "updatedAt": "2026-11-16T01:31:39.000Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "서울 서초구 강남대로 224 지하1층 B104",
       "curated": {
@@ -11579,10 +12539,27 @@
       "naverReviews": 4,
       "menu": [
         {
-          "name": "양재역 지하상가 점심 후보, 메뉴 미확인"
+          "name": "묵은지 김치전골 (2~3인)",
+          "price": 30000,
+          "priceBasis": "order"
+        },
+        {
+          "name": "묵은지 김치전골 (4~5인)",
+          "price": 40000,
+          "priceBasis": "order"
+        },
+        {
+          "name": "대구탕 (소)",
+          "price": 30000,
+          "priceBasis": "order"
         }
       ],
-      "walkMinutes": 4
+      "walkMinutes": 4,
+      "hours": {
+        "open": "14:00",
+        "close": "21:00"
+      },
+      "priceRange": "30,000~40,000원 (주문 단위)"
     },
     {
       "slug": "naver-36459324",
@@ -11841,7 +12818,7 @@
         "포장추천"
       ],
       "addedAt": "2026-12-15T05:10:03.107Z",
-      "updatedAt": "2026-12-15T05:10:03.107Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 75 · https://www.jmtguri.com/?lat=37.486789&lng=127.035635&place=401140368&zoom=16",
       "location": {
@@ -11862,13 +12839,20 @@
       },
       "menu": [
         {
-          "name": "팥빙수"
+          "name": "전통 팥빙수 3종",
+          "price": 7000
         },
         {
-          "name": "생크림단팥빵"
+          "name": "생크림 단팥빵",
+          "price": 3500
         },
         {
-          "name": "호두단팥빵"
+          "name": "호두 단팥빵",
+          "price": 3500
+        },
+        {
+          "name": "전통 가마솥 단팥죽",
+          "price": 7000
         }
       ],
       "ratingCheckedAt": "2026-12-23T12:44:49.462Z",
@@ -11890,7 +12874,8 @@
         "close": "21:00"
       },
       "walkMinutes": 7,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "priceRange": "3,500~7,000원"
     },
     {
       "slug": "naver-20874669",
@@ -11965,7 +12950,7 @@
       "subcategory": "컨템포러리",
       "tags": [],
       "addedAt": "2026-11-18T12:14:24.996Z",
-      "updatedAt": "2026-11-19T00:24:34.478Z",
+      "updatedAt": "2026-12-24T06:07:20.305Z",
       "mentionCount": 0,
       "address": "강남구 논현로 24길 21, 2층, Seoul",
       "location": {
@@ -12006,8 +12991,35 @@
           "월",
           "화",
           "수"
-        ]
-      }
+        ],
+        "byDay": {
+          "금": {
+            "open": "12:00",
+            "close": "22:00",
+            "breakStart": "15:00",
+            "breakEnd": "18:00"
+          },
+          "토": {
+            "open": "12:00",
+            "close": "22:00",
+            "breakStart": "15:00",
+            "breakEnd": "18:00"
+          },
+          "일": {
+            "open": "12:00",
+            "close": "22:00",
+            "breakStart": "15:00",
+            "breakEnd": "18:00"
+          }
+        }
+      },
+      "menu": [
+        {
+          "name": "11 tasting menu",
+          "price": 180000
+        }
+      ],
+      "priceRange": "180,000원"
     }
   ],
   "office": {

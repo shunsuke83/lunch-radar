@@ -4,7 +4,6 @@ import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 import { Badge, Button, LinkButton, Tag } from "@/components/ds";
 import {
-  closedDaysLabel,
   displayWalkMinutes,
   isRecentlyAdded,
   mapLinks,
@@ -12,17 +11,13 @@ import {
   openStatus,
   publicMenu,
   publicNotes,
-  type OpeningHours,
+  weeklyHoursText,
   type Restaurant,
   type Weekday,
 } from "@/lib/catalog";
 import type { VisitMark } from "@/lib/visitor-store";
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
-
-function hoursText(h: OpeningHours): string {
-  return h.open === "00:00" && h.close === "24:00" ? "24시간" : `${h.open}–${h.close}`;
-}
 
 type Props = {
   restaurant: Restaurant;
@@ -49,7 +44,6 @@ export function RestaurantDetail({
   const links = mapLinks(r);
   const walk = displayWalkMinutes(r);
   const notes = publicNotes(r);
-  const closed = closedDaysLabel(r.hours?.closedDays);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -116,7 +110,7 @@ export function RestaurantDetail({
 
         <div className="flex flex-1 flex-col gap-stack-lg overflow-y-auto px-inline-lg py-stack-lg">
           <div className="flex flex-wrap items-center gap-group-sm">
-            <Badge status={badgeStatus}>{status.label}</Badge>
+            <Badge status={badgeStatus}>{r.availability === "inactive" ? "폐업 기록" : status.label}</Badge>
             {status.lunchOk ? <Tag color="green" size="xsmall">점심 가능</Tag> : null}
             {!status.lunchOk && r.hours ? <Tag color="gray" size="xsmall">점심 어려움</Tag> : null}
             {needsHoursCheck(r) ? <Badge status="warning">영업확인필요</Badge> : null}
@@ -125,11 +119,7 @@ export function RestaurantDetail({
 
           {r.hours ? (
             <p className="text-text-secondary typography-body-md-regular">
-              {hoursText(r.hours)}
-              {r.hours.breakStart && r.hours.breakEnd
-                ? ` · 브레이크 ${r.hours.breakStart}–${r.hours.breakEnd}`
-                : ""}
-              {closed ? ` · ${closed}` : ""}
+              {weeklyHoursText(r.hours)}
             </p>
           ) : null}
 
@@ -171,7 +161,7 @@ export function RestaurantDetail({
                   >
                     <span>{m.name}</span>
                     <span className="shrink-0 text-text-secondary">
-                      {m.price !== undefined ? won(m.price) : "–"}
+                      {m.price !== undefined ? won(m.price) : "–"}{m.priceBasis === "order" ? " / 주문" : ""}
                     </span>
                   </li>
                 ))}

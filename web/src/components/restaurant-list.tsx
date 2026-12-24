@@ -7,6 +7,8 @@ import {
   closedDaysLabel,
   displayTags,
   displayWalkMinutes,
+  hoursForDay,
+  hoursText,
   isMultiListed,
   isRecentlyAdded,
   mapLinks,
@@ -14,7 +16,6 @@ import {
   openStatus,
   publicMenu,
   publicNotes,
-  type OpeningHours,
   type OpenKind,
   type Restaurant,
   type Weekday,
@@ -56,10 +57,6 @@ type Props = {
 const PAGE_SIZE = 100;
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
-
-function hoursText(h: OpeningHours): string {
-  return h.open === "00:00" && h.close === "24:00" ? "24시간" : `${h.open}–${h.close}`;
-}
 
 const COLUMNS = "lg:grid-cols-[minmax(0,1fr)_80px_184px_128px_112px_96px_168px]";
 const HEADS: { label: string; align?: "right" }[] = [
@@ -258,7 +255,7 @@ const MobileCard = memo(function MobileCard({
             <h2 className="truncate text-text-primary typography-headline-sm">{r.name}</h2>
             <VisitBadges mark={visitMark} wished={wished} />
             {r.category ? <Tag color="brand" size="xsmall">{r.category}</Tag> : null}
-            <Badge status={badgeFor(status.kind)}>{status.label}</Badge>
+            <Badge status={badgeFor(status.kind)}>{r.availability === "inactive" ? "폐업 기록" : status.label}</Badge>
             {status.lunchOk ? <Tag color="green" size="xsmall">점심</Tag> : null}
             {needsHoursCheck(r) ? <Badge status="warning">영업확인필요</Badge> : null}
             {showNew && isRecentlyAdded(r) ? <Tag color="brand" size="xsmall">새로 추가</Tag> : null}
@@ -408,7 +405,7 @@ const TableRow = memo(function TableRow({
         {r.hours ? (
           <>
             <Badge status={badgeFor(status.kind)}>{status.label}</Badge>
-            <span className="text-text-tertiary typography-body-sm-regular">{hoursText(r.hours)}</span>
+            <span className="text-text-tertiary typography-body-sm-regular">{hoursText(hoursForDay(r.hours, weekday))}</span>
             {closedDaysLabel(r.hours.closedDays) ? (
               <span className="text-text-tertiary typography-body-sm-regular">
                 {closedDaysLabel(r.hours.closedDays)}
@@ -416,7 +413,7 @@ const TableRow = memo(function TableRow({
             ) : null}
           </>
         ) : (
-          <Badge status="default">시간 미확인</Badge>
+          <Badge status="default">{r.availability === "inactive" ? "폐업 기록" : "시간 미확인"}</Badge>
         )}
       </Cell>
 
