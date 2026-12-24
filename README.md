@@ -1,15 +1,10 @@
-# 점심맛집 (lunch-radar)
+# 점심맛집 (Lunch Radar)
 
-사내 Slack 점심 채널의 맛집 추천과 네이버지도 저장 목록을 모아, 웹에서 필터·지도로 고르는 프로젝트입니다. 대상 채널 ID는 환경 변수 `LUNCH_SPOTS_CHANNEL_ID`로만 두고 저장소에는 넣지 않습니다.
+저장된 음식점을 검색하고 지도에서 비교하는 정적 웹 앱입니다. 새 음식점 수집과 Slack 읽기·게시 기능은 종료했습니다. 기존 매장의 정보만 갱신합니다.
 
-**배포:** [GitHub Pages](https://shunsuke83.github.io/lunch-radar/) · [Cloudflare Pages](https://lunch-radar.pages.dev/)
+[GitHub Pages](https://shunsuke83.github.io/lunch-radar/) · [Cloudflare Pages](https://lunch-radar.pages.dev/)
 
-| 폴더 | 역할 | 실행에 필요한 것 |
-| --- | --- | --- |
-| [`web/`](web/) | Next.js 정적 사이트. 회사 근처·전국, 테마·영업·지도·상세, URL 공유 | Node.js (샘플 데이터 포함) |
-| [`lunch-spots/`](lunch-spots/) | Slack Agent SDK 봇 + 카탈로그 enrich/import 스크립트 | Node.js 22.13+, Agent SDK 로그인, Slack 토큰 |
-
-처음이라면 **웹만** 실행해 보세요. Slack 없이도 `web/data/restaurants.json`으로 UI를 확인할 수 있습니다. UI 상세는 [`web/README.md`](web/README.md), 봇·도구는 [`lunch-spots/README.md`](lunch-spots/README.md)입니다.
+[웹 앱 안내](web/README.md)에는 필터와 지도 설정이, [카탈로그 관리](lunch-spots/README.md)에는 갱신 조건과 확인 방법이 있습니다.
 
 ## 웹에서 할 수 있는 것
 
@@ -19,9 +14,9 @@
 - **테마**: 상황·메뉴·모음(기본 접힘). 비 오면 Open-Meteo 배너 + 「비 오는 날」제안.
 - **정렬**: 리뷰 많은 순(기본), 평점 높은 순(Bayesian), 가까운 순, 내 주변 가까운 순(전국·위치 권한), 저렴한 순.
 - **목록·지도·상세**: 행/핀 클릭 → 메뉴·휴무·평판·가봤어요/별로. 회사 핀은 **주소 지오코딩** 좌표, 가게 핀 색은 영업 상태.
-- **오늘 뭐 먹지**: 후보 3곳 + Slack 투표 문구 복사(채널 자동 게시는 없음). 최근 7일 추가는 「새로 추가」뱃지.
+- **오늘 뭐 먹지**는 필터와 영업 상태에 맞는 후보를 최대 3곳까지 뽑습니다.
 
-도보 거리(`walkMeters`·`walkMinutes`)는 카카오 도보 길찾기로 채우고, 계산 기준점(`WALK_ORIGIN`)은 채널 「도보 약 Nm」 역산점입니다. **지도 회사 핀과는 ~170m 다를 수 있습니다.**
+도보 거리(`walkMeters`·`walkMinutes`)는 카카오 도보 길찾기로 채우고, 계산 기준점(`WALK_ORIGIN`)은 기존 도보 거리 기록에서 역산한 지점입니다. **지도 회사 핀과는 ~170m 다를 수 있습니다.**
 
 ## 1. 사전 준비
 
@@ -70,7 +65,7 @@ npm run build
 npm run start
 ```
 
-프로덕션에서 `POST /api/restaurants`를 쓰려면 `web/.env.local`에 `IMPORT_TOKEN`을 넣고 헤더 `x-import-token`으로 보냅니다. 개발 모드에서는 토큰 없이 import됩니다.
+서버 모드에서 `GET /api/restaurants`로 목록을 조회할 수 있습니다. 음식점을 등록하거나 일괄 교체하는 API는 없습니다.
 
 맛집 목록은 빌드 시점의 `web/data/restaurants.json`(·`public/regions/`)을 읽습니다. `npm run start`에서는 데이터가 바뀌면 `npm run build`를 다시 해야 합니다.
 
@@ -81,42 +76,24 @@ npm run build:pages   # 결과물: web/out/
 
 `build:pages`는 정적 export에서 안 되는 API 라우트를 빌드 동안만 잠시 치웁니다. 하위 경로 배포 시 `NEXT_PUBLIC_BASE_PATH=/lunch-radar`를 줍니다.
 
-## 4. Slack 봇 실행 (선택)
+## 4. 기존 매장 정보 갱신
 
-```bash
-cd lunch-spots
-npm ci
-npx @grok/agent-sdk login
-npx @grok/agent-sdk validate --dir .
-npx @grok/agent-sdk dev
-```
+회사 근처 매장은 `web/data/restaurants.json`에 저장합니다. 매일 한국 시간 11:17과 14:43에 기존 매장의 카카오·네이버 정보와 도보 경로를 확인합니다. 실제 시작 시각은 GitHub Actions 대기 시간에 따라 늦어질 수 있습니다.
 
-`lunch-spots/.env.local`에 `LUNCH_SPOTS_CHANNEL_ID=C…`와 Slack 토큰이 필요합니다 ([`.env.example`](lunch-spots/.env.example)). **토큰을 커밋하지 마세요.**
-
-## 5. 봇 → 웹 데이터 흐름
-
-1. 봇이 채널 히스토리/실시간 글에서 맛집을 수집합니다.
-2. `export-restaurants`가 `../web/data/restaurants.json`을 덮어씁니다. **`lunch-spots`와 `web`을 형제 폴더로 두고**, 봇은 `lunch-spots` 안에서 실행합니다.
-3. 로컬 `npm run dev`는 새로고침으로 반영. 원격 서버면 `POST /api/restaurants`.
-4. Pages 반영은 JSON 커밋·푸시. `main`의 `web/**` 변경 시 Actions가 배포합니다. 평소에는 `collect-lunch.yml`이 매일 돌립니다.
-
-### 카탈로그 스크립트 (`lunch-spots/`)
-
-| 명령 | 역할 |
-| --- | --- |
-| `npm run catalog:structure` | notes → menu / hours(`closedDays`) / walkMeters |
-| `npm run catalog:enrich` | 회사·가게 좌표, 평점·리뷰, 도보 길찾기, 빈 영업시간. `--hours` / `--walk`로 범위 축소 |
-| `npm run catalog:naver-folders` | 네이버 공유 폴더 → `web/public/regions/*.json` (`--offline`은 캐시만) |
-| `npm run catalog:kakao-regions` | region용 카카오 장소·평점 캐시 |
+- 기존 지도 ID는 유지하고, 지도 정보가 없는 경우에는 상호와 위치로 매칭합니다. 후보가 여러 곳이면 연결을 보류합니다.
+- 자동 갱신 전후에 매장 ID, 상호, 별칭, 수동 검증 정보와 보류 매장을 비교합니다. 목록이 달라지거나 조회 실패율이 5%를 초과하면 커밋을 중단합니다.
+- 비어 있는 영업시간은 검증 가능한 정규 시간표만 채웁니다. 이미 입력된 영업시간과 다른 내용은 11:17 작업의 요약에서 검토할 수 있습니다.
+- 전국 17개 지역의 기존 목록은 그대로 제공합니다. 정기 갱신 작업은 이 파일들을 수정하지 않습니다.
 
 ## 정적 사이트 배포
 
 | 워크플로 | 트리거 | 하는 일 |
 | --- | --- | --- |
-| [`collect-lunch.yml`](.github/workflows/collect-lunch.yml) | 매일 11:17·14:43 (Asia/Seoul, 지연 가능), 수동 | Slack 수집 → enrich → `restaurants.json` 커밋 → Pages 배포 |
+| [refresh-lunch.yml](.github/workflows/refresh-lunch.yml) | 매일 2회 또는 main에서 수동 실행 | 기존 매장 갱신·검증 후 변경이 있을 때만 커밋하고 두 사이트 배포 요청 |
+| [d1-shadow.yml](.github/workflows/d1-shadow.yml) | 매일 00:30 또는 수동 실행 | 기존 JSON의 SQLite 미러 검증 |
 | [`deploy-pages.yml`](.github/workflows/deploy-pages.yml) | `main`의 `web/**` 푸시, 수동 | `build:pages` → GitHub Pages (`/lunch-radar` base path) |
 | [`deploy-cf-pages.yml`](.github/workflows/deploy-cf-pages.yml) | `main`의 `web/**` 푸시, 수동 | `build:pages` → Cloudflare Pages (`https://lunch-radar.pages.dev/`, root path) |
-| [`ci.yml`](.github/workflows/ci.yml) | PR, `main` 푸시 | 웹 빌드·타입체크, 봇 `npm run check`, 민감정보 검사 |
+| [`ci.yml`](.github/workflows/ci.yml) | PR, `main` 푸시 | 웹 빌드·타입체크, 갱신 스크립트와 회귀 테스트, 민감정보 검사 |
 
 로컬에서 CF에만 다시 올릴 때:
 
@@ -128,31 +105,10 @@ cd ..
 npx wrangler pages deploy web/out --project-name=lunch-radar --branch=main
 ```
 
-### 네이버지도 저장 목록 (지역 데이터)
+### GitHub Actions 설정
 
-회사 밖 맛집은 네이버지도 공유 폴더에서 **수동으로** 가져옵니다.
-
-1. `lunch-spots/.naver-folders.local`(gitignore)에 공유 폴더 ID를 한 줄에 하나. `.../sharedPlace/folder/<ID>`. ID 뒤 이름은 테마「모음」으로 씁니다.
-2. `npm run catalog:naver-folders` — 업종·주소·`hours`/`closedDays`·메뉴. 기본 concurrency 1, delay 3초. 캐시는 `.cache/`. `--offline`은 캐시만 재생성.
-3. 결과: `web/public/regions/<시·도>.json`, `web/data/regions.json`. 회사 목록과 네이버 ID가 겹치거나 폐업 표시면 제외. 폴더 링크·저장자 정보는 넣지 않습니다.
-
-### Slack 자동 수집 (`collect-lunch.yml`)
-
-1. **사전 확인**: Slack 최신 메시지 ts ↔ `lastMessageTs`. 새 글이 없으면 모델 호출을 건너뛰고 정보 보강을 진행합니다.
-2. **증분 수집**: `seed-from-catalog` → `ingest-channel-history`(이후 메시지만) → upsert → export. `lastMessageTs` 없으면 전체 재구성.
-3. **정보 보강** 단계에서 좌표, 평점·리뷰, 도보 경로와 누락된 영업시간을 갱신합니다. 이름이 비슷한 Slack 링크로 등록된 네이버 ID를 교체하거나 다른 가게의 ID를 재사용하지 않습니다.
-4. **오류 감지** 기준은 실제 조회를 시도한 가게 중 조회 예외 또는 도보 경로 실패가 발생한 가게의 비율입니다. 일부 실패는 경고를 남기고, 5% 초과 또는 스크립트 실행 실패 시 커밋과 배포를 중단합니다. 검색 결과 없음과 평점 없음은 별도 집계합니다.
-5. **커밋·배포** 단계에서 빈 목록과 불완전한 수집을 차단합니다. 변경을 푸시한 뒤 GitHub Pages와 Cloudflare Pages 배포를 각각 요청합니다. 수집 실행의 Summary에서 단계별 처리 결과를 확인하고, 실제 배포 완료 여부는 각 배포 링크에서 확인하세요. 요청 실패 시 해당 배포의 Run workflow에서 main을 선택해 재시도할 수 있습니다.
-
-지시문: [`lunch-spots/ci/collect-prompt.md`](lunch-spots/ci/collect-prompt.md). 수동 실행 시 `force`면 새 글 없어도 봇 실행. 전체 재구성은 JSON에서 `lastMessageTs` 삭제.
-
-**Secrets** (Settings → Secrets and variables → Actions):
-
-| Secret | 값 |
+| Secret | 용도 |
 | --- | --- |
-| `CURSOR_API_KEY` | Cursor API 키 (모델 호출) |
-| `LUNCH_SPOTS_SLACK_USER_TOKEN` | Slack User OAuth `xoxp-...` (`channels:history`, `groups:history`) |
-| `LUNCH_SPOTS_CHANNEL_ID` | 채널 ID (`C…`) |
 | `KAKAO_REST_API_KEY` | (선택) Kakao REST 키. 좌표·지도 링크·**도보 길찾기**. 앱에서 **카카오맵** 제품 ON |
 | `CLOUDFLARE_API_TOKEN` | (CF Pages 배포) Account → Cloudflare Pages Edit 권한 토큰 |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 계정 ID (D1과 동일 계정) |
@@ -165,8 +121,6 @@ npx wrangler pages deploy web/out --project-name=lunch-radar --branch=main
 
 회사 기본 주소는 `서울 강남구 남부순환로 2621`(플래그원). `LUNCH_OFFICE_ADDRESS` / `LUNCH_OFFICE_NAME`으로 변경. 지도 JS 키가 없으면 지도 대신 안내 문구, 가게별 네이버·카카오 버튼은 키 없이 동작합니다.
 
-수집 로그에는 모델 최종 답변만 남깁니다(도구 인자에 Slack 사용자 ID가 들어갈 수 있음). 사용자 토큰은 그 사용자가 볼 수 있는 채널을 읽을 수 있으므로 쓰기 권한자 범위를 관리하세요.
-
 ### 최초 1회 설정
 
 1. Settings → Pages → Source → **GitHub Actions**
@@ -176,8 +130,7 @@ npx wrangler pages deploy web/out --project-name=lunch-radar --branch=main
 ### 주의
 
 - Pages는 **공개**입니다(비공개 저장소도 일반 플랜이면 사이트는 공개).
-- Pages에는 서버가 없어 `POST /api/restaurants`는 동작하지 않습니다. 데이터는 JSON 커밋으로만.
-- Slack 멘션·DM 봇은 상시 서버가 필요합니다. 수집만 Actions가 담당합니다.
+- 정적 배포본은 빌드 시점의 JSON을 사용합니다. 외부 API 키를 정적 파일에 넣지 마세요.
 
 ### 운영 회귀 테스트
 
@@ -194,30 +147,14 @@ node --experimental-strip-types --test tests/*.test.mjs
 
 - Slack 사용자·채널·팀 ID, 토큰, 메시지 링크, Google API 키
 - `.env.example`이 아닌 `.env*`
-- `restaurants.json`의 `channelId` / 가게 `source`·`countedMessages`·`author`·`messageTs`·`permalink`·`channelId`
+- `restaurants.json`의 `channelId`·`lastMessageTs` / 가게 `source`·`countedMessages`·`author`·`messageTs`·`permalink`·`channelId`
 
 | 시점 | 동작 |
 | --- | --- |
 | 커밋 전 (`.githooks/pre-commit`) | 스테이징 검사, 위반 시 거부 |
-| CI / Pages 배포 / 자동 수집 | 위반 시 실패·배포·푸시 중단 |
+| CI / Pages 배포 / 자동 갱신 | 위반 시 실패·배포·푸시 중단 |
 
 GitHub 웹 업로드는 로컬 훅을 건너뜁니다. 데이터 파일은 로컬에서 커밋하세요.
-
-손 등록 가게는 `source` 대신:
-
-```json
-{
-  "slug": "음식점명",
-  "name": "음식점명",
-  "address": "실제 주소",
-  "category": "한식",
-  "tags": [],
-  "mentionCount": 0,
-  "addedAt": "2026-11-06T00:00:00.000Z",
-  "updatedAt": "2026-11-06T00:00:00.000Z",
-  "curated": { "by": "등록자", "url": "https://example.com/reference" }
-}
-```
 
 ## 문제 해결
 
@@ -225,7 +162,7 @@ GitHub 웹 업로드는 로컬 훅을 건너뜁니다. 데이터 파일은 로�
 | --- | --- |
 | `npm` 인식 안 됨 | Node 미설치·PATH. 1단계 후 터미널 재시작 |
 | `npm ci` lockfile 불일치 | `npm install` |
-| 봇 `EBADENGINE` | Node 22.13+ 필요 |
+| 갱신 스크립트 `EBADENGINE` | Node 22.13+ 필요 |
 | Port 3847 in use | 기존 dev 종료 또는 다른 포트 |
 | 목록 비어 있음 / 빌드 실패 | `web/data/restaurants.json` 복구 |
 | Pages CSS/JS 404 | Pages Source = GitHub Actions, `BASE_PATH` 확인 |

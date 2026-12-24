@@ -43,5 +43,5 @@ CLOUDFLARE_D1_DATABASE_ID=
 | `migrations/0001_init.sql` | places, meta, runs, place_changes |
 | `client.mjs` | local `node:sqlite` or Cloudflare HTTP |
 | `import-catalog.mjs` / `export-catalog.mjs` | JSON ↔ rows |
-| `pull.mjs` / `push.mjs` | bot/script wrapper contract |
+| `pull.mjs` / `push.mjs` | database synchronization commands |
 | `shadow.mjs` | JSON-is-source daily mirror |

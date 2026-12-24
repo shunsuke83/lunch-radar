@@ -35,7 +35,6 @@ const report = {
   officeOnly,
   legacySlugRows: withLegacy,
   metaRequired: {
-    last_message_ts: "required on pull — collector aborts if empty after pull",
     office: "required — map center blob",
   },
 };

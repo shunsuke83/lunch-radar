@@ -149,7 +149,6 @@ export function exportCatalog({ outRoot = webDir, backend = "local" } = {}) {
   const officeCatalog = {
     updatedAt: now,
     source: meta.catalog_source || "d1-export",
-    ...(meta.last_message_ts ? { lastMessageTs: meta.last_message_ts } : {}),
     ...(officeBlob ? { office: officeBlob } : {}),
     restaurants: office,
   };

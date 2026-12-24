@@ -1,0 +1,124 @@
+name: Refresh existing lunch spots
+
+on:
+  # The second run retries missing or stale details if the first run was delayed or skipped.
+  schedule:
+    - cron: "17 2 * * *" # 11:17 Asia/Seoul
+    - cron: "43 5 * * *" # 14:43 Asia/Seoul
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: refresh-lunch
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lunch-spots/package-lock.json
+
+      - run: npm ci
+        working-directory: lunch-spots
+
+      - name: Refresh map details for existing restaurants
+        id: enrich
+        working-directory: lunch-spots
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        run: npm run -s catalog:enrich
+
+      - name: Check office data quality
+        working-directory: lunch-spots
+        run: npm run -s catalog:quality
+
+      - name: Verify the original catalog before publishing
+        id: diff
+        run: |
+          file=web/data/restaurants.json
+          git show "HEAD:$file" > "$RUNNER_TEMP/original.json"
+          echo "previous=$(jq '.restaurants | length' "$RUNNER_TEMP/original.json")" >> "$GITHUB_OUTPUT"
+          echo "count=$(jq '.restaurants | length' "$file")" >> "$GITHUB_OUTPUT"
+          node --experimental-strip-types lunch-spots/scripts/verify-refresh.ts "$RUNNER_TEMP/original.json" "$file"
+          if ! git diff --quiet -- "$file"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit catalog
+        id: commit
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          node scripts/check-sensitive.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/data/restaurants.json
+          git commit -m "Refresh existing lunch catalog (${{ steps.diff.outputs.count }} spots)"
+          git push
+
+      # GITHUB_TOKEN pushes do not trigger push workflows. Submit both
+      # requests independently so one dispatch failure cannot skip the other.
+      - name: Request GitHub Pages deployment
+        id: pages
+        if: steps.commit.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main
+
+      - name: Request Cloudflare Pages deployment
+        id: cloudflare
+        if: "!cancelled() && steps.commit.outcome == 'success'"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-cf-pages.yml --ref main
+
+      - name: Summarize refresh
+        if: always()
+        env:
+          PREVIOUS: ${{ steps.diff.outputs.previous }}
+          CURRENT: ${{ steps.diff.outputs.count }}
+          WORKFLOWS: ${{ github.server_url }}/${{ github.repository }}/actions/workflows
+        run: |
+          {
+            echo "### 기존 매장 정보 갱신 및 배포 요청"
+            echo
+            echo "- 정보 보강 / 검증: ${{ steps.enrich.outcome }} / ${{ steps.diff.outcome }}"
+            echo "- 음식점 수: ${PREVIOUS:-미확인} → ${CURRENT:-미확인} · 커밋: ${{ steps.commit.outcome }}"
+            echo "- [GitHub Pages]($WORKFLOWS/deploy-pages.yml) 요청: ${{ steps.pages.outcome }}"
+            echo "- [Cloudflare Pages]($WORKFLOWS/deploy-cf-pages.yml) 요청: ${{ steps.cloudflare.outcome }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  review-hours:
+    # One seventh of linked listings on the first daily run, after refresh and deployment requests.
+    if: github.event.schedule == '17 2 * * *'
+    needs: refresh
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lunch-spots/package-lock.json
+      - run: npm ci
+        working-directory: lunch-spots
+      - name: Review regular opening hours without publishing
+        working-directory: lunch-spots
+        run: npm run -s catalog:quality -- --review-hours

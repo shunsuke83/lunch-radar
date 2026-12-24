@@ -5,9 +5,9 @@ import {
   type OpeningHours,
   type Restaurant,
   type Weekday,
-} from "./restaurants.js";
+} from "./restaurants.ts";
 
-// Same order/rules as web fix-categories / import-naver (first match wins).
+// Use the first matching category rule.
 // Keep in sync with scripts/category-rules.mjs
 const GROUP_RULES: [CategoryGroup, RegExp][] = [
   ["한식", /사찰요리|사찰음식|발우공양|한식뷔페|보리밥뷔페/],
@@ -147,7 +147,7 @@ function parseMenu(segment: string, allowPriceless: boolean): MenuItem[] {
   return items;
 }
 
-/** Pull menu / hours / walking distance out of the collector's notes format. */
+/** Pull menu / hours / walking distance from existing notes. */
 export function parseNotes(notes: string | undefined): {
   menu?: MenuItem[];
   hours?: OpeningHours;

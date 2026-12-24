@@ -128,7 +128,6 @@ export function loadOffice() {
     meta: {
       updatedAt: j.updatedAt,
       source: j.source,
-      lastMessageTs: j.lastMessageTs,
       office: j.office,
     },
   };
@@ -275,7 +274,6 @@ export async function importCatalog({ dryRun: dry = false, backend = "local" } =
 
   const metaEntries = [
     ["schema_version", "1"],
-    ["last_message_ts", built.officeMeta.lastMessageTs ?? ""],
     ["catalog_source", built.officeMeta.source ?? ""],
     ["office", JSON.stringify(built.officeMeta.office ?? null)],
     ["imported_at", now],

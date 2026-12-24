@@ -32,7 +32,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build:pages
-      - name: Test office filters, regional prices and collection safeguards
+      - name: Test office filters, regional prices and catalog safeguards
         run: node --experimental-strip-types --test ../tests/*.test.mjs
 
   lunch-spots:
@@ -50,4 +50,4 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run -s catalog:quality
-      - run: node --import tsx --test ci/quality.test.mjs
+      - run: npm test

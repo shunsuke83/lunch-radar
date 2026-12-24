@@ -1,6 +1,5 @@
 // Remove non-food themes and places from web/public/regions + regions index.
-// Also drop those folder lines from .naver-folders.local so future imports skip them.
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,7 +7,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const webDir = path.resolve(root, "..", "web");
 const outDir = path.join(webDir, "public", "regions");
 const indexFile = path.join(webDir, "data", "regions.json");
-const listFile = path.join(root, ".naver-folders.local");
 
 const NON_FOOD_THEMES = new Set([
   "저장 많은 글램핑장 100선",
@@ -103,17 +101,6 @@ for (const [province, rows] of [...byProvince.entries()].sort((a, b) => b[1].len
   });
 }
 writeFileSync(indexFile, `${JSON.stringify({ updatedAt: now, regions: index }, null, 2)}\n`);
-
-if (existsSync(listFile)) {
-  const lines = readFileSync(listFile, "utf8").split(/\r?\n/);
-  const filtered = lines.filter((line) => {
-    const t = line.trim();
-    if (!t || t.startsWith("#")) return true;
-    const theme = t.split(/\s+/).slice(1).join(" ");
-    return !theme || !NON_FOOD_THEMES.has(theme);
-  });
-  writeFileSync(listFile, filtered.join("\n").replace(/\n+$/, "\n"));
-}
 
 const total = index.reduce((s, r) => s + r.count, 0);
 console.log(

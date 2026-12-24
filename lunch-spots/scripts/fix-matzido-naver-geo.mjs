@@ -1,7 +1,4 @@
-// Fix matzido places whose Kakao name-match put them in the wrong region,
-// and restore matzido restaurants wrongly purged as non-food.
-//
-//   node lunch-spots/scripts/fix-matzido-naver-geo.mjs --restore-v2
+// Fix matzido places whose Kakao name-match put them in the wrong region.
 //   node lunch-spots/scripts/fix-matzido-naver-geo.mjs --fix-curated
 //   node lunch-spots/scripts/fix-matzido-naver-geo.mjs --fix-curated --check
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
@@ -15,7 +12,6 @@ const root = path.resolve(here, "..");
 const webDir = path.resolve(root, "..", "web");
 const regionsDir = path.join(webDir, "public", "regions");
 const check = process.argv.includes("--check");
-const doRestore = process.argv.includes("--restore-v2");
 const doFix = process.argv.includes("--fix-curated");
 const limitArg = process.argv.find((a) => a.startsWith("--limit="));
 const LIMIT = limitArg ? Number(limitArg.slice("--limit=".length)) : Infinity;
@@ -24,29 +20,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ID_TO_LABEL = Object.fromEntries(Object.entries(PROVINCES).map(([, v]) => [v.id, v.label]));
 const LABEL_TO_ID = Object.fromEntries(Object.entries(PROVINCES).map(([k, v]) => [k, v.id]));
-
-const V2_NAMES = new Set([
-  "만개",
-  "이창",
-  "오엔",
-  "위트",
-  "나드리슈퍼",
-  "올드페퍼",
-  "ChapChap",
-  "씨에스타",
-  "다정채",
-  "오브제",
-  "범",
-  "고고캠",
-  "에그하우스",
-  "월하동",
-  "우디",
-  "누아",
-  "하루한모",
-  "이케",
-  "비오",
-  "넓은마당",
-]);
 
 function apolloState(html) {
   const m = html.match(/window\.__APOLLO_STATE__\s*=\s*(\{.*?\});\s*window\./s);
@@ -149,113 +122,6 @@ function regionMismatch(catalogAddress, catalogDistrict, naverAddress) {
     return { mismatch: true, reason: "district", catalog: a, naver: b };
   }
   return { mismatch: false, catalog: a, naver: b };
-}
-
-async function restoreV2() {
-  const review = JSON.parse(readFileSync(path.join(here, "uncategorized-review.json"), "utf8"));
-  const nf = new Set(
-    JSON.parse(readFileSync(path.join(here, "nonfood-candidates.json"), "utf8")).keys ?? [],
-  );
-  const targets = (review.places ?? []).filter((p) => V2_NAMES.has(p.name) && nf.has(p.key));
-  console.log(JSON.stringify({ restoreTargets: targets.length }, null, 2));
-
-  const regions = loadRegions();
-  const restored = [];
-  const failed = [];
-
-  for (const p of targets) {
-    const sid = naverSid(p.slug || p.key);
-    if (!sid) {
-      failed.push({ key: p.key, reason: "no-sid" });
-      continue;
-    }
-    // already present?
-    let exists = false;
-    for (const entry of regions.values()) {
-      if ((entry.j.restaurants ?? []).some((r) => r.slug === `naver-${sid}`)) {
-        exists = true;
-        break;
-      }
-    }
-    if (exists) {
-      restored.push({ key: p.key, status: "already-present" });
-      continue;
-    }
-
-    try {
-      const hit = await naverPlace(sid);
-      await sleep(1100);
-      if (hit.status !== 200 || !hit.roadAddress && !hit.address) {
-        failed.push({ key: p.key, reason: "naver-miss", hit });
-        continue;
-      }
-      const addr = hit.roadAddress || hit.address;
-      const reg = regionKey(addr);
-      if (!reg || hit.lat == null || hit.lng == null) {
-        failed.push({ key: p.key, reason: "bad-geo", addr, hit });
-        continue;
-      }
-      const cat = fromNaverCategory(hit.category) || "한식";
-      const entry = regions.get(reg.id);
-      if (!entry) {
-        failed.push({ key: p.key, reason: "no-region-file", reg });
-        continue;
-      }
-      const rec = {
-        slug: `naver-${sid}`,
-        name: hit.name || p.name,
-        area: reg.district,
-        district: reg.district,
-        category: cat,
-        tags: [],
-        addedAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        mentionCount: 0,
-        address: addr,
-        location: { lat: hit.lat, lng: hit.lng },
-        collections: p.collections?.length ? p.collections : ["맛지도 2026"],
-        curated: { by: "naver-matzido-2026", restoredFrom: "nonfood-purge-v2" },
-        naver: {
-          placeId: sid,
-          url: p.naverUrl || `https://map.naver.com/p/entry/place/${sid}`,
-        },
-        ...(hit.reviews != null ? { naverReviews: hit.reviews } : {}),
-        ...(hit.score != null ? { naverScore: hit.score } : {}),
-      };
-      if (!check) {
-        entry.j.restaurants = [...(entry.j.restaurants ?? []), rec];
-      }
-      restored.push({
-        key: p.key,
-        status: "restored",
-        to: `${reg.id}/${rec.slug}`,
-        category: cat,
-        address: addr,
-        naverCategory: hit.category,
-      });
-    } catch (err) {
-      failed.push({ key: p.key, reason: String(err?.message || err) });
-    }
-  }
-
-  if (!check) {
-    for (const entry of regions.values()) writeRegion(entry);
-  }
-
-  const report = { mode: check ? "check" : "apply", restored, failed };
-  writeFileSync(path.join(here, "matzido-v2-restore-report.json"), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(
-    JSON.stringify(
-      {
-        restored: restored.filter((r) => r.status === "restored").length,
-        already: restored.filter((r) => r.status === "already-present").length,
-        failed: failed.length,
-        sample: restored.filter((r) => r.status === "restored").slice(0, 5),
-      },
-      null,
-      2,
-    ),
-  );
 }
 
 async function fixCurated() {
@@ -421,9 +287,8 @@ async function fixCurated() {
   );
 }
 
-if (!doRestore && !doFix) {
-  console.error("Pass --restore-v2 and/or --fix-curated");
+if (!doFix) {
+  console.error("Pass --fix-curated");
   process.exit(2);
 }
-if (doRestore) await restoreV2();
 if (doFix) await fixCurated();

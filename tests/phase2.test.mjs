@@ -6,7 +6,7 @@ import {
 } from "../web/src/lib/catalog.ts";
 import { getVisitMarks, setVisitMark } from "../web/src/lib/visitor-store.ts";
 import { getWishlist, toggleWishlist } from "../web/src/lib/wishlist-store.ts";
-import { catalogAliases, matchesQuery, toSlug } from "../lunch-spots/bot/lib/restaurants.ts";
+import { catalogAliases } from "../lunch-spots/scripts/lib/restaurants.ts";
 import {
   fixedWon, parseHome, parseMenu, sameWeek, weeklyHours,
 } from "../lunch-spots/scripts/lib/naver-detail.ts";
@@ -19,15 +19,14 @@ const spot = (name) => {
   return rows[0];
 };
 
-test("former names lead to the same restaurant in search, collection and the DB projection", () => {
+test("former names lead to the same restaurant in search and the DB projection", () => {
   const aliases = officeAliases(office);
   assert.deepEqual(Object.fromEntries(aliases), catalogAliases(office));
   for (const [oldName, name] of [["미다재", "미담재 양재역점"], ["인덕원국수집", "인덕원비빔국수 양재직영점"]]) {
     const row = spot(name);
-    assert.equal(aliases.get(toSlug(oldName)), row.slug);
-    assert.equal(row.slug, toSlug(name));
+    assert.equal(aliases.get(oldName), row.slug);
+    assert.equal(row.slug, name.replaceAll(" ", "-"));
     assert.deepEqual(filterRestaurants(office, { q: oldName }), [row]);
-    assert.ok(matchesQuery(row, oldName));
     assert.ok(mergeOfficeRegion(row).legacy_slugs.includes(oldName));
   }
   assert.ok(spot("미담재 양재역점").mentionCount >= 3);

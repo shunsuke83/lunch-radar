@@ -1,10 +1,3 @@
-export type RestaurantSource = {
-  channelId: string;
-  messageTs?: string;
-  permalink?: string;
-  author?: string;
-};
-
 export const CATEGORY_GROUPS = [
   "한식",
   "중식",
@@ -109,7 +102,6 @@ export type Restaurant = {
   district?: string;
   /** Curated lists the place came from (e.g. a Naver Map folder), shown as themes. */
   collections?: string[];
-  source?: RestaurantSource;
   addedAt: string;
   updatedAt: string;
   mentionCount: number;
@@ -118,9 +110,6 @@ export type Restaurant = {
 export type RestaurantCatalog = {
   updatedAt: string;
   source: string;
-  channelId?: string;
-  /** Newest Slack message ts already processed by the collector. */
-  lastMessageTs?: string;
   /** Map center; set by the enrich script. */
   office?: Office;
   restaurants: Restaurant[];

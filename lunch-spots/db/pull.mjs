@@ -1,4 +1,4 @@
-// db:pull — write current D1/local DB out to JSON for bot/scripts.
+// db:pull — write current D1/local DB out to JSON for verification.
 // Default writes to .cache/pull-out/web. Pass --write-web to overwrite repo web/.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,15 +22,6 @@ const meta = Object.fromEntries(
 );
 db.close?.();
 
-if (!meta.last_message_ts) {
-  console.error(
-    JSON.stringify({
-      error: "missing_meta",
-      message: "meta.last_message_ts is required before collector runs. Re-import or set meta.",
-    }),
-  );
-  process.exit(2);
-}
 if (!meta.office || meta.office === "null") {
   console.error(
     JSON.stringify({
@@ -44,7 +35,7 @@ if (!meta.office || meta.office === "null") {
 const result = exportCatalog({ backend, outRoot });
 console.log(
   JSON.stringify(
-    { ok: true, pulled: result, last_message_ts: meta.last_message_ts, writeWeb },
+    { ok: true, pulled: result, writeWeb },
     null,
     2,
   ),

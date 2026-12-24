@@ -49,7 +49,7 @@ import {
   writeStoredExplorer,
   type ExplorerState,
 } from "@/lib/filter-url";
-import { sampleRestaurants, slackVoteText } from "@/lib/pick-lunch";
+import { sampleRestaurants } from "@/lib/pick-lunch";
 import {
   getVisitMarks,
   recordedSlugSet,
@@ -228,7 +228,6 @@ export function LunchExplorer({ catalog, regions }: Props) {
   const [detailSlug, setDetailSlug] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [voteCopied, setVoteCopied] = useState(false);
   const [picks, setPicks] = useState<Restaurant[]>([]);
   const [pickHint, setPickHint] = useState<string | null>(null);
   const [visits, setVisits] = useState<Record<string, VisitMark>>({});
@@ -598,19 +597,6 @@ export function LunchExplorer({ catalog, regions }: Props) {
     setPicks(sampleRestaurants(pool, 3));
   };
 
-  const copyVote = async () => {
-    const pool = openAwarePool();
-    const text = slackVoteText(picks.length ? picks : sampleRestaurants(pool, 3));
-    if (!picks.length) setPicks(sampleRestaurants(pool, 3));
-    try {
-      await navigator.clipboard.writeText(text);
-      setVoteCopied(true);
-      window.setTimeout(() => setVoteCopied(false), 2000);
-    } catch {
-      window.prompt("투표 문구를 복사하세요", text);
-    }
-  };
-
   const markVisit = (slug: string, mark: VisitMark | null) => {
     setVisits(setVisitMark(slug, mark, aliases));
   };
@@ -776,9 +762,6 @@ export function LunchExplorer({ catalog, regions }: Props) {
               <div className="flex gap-group-sm">
                 <Button size="md" onClick={rollPicks}>
                   다시 뽑기
-                </Button>
-                <Button size="md" variant="primary" onClick={copyVote}>
-                  {voteCopied ? "투표 문구 복사됨" : "Slack 투표 문구 복사"}
                 </Button>
                 <Button size="md" onClick={() => setPicks([])} aria-label="추천 닫기">
                   닫기

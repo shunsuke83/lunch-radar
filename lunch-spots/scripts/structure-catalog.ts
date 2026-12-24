@@ -1,11 +1,11 @@
 // Re-derive category groups and menu/hours/walkMeters for every restaurant in
-// ../web/data/restaurants.json (same rules as upsert/export). Usage:
+// ../web/data/restaurants.json. Usage:
 //   npm run catalog:structure            rewrite the file
 //   npm run catalog:structure -- --check print the result, change nothing
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { Restaurant } from "../bot/lib/restaurants.js";
-import { structureRestaurant } from "../bot/lib/structure.js";
+import type { Restaurant } from "./lib/restaurants.ts";
+import { structureRestaurant } from "./lib/structure.ts";
 
 const file = path.resolve(import.meta.dirname, "..", "..", "web", "data", "restaurants.json");
 const check = process.argv.includes("--check");
