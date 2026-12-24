@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T09:17:40.538Z",
+  "updatedAt": "2026-12-24T09:23:27.617Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -13046,11 +13046,12 @@
       "tags": [],
       "mentionCount": 0,
       "addedAt": "2026-12-24T09:17:40.538Z",
-      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:23:27.617Z",
       "curated": {
         "by": "지도 링크 승인 #1",
         "url": "https://map.naver.com/p/entry/place/2017043857"
-      }
+      },
+      "permitId": "3210000-101-2026-00468"
     },
     {
       "slug": "naver-2077155452",
@@ -13075,11 +13076,12 @@
       "tags": [],
       "mentionCount": 0,
       "addedAt": "2026-12-24T09:17:40.538Z",
-      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:23:27.617Z",
       "curated": {
         "by": "지도 링크 승인 #2",
         "url": "https://map.naver.com/p/entry/place/2077155452"
-      }
+      },
+      "permitId": "3220000-101-2026-01009"
     },
     {
       "slug": "naver-2028585146",
@@ -13104,11 +13106,12 @@
       "tags": [],
       "mentionCount": 0,
       "addedAt": "2026-12-24T09:17:40.538Z",
-      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:23:27.617Z",
       "curated": {
         "by": "지도 링크 승인 #3",
         "url": "https://map.naver.com/p/entry/place/2028585146"
-      }
+      },
+      "permitId": "3210000-101-2024-00236"
     },
     {
       "slug": "naver-3765171253",
@@ -13133,10 +13136,14 @@
       "tags": [],
       "mentionCount": 0,
       "addedAt": "2026-12-24T09:17:40.538Z",
-      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:23:27.617Z",
       "curated": {
         "by": "지도 링크 승인 #4",
         "url": "https://map.naver.com/p/entry/place/3765171253"
+      },
+      "hours": {
+        "open": "11:00",
+        "close": "24:00"
       }
     },
     {
@@ -13162,10 +13169,17 @@
       "tags": [],
       "mentionCount": 0,
       "addedAt": "2026-12-24T09:17:40.538Z",
-      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:23:27.617Z",
       "curated": {
         "by": "지도 링크 승인 #5",
         "url": "https://map.naver.com/p/entry/place/2043520003"
+      },
+      "permitId": "3210000-101-2026-00402",
+      "hours": {
+        "open": "11:00",
+        "close": "22:00",
+        "breakStart": "15:00",
+        "breakEnd": "17:00"
       }
     },
     {
@@ -13191,11 +13205,12 @@
       "tags": [],
       "mentionCount": 0,
       "addedAt": "2026-12-24T09:17:40.538Z",
-      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:23:27.617Z",
       "curated": {
         "by": "지도 링크 승인 #6",
         "url": "https://map.naver.com/p/entry/place/2050478752"
-      }
+      },
+      "permitId": "3210000-101-2000-15408"
     },
     {
       "slug": "naver-2015868552",
@@ -13220,16 +13235,33 @@
       "tags": [],
       "mentionCount": 0,
       "addedAt": "2026-12-24T09:17:40.538Z",
-      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:23:27.617Z",
       "curated": {
         "by": "지도 링크 승인 #7",
         "url": "https://map.naver.com/p/entry/place/2015868552"
+      },
+      "permitId": "3220000-101-2022-00658",
+      "hours": {
+        "open": "11:00",
+        "close": "21:20",
+        "breakStart": "15:00",
+        "breakEnd": "16:30",
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "21:20"
+          },
+          "일": {
+            "open": "11:00",
+            "close": "21:20"
+          }
+        }
       }
     },
     {
       "slug": "naver-2031285937",
       "name": "샤브한끼 강남2호점",
-      "address": "서울 강남구 도곡로7길 19 102호",
+      "address": "서울 강남구 도곡로7길 19 송암빌리지 지하1층 102호",
       "location": {
         "lat": 37.4919379,
         "lng": 127.0342511
@@ -13249,11 +13281,12 @@
       "tags": [],
       "mentionCount": 0,
       "addedAt": "2026-12-24T09:17:40.538Z",
-      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:23:27.617Z",
       "curated": {
         "by": "지도 링크 승인 #8",
         "url": "https://map.naver.com/p/entry/place/2031285937"
-      }
+      },
+      "permitId": "3220000-101-2026-01106"
     },
     {
       "slug": "naver-1106978299",
@@ -13278,10 +13311,15 @@
       "tags": [],
       "mentionCount": 0,
       "addedAt": "2026-12-24T09:17:40.538Z",
-      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:23:27.617Z",
       "curated": {
         "by": "지도 링크 승인 #10",
         "url": "https://map.naver.com/p/entry/place/1106978299"
+      },
+      "permitId": "3210000-101-2015-00124",
+      "hours": {
+        "open": "11:30",
+        "close": "22:30"
       }
     }
   ],

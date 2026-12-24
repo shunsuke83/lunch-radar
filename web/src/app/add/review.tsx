@@ -7,7 +7,7 @@ import { CATEGORY_GROUPS } from "@/lib/catalog";
 import { type Details, problem, send, workflow } from "@/lib/submission";
 
 const titles = { pending: "승인 대기", approved: "게시 대기", conflict: "재검토", rejected: "반려", published: "저장소 반영" };
-const sources = { all: "전체", manual: "지도 링크 신청", auto: "주변 자동 발견", opening: "신규 오픈 · 최근 인허가" };
+const sources = { all: "전체", manual: "지도 링크 신청", auto: "주변 자동 발견", opening: "신규 오픈 · 최근 인허가", changed: "이전 상호 · 인허가 변경" };
 type Source = keyof typeof sources;
 type Status = keyof typeof titles;
 type Row = {
@@ -136,7 +136,7 @@ export function Review() {
           {new Date(row.created).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })} · {row.key}
           {row.details.hint && " · " + row.details.hint} {row.note}
         </p>
-        {row.details.discovery && <DiscoveryInfo info={row.details.discovery} />}
+        {row.details.discovery && <DiscoveryInfo info={row.details.discovery} placeKey={row.key} />}
         {status === "pending" || status === "conflict"
           ? <Decision row={row} busy={busy} decide={async (action, details, note) => {
               setBusy(true);
@@ -154,21 +154,38 @@ export function Review() {
   </>;
 }
 
-function DiscoveryInfo({ info }: { info: NonNullable<Details["discovery"]> }) {
-  const permit = info.permit;
+function DiscoveryInfo({ info, placeKey }: { info: NonNullable<Details["discovery"]>; placeKey: string }) {
+  const { permit, previous, legacy, announcement } = info;
+  const reasons = { permit: "같은 인허가 번호", unit: "같은 호실", floor: "같은 건물·층" };
   return <div className="flex flex-col gap-stack-sm rounded-xs bg-surface-subtle p-inline-md typography-body-sm-regular">
     <div className="flex flex-wrap items-center gap-group-sm">
       <Tag>주변 자동 발견</Tag>
       {info.newOpening && <Tag color="brand">네이버 신규 오픈</Tag>}
-      {permit && <Tag color="brand">최근 인허가</Tag>}
+      {permit && !permit.changedOnly && <Tag color="brand">최근 인허가</Tag>}
+      {permit?.changedOnly && <Tag color="orange">인허가 변경</Tag>}
+      {announcement && <Tag color="brand">사업자 오픈 공지</Tag>}
+      {info.lunch === "yes" && <Tag color="green">평일 점심 영업</Tag>}
+      {info.lunch === "unknown" && <Tag color="orange">점심시간 미확인</Tag>}
       <span className="text-text-secondary">{info.found} 발견 · 회사에서 직선 {info.meters}m</span>
     </div>
     {permit && <div className="flex flex-wrap items-center gap-group-sm">
-      <span>인허가일 {permit.date} · 실제 개업일과 다를 수 있습니다.</span>
+      <span className="break-all">{permit.legalName && permit.legalName + " · "}인허가일 {permit.date}
+        {permit.modified && " · 변경일 " + permit.modified}{permit.id && " · " + permit.id}</span>
+      <span>{permit.changedOnly ? "기존 인허가의 변경입니다. 상호 변경이나 영업 승계 여부를 확인하세요." : "인허가일은 실제 개업일과 다를 수 있습니다."}</span>
       <LinkButton href={"https://data.seoul.go.kr/dataList/" + permit.dataset + "/S/1/datasetView.do"}>
         서울시 인허가 자료 <ExternalLink aria-hidden className="size-size-icon-sm" />
       </LinkButton>
     </div>}
+    {announcement && <div className="flex flex-wrap items-center gap-group-sm">
+      <span>공지 게시일 {announcement.posted} · {announcement.date ? "공지 기준 개업 추정일 " + announcement.date : "개업일 미확인"}</span>
+      <LinkButton href={"https://m.place.naver.com/restaurant/" + placeKey.split(":")[1] + "/feed"}>
+        매장 소식 <ExternalLink aria-hidden className="size-size-icon-sm" />
+      </LinkButton>
+    </div>}
+    {previous && <p className="break-all">{reasons[previous.kind]}의 기존 기록 · {previous.name ?? previous.count + "건"}
+      {previous.closed ? " (폐업 기록)" : " · 중복 또는 매장 교체 여부를 확인하세요."}</p>}
+    {legacy && <p className="break-all">{reasons[legacy.kind]}의 다른 인허가 상호 · {legacy.name} ({legacy.id}) · 실제 이전 상호인지 확인하세요.</p>}
+    {info.lunch === "unknown" && <p>평일 11시 30분부터 13시 30분 사이에 식사 가능한지 확인하세요.</p>}
   </div>;
 }
 
@@ -179,6 +196,9 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
   const [scope, setScope] = useState<"region" | "office">(d.scope || "region");
   const [error, setError] = useState("");
   const [check, setCheck] = useState(false);
+  const [reviewedEvidence, setReviewedEvidence] = useState(false);
+  const evidence = d.discovery;
+  const needsReview = Boolean(evidence?.previous || evidence?.legacy || evidence?.permit?.changedOnly || evidence?.lunch === "unknown");
   const fields = [
     ["name", "상호명", d.name], ["address", "주소", d.address],
     ["lat", "위도", d.location?.lat], ["lng", "경도", d.location?.lng],
@@ -196,7 +216,8 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
         await decide("reject", undefined, text("note"));
       } else {
         if (!check) { setError("지도 원본에서 음식점과 지점을 먼저 확인해 주세요."); return; }
-        await decide("approve", { name: text("name"), address: text("address"), category, scope,
+        if (needsReview && !reviewedEvidence) { setError("추가 확인 항목을 검토해 주세요."); return; }
+        await decide("approve", { ...(needsReview ? { reviewedEvidence } : {}), name: text("name"), address: text("address"), category, scope,
           menuName: text("menuName"), ...(text("price") ? { price: Number(text("price").replaceAll(",", "")) } : {}),
           location: { lat: Number(text("lat")), lng: Number(text("lng")) } });
       }
@@ -218,11 +239,15 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
       <input type="checkbox" checked={check} onChange={() => setCheck(!check)} />
       지도에서 영업 중인 음식점과 해당 지점을 확인했습니다.
     </label>
+    {needsReview && <label className="flex items-center gap-group-sm typography-body-sm-regular">
+      <input type="checkbox" checked={reviewedEvidence} onChange={() => setReviewedEvidence(!reviewedEvidence)} />
+      점심 영업과 표시된 이전 상호·인허가 단서를 검토하고, 별도 등록할 매장임을 확인했습니다.
+    </label>}
     {error && <p role="alert" className="text-text-danger-default typography-body-sm-regular">{error}</p>}
     <div className="flex flex-wrap items-center gap-group-sm">
       <input className={field + " flex-1"} maxLength={120} name="note" aria-label="반려 사유" placeholder="반려 사유 (선택)" />
       <Button type="submit" value="reject" formNoValidate disabled={busy}>반려</Button>
-      <Button type="submit" value="approve" disabled={busy || !check || !category} variant="primary">
+      <Button type="submit" value="approve" disabled={busy || !check || !category || (needsReview && !reviewedEvidence)} variant="primary">
         <Check aria-hidden className="size-size-icon-sm" /> 승인
       </Button>
     </div>

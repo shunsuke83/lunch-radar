@@ -1,3 +1,4 @@
+import { addressKey, previousOccupant } from "./premises.mjs";
 import { candidate, dailyLimit, backlogLimit, duplicate, branch, midnight } from "./discovery-rules.mjs";
 import { checkAssets, InputError } from "./places.mjs";
 
@@ -24,6 +25,7 @@ export async function discoveryIntake(env, body, now, save) {
   if (!response.ok) throw new Error("Office index unavailable");
   const { office, rows } = await response.json();
   if (!Array.isArray(rows) || !Number.isFinite(office?.lat) || !Number.isFinite(office?.lng)) throw new Error("Office index unavailable");
+  const preflight = body.dryRun && body.preflight === true;
   const results = [], accepted = [];
   for (const input of body.rows) {
     let found;
@@ -40,13 +42,18 @@ export async function discoveryIntake(env, body, now, save) {
     }
     // Include previously rejected and conflicted submissions so a different provider
     // cannot silently re-introduce the same restaurant on the next scan.
-    const prior = await db.prepare("SELECT place_key, details FROM lr_submissions WHERE place_key=? OR name_key LIKE ?")
-      .bind(key, branch(details.name) + "%").all();
-    if ([...prior.results, ...accepted].some((r) => r.place_key === key || duplicate(JSON.parse(r.details), details))) {
+    const street = addressKey(details.address);
+    const prior = await db.prepare("SELECT place_key, details FROM lr_submissions WHERE place_key=? OR name_key LIKE ? " +
+      "OR json_extract(details,'$.discovery.permit.id')=? OR instr(json_extract(details,'$.address'),?)>0")
+      .bind(key, branch(details.name) + "%", details.discovery.permit?.id ?? null, street || null).all();
+    const history = [...prior.results, ...accepted].map((r) => ({ key: r.place_key, ...JSON.parse(r.details) }));
+    if (history.some((r) => r.key === key || duplicate(r, details))) {
       results.push("queued");
       continue;
     }
-    if (accepted.length >= limits.remaining) { results.push("limit"); continue; }
+    const previous = previousOccupant(details, [...rows, ...history]);
+    if (previous) details.discovery.previous = previous;
+    if (!preflight && accepted.length >= limits.remaining) { results.push("limit"); continue; }
     if (!body.dryRun) {
       const saved = await save(db, key, details, now);
       if (!saved.meta.changes) {

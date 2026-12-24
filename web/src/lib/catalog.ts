@@ -71,6 +71,7 @@ export type Restaurant = {
   name: string;
   legacySlugs?: string[];
   availability?: "inactive" | "unconfirmed";
+  permitId?: string;
   area?: string;
   /** One of CATEGORY_GROUPS. */
   category?: string;

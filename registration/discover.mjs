@@ -1,13 +1,19 @@
 import { appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { setTimeout as wait } from "node:timers/promises";
+import { MapHttp } from "../lunch-spots/scripts/lib/map-http.ts";
+import { inspectPlace } from "./lunch-details.mjs";
+import { previousOccupant } from "./premises.mjs";
 import { catalogIndex } from "./catalog-index.mjs";
 import { candidate, dailyLimit, dateKST, duplicate, radius } from "./discovery-rules.mjs";
-import { collect, firstKakaoPage, matchPermit } from "./discovery-sources.mjs";
+import { collect, firstKakaoPage, matchPermit, lookupHistory } from "./discovery-sources.mjs";
 import { inCatalog, InputError } from "./places.mjs";
 import { call } from "./runner-api.mjs";
 
-const score = (row) => Number(!!row.permit) + Number(!!row.newOpening);
+const issued = (row) => !!row.permit && !row.permit.changedOnly;
+const score = (row) => Number(issued(row)) + Number(!!row.newOpening);
+const priorityScore = (row) => 4 * score(row) + (row.announcement?.date ? 5 : row.announcement ? 3 : 0) +
+  Number(!!row.permit?.changedOnly);
 export function rankCandidates({ raw, licenses }, { office, rows, index }, now) {
   const stats = { input: raw.length, invalid: 0, catalog: 0, repeated: 0 };
   const groups = [];
@@ -35,15 +41,20 @@ export function rankCandidates({ raw, licenses }, { office, rows, index }, now) 
     }
     groups.push(group);
   }
-  const priority = (a, b) => score(b.row) - score(a.row) ||
-    (b.row.permit?.date ?? "").localeCompare(a.row.permit?.date ?? "") ||
+  const priority = (a, b) => priorityScore(b.row) - priorityScore(a.row) ||
+    (b.row.permit?.modified ?? b.row.permit?.date ?? "").localeCompare(a.row.permit?.modified ?? a.row.permit?.date ?? "") ||
     a.meters - b.meters || a.row.key.localeCompare(b.row.key);
   const picks = [];
   for (const group of groups) {
     if (group.listed) stats.catalog += group.items.length;
     else {
       stats.repeated += group.items.length - 1;
-      picks.push(group.items.sort(priority)[0]);
+      const best = group.items.sort(priority)[0];
+      const naver = group.items.find((p) => p.row.key.startsWith("naver:"));
+      // Prefer the Naver listing for its owner feed when provider evidence and ID agree.
+      if (naver && best.row.key.startsWith("kakao:") && priorityScore(naver.row) === priorityScore(best.row) &&
+          naver.row.permit?.id === best.row.permit?.id) picks.push(naver);
+      else picks.push(best);
     }
   }
   return { stats, picks: picks.sort(priority).map((p) => p.row) };
@@ -65,9 +76,9 @@ export async function enqueue(picks, remaining, dryRun, request) {
         result[status]++;
         remaining--;
         if (row.newOpening) result.naver++;
-        if (row.permit) result.permits++;
+        if (issued(row)) result.permits++;
         if (score(row) === 2) result.both++;
-        if (!score(row)) result.ordinary++;
+        if (!score(row) && !row.announcement && !row.permit) result.ordinary++;
       } else if (["queued", "exists", "invalid", "limit"].includes(status)) result[status]++;
       else throw new Error("Unexpected discovery status");
     }
@@ -97,7 +108,46 @@ function report(line, warning = false) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "- " + line + "\n");
 }
 
-export async function runScan({ catalog, source, now, remaining, dryRun, request, log = report }) {
+// Ask the Worker to screen previously reviewed rows before spending map requests.
+// This pass never writes. Final intake repeats every check and enforces the real cap.
+export async function screen(picks, { catalog, now, remaining, request, inspect, history }) {
+  const rows = [];
+  const stats = { checked: 0, closed: 0, unknown: 0, failed: 0, prior: 0, changed: 0,
+    notices: 0, meals: 0, queued: 0, historyFailed: 0 };
+  const target = remaining || dailyLimit;
+  let offset = 0, histories = 0;
+  while (offset < picks.length && rows.length < target && stats.checked < 24 && offset < 100) {
+    const batch = picks.slice(offset, offset + Math.min(4, 24 - stats.checked));
+    offset += batch.length;
+    const { results } = request ? await request({ action: "discover", dryRun: true, preflight: true, rows: batch })
+      : { results: batch.map(() => "eligible") };
+    if (!Array.isArray(results) || results.length !== batch.length ||
+        results.some((s) => !["queued", "exists", "invalid", "eligible"].includes(s))) throw new Error("Invalid preflight");
+    for (const [i, pick] of batch.entries()) {
+      if (results[i] !== "eligible") { stats.queued++; continue; }
+      stats.checked++;
+      let detail;
+      try { detail = await inspect(pick, now); }
+      catch { detail = { lunch: "unknown" }; stats.failed++; }
+      if (detail.lunch === "no") { stats.closed++; continue; }
+      const row = { ...pick, lunch: detail.lunch, meal: detail.meal, announcement: detail.announcement };
+      if (!row.permit && (row.newOpening || row.announcement) && history && histories < 4) {
+        histories++;
+        try { row.legacy = await history(row, now); } catch { stats.historyFailed++; }
+      }
+      if (row.lunch === "unknown") stats.unknown++;
+      if (row.permit?.changedOnly) stats.changed++;
+      if (row.announcement) stats.notices++;
+      if (row.meal) stats.meals++;
+      if (row.legacy || previousOccupant(row, catalog.rows)) stats.prior++;
+      rows.push(row);
+    }
+  }
+  rows.sort((a, b) => priorityScore(b) - priorityScore(a) || Number(b.lunch === "yes") - Number(a.lunch === "yes"));
+  return { rows, stats, deferred: picks.length - offset };
+}
+
+export async function runScan({ catalog, source, now, remaining, dryRun, request, inspect, history, log = report }) {
   for (const r of source.reports) {
     const errors = [...new Set(r.issues)].join(", ");
     log(r.label + " · 요청 성공 " + r.success + "회 · 조회 " + r.records + "건" +
@@ -109,11 +159,24 @@ export async function runScan({ catalog, source, now, remaining, dryRun, request
   const { stats, picks } = rankCandidates(source, catalog, now);
   log("검색 " + stats.input + "건 · 범위 외 또는 필수 정보 오류 " + stats.invalid +
     "건 · 기존 매장 " + stats.catalog + "건 · 검색 내 중복 " + stats.repeated + "건 · 대조 후보 " + picks.length + "곳");
+  let ready = picks, unscreened = 0;
+  if (inspect) {
+    const screened = await screen(picks, { catalog, now, remaining, request, inspect, history });
+    ready = screened.rows;
+    unscreened = screened.deferred;
+    const s = screened.stats;
+    log("상세 확인 " + s.checked + "곳 · 이력 등 사전 제외 " + s.queued + "곳 · 점심 미영업 제외 " + s.closed +
+      "곳 · 시간 미확인 " + s.unknown + "곳 · 상세 요청 실패 " + s.failed + "곳", !!s.failed);
+    log("인허가 변경 " + s.changed + "곳 · 같은 자리·이전 상호 검토 " + s.prior + "곳 · 사업자 오픈 공지 " +
+      s.notices + "곳 · 점심 메뉴 제안 " + s.meals + "곳 · 주소 이력 조회 실패 " + s.historyFailed + "곳", !!s.historyFailed);
+    if (dryRun && !remaining) log("금일 한도 소진 · 한도 적용 전 검토 후보 " + ready.length + "곳 · 저장 없음");
+  }
   if (!request) {
-    log("로컬 미리보기 · 운영 대기 목록 조회 및 저장 생략 · 개업 단서 " + picks.filter(score).length + "곳");
+    log("로컬 미리보기 · 운영 대기 목록 조회 및 저장 생략 · 개업 단서 " + ready.filter((r) => score(r) || r.announcement).length + "곳");
     return;
   }
-  const r = await enqueue(picks, remaining, dryRun, request);
+  const r = await enqueue(ready, remaining, dryRun, request);
+  r.deferred += unscreened;
   log("기접수·처리 이력 " + r.queued + "곳 · 배포 목록 중복 " + r.exists + "곳 · 검증 제외 " + r.invalid +
     "곳 · 한도 도달 후 미처리 " + (r.deferred + r.limit) + "곳", !!r.invalid);
   log((dryRun ? "저장 없이 접수 가능 " + r.eligible : "승인 대기 추가 " + r.submitted) + "곳 · 네이버 신규 오픈 " +
@@ -145,7 +208,8 @@ async function main() {
   const catalog = catalogIndex();
   report(dateKST(now) + " 한국 시간 · 반경 " + radius + "m · 등록 및 보류 " + catalog.count + "건 대조");
   const key = process.env.KAKAO_REST_API_KEY?.trim();
-  const firstPage = await firstKakaoPage(catalog.office, key);
+  const http = new MapHttp(16000);
+  const firstPage = await firstKakaoPage(catalog.office, key, http);
   if (remote && process.env.GITHUB_OUTPUT && retryNetwork(firstPage.error, process.argv)) {
     appendFileSync(process.env.GITHUB_OUTPUT, "retry_network=true\n");
     return report("카카오 " + firstPage.error + " · 접수 전 새 실행 환경에서 한 번 재시도합니다.", true);
@@ -157,9 +221,9 @@ async function main() {
     return report("카카오 FD6 조회 " + stats.input + "건 · 기존 매장 " + stats.catalog +
       "건 · 저장소 대조 후 후보 " + picks.length + "곳 · 대기 목록 변경 없음", !stats.input);
   }
-  const source = await collect({ office: catalog.office, now, key, firstPage });
+  const source = await collect({ office: catalog.office, now, key, firstPage, http });
   const result = await runScan({ catalog, source, now, remaining: state?.remaining ?? dailyLimit,
-    dryRun, request: remote ? call : undefined });
+    dryRun, request: remote ? call : undefined, inspect: (row) => inspectPlace(http, row, now), history: lookupHistory });
   if (state) {
     const after = await readState();
     report("자동 접수 누계 " + state.total + " → " + after.total + "곳 · 오늘 " + after.today +

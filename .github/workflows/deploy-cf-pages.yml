@@ -9,6 +9,7 @@ on:
       - "functions/**"
       - "wrangler.toml"
       - "lunch-spots/scripts/lib/naver-detail.ts"
+      - "lunch-spots/scripts/lib/lunch-menu.ts"
       - "lunch-spots/scripts/lib/region-parse.mjs"
       - "scripts/check-sensitive.mjs"
       - ".github/workflows/deploy-cf-pages.yml"

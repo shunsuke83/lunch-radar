@@ -1,3 +1,4 @@
+import { lunchMenus } from "../lunch-spots/scripts/lib/lunch-menu.ts";
 import { apolloState, parseHome, parseMenu } from "../lunch-spots/scripts/lib/naver-detail.ts";
 import { categories } from "./places.mjs";
 
@@ -45,7 +46,7 @@ export async function lookup({ provider, id }, request = fetch) {
       address = info.address?.road || info.address?.disp;
       location = { lat: info.point?.lat, lng: info.point?.lon };
       category = info.category?.name2 ?? info.category?.name;
-      item = data.menu?.menus?.items?.[0];
+      item = lunchMenus((data.menu?.menus?.items ?? []).map((m) => ({ name: m.name, price: m.price, repr: m.is_recommend })), 1, String(name ?? ""))[0];
     }
     const short = (v, n) => typeof v === "string" && v.length <= n ? v.trim() : "";
     return {
