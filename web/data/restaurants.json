@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T09:14:00.156Z",
+  "updatedAt": "2026-12-24T09:17:40.538Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -13022,6 +13022,267 @@
         }
       ],
       "priceRange": "180,000원"
+    },
+    {
+      "slug": "naver-2017043857",
+      "name": "원조감자탕일미집 양재점",
+      "address": "서울 서초구 남부순환로 2567 1층 101-A호",
+      "location": {
+        "lat": 37.484551,
+        "lng": 127.0312461
+      },
+      "category": "한식",
+      "area": "서초구",
+      "menu": [
+        {
+          "name": "감자탕 백반",
+          "price": 10000
+        }
+      ],
+      "naver": {
+        "placeId": "2017043857",
+        "url": "https://map.naver.com/p/entry/place/2017043857"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "curated": {
+        "by": "지도 링크 승인 #1",
+        "url": "https://map.naver.com/p/entry/place/2017043857"
+      }
+    },
+    {
+      "slug": "naver-2077155452",
+      "name": "명당부대찌개",
+      "address": "서울 강남구 강남대로58길 19 1층",
+      "location": {
+        "lat": 37.4897092,
+        "lng": 127.0336632
+      },
+      "category": "한식",
+      "area": "강남구",
+      "menu": [
+        {
+          "name": "부대찌개",
+          "price": 12000
+        }
+      ],
+      "naver": {
+        "placeId": "2077155452",
+        "url": "https://map.naver.com/p/entry/place/2077155452"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "curated": {
+        "by": "지도 링크 승인 #2",
+        "url": "https://map.naver.com/p/entry/place/2077155452"
+      }
+    },
+    {
+      "slug": "naver-2028585146",
+      "name": "프로티너 양재역점",
+      "address": "서울 서초구 남부순환로 2614 한솔로이젠트 1층 101호, 112호",
+      "location": {
+        "lat": 37.4845891,
+        "lng": 127.0365229
+      },
+      "category": "샐러드",
+      "area": "서초구",
+      "menu": [
+        {
+          "name": "연어스테이크 박스 (S)",
+          "price": 11700
+        }
+      ],
+      "naver": {
+        "placeId": "2028585146",
+        "url": "https://map.naver.com/p/entry/place/2028585146"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "curated": {
+        "by": "지도 링크 승인 #3",
+        "url": "https://map.naver.com/p/entry/place/2028585146"
+      }
+    },
+    {
+      "slug": "naver-3765171253",
+      "name": "찐쭈꾸미 양재직영점",
+      "address": "서울 서초구 남부순환로356길 51 1층",
+      "location": {
+        "lat": 37.4827003,
+        "lng": 127.0385591
+      },
+      "category": "한식",
+      "area": "서초구",
+      "menu": [
+        {
+          "name": "찐쭈꾸미덮밥",
+          "price": 13000
+        }
+      ],
+      "naver": {
+        "placeId": "3765171253",
+        "url": "https://map.naver.com/p/entry/place/3765171253"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "curated": {
+        "by": "지도 링크 승인 #4",
+        "url": "https://map.naver.com/p/entry/place/3765171253"
+      }
+    },
+    {
+      "slug": "naver-2043520003",
+      "name": "서울하노이 양재직영점",
+      "address": "서울 서초구 강남대로30길 63 1층 101호",
+      "location": {
+        "lat": 37.4827551,
+        "lng": 127.040597
+      },
+      "category": "아시안",
+      "area": "서초구",
+      "menu": [
+        {
+          "name": "야채 듬뿍 쌀국수",
+          "price": 9900
+        }
+      ],
+      "naver": {
+        "placeId": "2043520003",
+        "url": "https://map.naver.com/p/entry/place/2043520003"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "curated": {
+        "by": "지도 링크 승인 #5",
+        "url": "https://map.naver.com/p/entry/place/2043520003"
+      }
+    },
+    {
+      "slug": "naver-2050478752",
+      "name": "할머니의 부뚜막 양재역점",
+      "address": "서울 서초구 강남대로37길 38 1층",
+      "location": {
+        "lat": 37.484957,
+        "lng": 127.0314321
+      },
+      "category": "한식",
+      "area": "서초구",
+      "menu": [
+        {
+          "name": "청국장 백반",
+          "price": 10000
+        }
+      ],
+      "naver": {
+        "placeId": "2050478752",
+        "url": "https://map.naver.com/p/entry/place/2050478752"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "curated": {
+        "by": "지도 링크 승인 #6",
+        "url": "https://map.naver.com/p/entry/place/2050478752"
+      }
+    },
+    {
+      "slug": "naver-2015868552",
+      "name": "산청옥",
+      "address": "서울 강남구 논현로30길 28 1층",
+      "location": {
+        "lat": 37.4841067,
+        "lng": 127.0443068
+      },
+      "category": "한식",
+      "area": "강남구",
+      "menu": [
+        {
+          "name": "얼큰청국장 정식",
+          "price": 12000
+        }
+      ],
+      "naver": {
+        "placeId": "2015868552",
+        "url": "https://map.naver.com/p/entry/place/2015868552"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "curated": {
+        "by": "지도 링크 승인 #7",
+        "url": "https://map.naver.com/p/entry/place/2015868552"
+      }
+    },
+    {
+      "slug": "naver-2031285937",
+      "name": "샤브한끼 강남2호점",
+      "address": "서울 강남구 도곡로7길 19 102호",
+      "location": {
+        "lat": 37.4919379,
+        "lng": 127.0342511
+      },
+      "category": "한식",
+      "area": "강남구",
+      "menu": [
+        {
+          "name": "맑은 샤브",
+          "price": 12900
+        }
+      ],
+      "naver": {
+        "placeId": "2031285937",
+        "url": "https://map.naver.com/p/entry/place/2031285937"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "curated": {
+        "by": "지도 링크 승인 #8",
+        "url": "https://map.naver.com/p/entry/place/2031285937"
+      }
+    },
+    {
+      "slug": "naver-1106978299",
+      "name": "세광양대창 양재점",
+      "address": "서울 서초구 강남대로 222-6 1층 세광양대창",
+      "location": {
+        "lat": 37.4839125,
+        "lng": 127.0357545
+      },
+      "category": "한식",
+      "area": "서초구",
+      "menu": [
+        {
+          "name": "[점심특선] 차돌순두부",
+          "price": 9000
+        }
+      ],
+      "naver": {
+        "placeId": "1106978299",
+        "url": "https://map.naver.com/p/entry/place/1106978299"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2026-12-24T09:17:40.538Z",
+      "updatedAt": "2026-12-24T09:17:40.538Z",
+      "curated": {
+        "by": "지도 링크 승인 #10",
+        "url": "https://map.naver.com/p/entry/place/1106978299"
+      }
     }
   ],
   "office": {
