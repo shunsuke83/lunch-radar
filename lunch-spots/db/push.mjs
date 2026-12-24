@@ -86,7 +86,6 @@ for (const c of changes) {
 db.query(
   `INSERT INTO meta (key, value, updated_at) VALUES (?, ?, ?)
    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-  ["last_message_ts", built.officeMeta.lastMessageTs ?? "", now],
 );
 db.query(
   `INSERT INTO meta (key, value, updated_at) VALUES (?, ?, ?)

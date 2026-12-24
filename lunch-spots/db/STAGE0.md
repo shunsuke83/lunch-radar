@@ -26,10 +26,10 @@ Locked in [DECISIONS.md](./DECISIONS.md) (scope A, separate D1 `lunch-radar`, Pa
 
 ## Export / verify / pull
 
-- `db:import` → local SQLite 9,991 rows with `meta.last_message_ts` + `meta.office`.
+- `db:import` → local SQLite 9,991 rows with `meta.office`.
 - `db:export --to-tmp` / `db:pull` (default `.cache/pull-out`) recreate 17 regions + office.
 - `db:verify` reports **expected** slug diffs from 47-merge + yangjae (not byte-identical to pre-merge JSON). Index counts match region files.
-- `db:pull` requires `last_message_ts` and `office`; refuses otherwise. Use `--write-web` only when intentionally replacing repo catalogs.
+- `db:pull` requires `office`; refuses otherwise. Use `--write-web` only when intentionally replacing repo catalogs.
 
 ## Shadow
 

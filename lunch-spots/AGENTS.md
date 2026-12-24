@@ -1,41 +1,27 @@
 # lunch-spots
 
-Agent SDK project (`@grok/agent-sdk`). This file is
-for coding agents editing the project. The served agent's prompt is
-`bot/instructions.md`.
+Maintain the existing Lunch Radar catalog. The Slack agent and discovery tools have been retired.
 
 ## Loop
 
-```bash
-agent-sdk validate --dir .
-agent-sdk info --dir . --json
-agent-sdk run --dir . --message "..."
-agent-sdk eval --dir .
-npm run check
-```
+Use Node.js 22.13+ and npm. Run these checks from this directory.
 
-Run the CLI under Node, never Bun.
+```bash
+npm ci
+npm run check
+npm test
+npm run catalog:quality
+```
 
 ## Layout
 
-- `bot/instructions.md` is the always-on prompt. Keep it short.
-- `bot/tools/<name>.ts` is one tool per file. The filename is the tool name.
-- `bot/lib/` is shared code. Never discovered.
-- `evals/` is filesystem evals (`evals/evals.config.ts` required).
-  Not `bot/evals/`. That path is ignored.
+- `scripts/enrich-places.ts` updates existing restaurants. Preserve the checks in `scripts/lib/refresh-guard.ts` and `scripts/verify-refresh.ts`.
+- `scripts/lib/` contains shared catalog types, matching and parsing rules.
+- `ci/` uses Node's test runner with isolated fixtures. Keep network requests out of tests.
+- D1 catalog store (Stage 0) details are in `db/README.md`, decisions in `db/DECISIONS.md`, gates in `db/STAGE0.md`. Prefer `npm run db:pull` / `db:push` around DB maintenance. Use `--write-web` only when intentionally replacing repository JSON.
 
-## Do not
+## Constraints
 
-- Grow host TypeScript for formatting, classification, or reply composition.
-  That stays in instructions/skills. Host code owns auth, idempotency,
-  evidence seeding, and side-effect gates.
-- Add npm deps on a first cut. Stick to what `@grok/agent-sdk` already ships.
-- Point `serve` at a parent folder during bring-up. It mounts every sibling.
-
-## Pointers
-
-- Package loop: `node_modules/@grok/agent-sdk/AGENTS.md`
-- Skills: `node_modules/@grok/agent-sdk/skills/` (`create-agent`, `deploy`, `evals`, `hillclimb`, `debug`)
-- Docs: `npx @grok/agent-sdk docs`
-- LLM docs index: `node_modules/@grok/agent-sdk/dist/docs/llms.txt`
-- D1 catalog store (Stage 0): `db/README.md`, decisions in `db/DECISIONS.md`, gates in `db/STAGE0.md`. Prefer `npm run db:pull` / `db:push` around catalog scripts; do not `--write-web` unless replacing repo JSON on purpose.
+- Keep the host code focused on verification, idempotency and safe writes.
+- Use existing dependencies. Do not add npm dependencies on a first cut.
+- Never serve a parent directory that exposes sibling files.

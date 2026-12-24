@@ -2,7 +2,7 @@
 // Fails when tracked files would publish Slack identifiers or secrets.
 // The repo and GitHub Pages are public, and a leak in any commit needs a
 // history rewrite, so this runs before commit (.githooks), in CI, before the
-// Pages build, and before the collector commits.
+// Pages build, and before an automatic refresh commits.
 //
 //   node scripts/check-sensitive.mjs            tracked files in the working tree
 //   node scripts/check-sensitive.mjs --staged   staged content (pre-commit hook)
@@ -58,7 +58,7 @@ for (const file of files) {
   if (file === CATALOG) checkCatalog(text);
 }
 
-/** Collector rows carry no Slack metadata; hand-added rows use `curated`, never `source`. */
+/** Catalog rows carry no Slack metadata. Curated rows use `curated`, never `source`. */
 function checkCatalog(text) {
   let catalog;
   try {
@@ -67,7 +67,9 @@ function checkCatalog(text) {
     problems.push(`${CATALOG}: invalid JSON (${err.message})`);
     return;
   }
-  if ("channelId" in catalog) problems.push(`${CATALOG}: top-level channelId`);
+  for (const key of ["channelId", "lastMessageTs"]) {
+    if (key in catalog) problems.push(`${CATALOG}: top-level ${key}`);
+  }
   for (const [i, r] of (catalog.restaurants ?? []).entries()) {
     const where = `${CATALOG}: restaurants[${i}] ${r?.name ?? ""}`.trim();
     for (const key of ["source", "countedMessages", "author", "messageTs", "permalink", "channelId"]) {

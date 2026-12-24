@@ -1,7 +1,6 @@
 {
   "updatedAt": "2026-12-24T06:07:20.305Z",
-  "source": "slack-export",
-  "lastMessageTs": "1797991218.271009",
+  "source": "catalog",
   "restaurants": [
     {
       "slug": "국미당-양재역",

@@ -1,4 +1,4 @@
-import type { DailyHours, GeoPoint, MenuItem, OpeningHours, Weekday } from "../../bot/lib/restaurants.js";
+import type { DailyHours, GeoPoint, MenuItem, OpeningHours, Weekday } from "./restaurants.ts";
 
 type Apollo = Record<string, Record<string, unknown>>;
 

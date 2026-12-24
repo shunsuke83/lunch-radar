@@ -1,5 +1,5 @@
-/** Shared category rules for fix-categories + import-naver (first match wins).
- *  Keep in sync with bot/lib/structure.ts GROUP_RULES.
+/** Shared category rules for existing catalog entries (first match wins).
+ *  Keep in sync with scripts/lib/structure.ts GROUP_RULES.
  *  Hand overrides in category-overrides.json win over these for listed places.
  *
  *  Tonkatsu split:

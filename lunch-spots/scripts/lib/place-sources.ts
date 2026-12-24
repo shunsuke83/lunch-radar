@@ -1,9 +1,9 @@
-// Unofficial Naver / Kakao place lookups shared by the enrich and import
-// scripts. Collection uses politeFetch backoff. The separate read-only hours
+// Unofficial Naver / Kakao place lookups for existing places.
+// Refresh uses politeFetch backoff. The separate read-only hours
 // audit paces requests in its own loop and stops on provider errors.
-import type { GeoPoint, Restaurant } from "../../bot/lib/restaurants.js";
-import { matchesPlaceName } from "../../bot/lib/place-match.js";
-import { apolloState, parseHome, parseMenu, type NaverPlaceDetail } from "./naver-detail.js";
+import type { GeoPoint, Restaurant } from "./restaurants.ts";
+import { matchesPlaceName } from "./place-match.ts";
+import { apolloState, parseHome, parseMenu, type NaverPlaceDetail } from "./naver-detail.ts";
 export { apolloState, type NaverPlaceDetail };
 
 const MOBILE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)";
@@ -69,11 +69,11 @@ export type NaverHit = {
 };
 
 /**
- * Naver Map place search (the mobile list page), nearest name match within
+ * Naver Map place search (the mobile list page), unique match within
  * `maxMeters` of `near`. The list carries the review count and, unlike the
  * place page, the star score when the owner publishes it.
  */
-export async function naverSearch(name: string, near: GeoPoint, maxMeters = 500): Promise<NaverHit | undefined> {
+export async function naverSearch(name: string, near: GeoPoint, maxMeters: number, placeId?: string): Promise<NaverHit | undefined> {
   const url = `https://m.place.naver.com/restaurant/list?query=${encodeURIComponent(name)}&x=${near.lng}&y=${near.lat}`;
   const state = apolloState(
     await politeFetch(url, { "User-Agent": MOBILE_UA, "Accept-Language": "ko-KR,ko;q=0.9" }),
@@ -88,8 +88,8 @@ export async function naverSearch(name: string, near: GeoPoint, maxMeters = 500)
       score: num(v.visitorReviewScore),
     }))
     .filter((h) => matchesPlaceName(name, h.name) && distanceM(near, h.point) <= maxMeters)
-    .sort((a, b) => distanceM(near, a.point) - distanceM(near, b.point));
-  return hits[0];
+    .filter((h) => !placeId || h.placeId === placeId);
+  return hits.length === 1 ? hits[0] : undefined;
 }
 
 export type KakaoPlace = {
@@ -103,12 +103,13 @@ export type KakaoPlace = {
   address_name?: string;
 };
 
-/** Kakao Local keyword search (official API, REST key), nearest name match. */
+/** Kakao Local keyword search (official API, REST key), unique matching listing. */
 export async function kakaoSearch(
   key: string,
   name: string,
   near: GeoPoint,
-  radius = 500,
+  radius: number,
+  kakaoId?: string,
 ): Promise<KakaoPlace | undefined> {
   for (const category of ["FD6", "CE7", ""]) {
     const params = new URLSearchParams({
@@ -125,20 +126,12 @@ export async function kakaoSearch(
     });
     if (!res.ok) throw new Error(`Kakao keyword HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const { documents = [] } = (await res.json()) as { documents?: KakaoPlace[] };
-    const hit = documents.find((d) => matchesPlaceName(name, d.place_name));
-    if (hit) return hit;
+    const hits = documents.filter((d) => matchesPlaceName(name, d.place_name) && (!kakaoId || d.id === kakaoId));
+    if (hits.length > 1) return undefined;
+    if (hits.length === 1) return hits[0];
   }
   return undefined;
 }
-
-/** One row of .cache/kakao-places.json, keyed by Naver place id; no kakaoId = not on Kakao Map. */
-export type KakaoCacheEntry = {
-  checkedAt: string;
-  kakaoId?: string;
-  kakaoUrl?: string;
-  score?: number;
-  count?: number;
-};
 
 /** Kakao Map review score from the place panel (no official API). */
 export async function kakaoRating(kakaoId: string): Promise<{ score: number; count: number } | undefined> {
@@ -169,7 +162,7 @@ export async function naverPlaceDetail(sid: string): Promise<NaverPlaceDetail> {
   return { ...home, menu };
 }
 
-/** One read per audit target. Abort the batch on throttling instead of retrying on the collection path. */
+/** One read per audit target. Abort the batch on throttling instead of retrying during refresh. */
 export async function auditHome(sid: string): Promise<NaverPlaceDetail | undefined> {
   const res = await fetch(`https://m.place.naver.com/restaurant/${sid}/home`, {
     headers: placeHeaders,

@@ -1,9 +1,9 @@
 // Office catalog only. Remote checks are read-only, paced and separate from publication.
 import { appendFile, readFile } from "node:fs/promises";
-import { catalogAliases, type Restaurant } from "../bot/lib/restaurants.js";
-import { naverAssignments } from "./lib/enrich-health.js";
-import { sameWeek } from "./lib/naver-detail.js";
-import { auditHome, sameListing, sleep } from "./lib/place-sources.js";
+import { catalogAliases, type Restaurant } from "./lib/restaurants.ts";
+import { naverAssignments } from "./lib/enrich-health.ts";
+import { sameWeek } from "./lib/naver-detail.ts";
+import { auditHome, sameListing, sleep } from "./lib/place-sources.ts";
 
 const file = new URL("../../web/data/restaurants.json", import.meta.url);
 const rows: Restaurant[] = JSON.parse(await readFile(file, "utf8")).restaurants;
