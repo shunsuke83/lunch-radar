@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T09:23:27.617Z",
+  "updatedAt": "2026-12-25T09:04:46.553Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -5302,16 +5302,16 @@
         "placeId": "2015639999",
         "url": "https://map.naver.com/p/entry/place/2015639999"
       },
-      "naverReviews": 26,
-      "naverCheckedAt": "2026-12-18T08:24:33.800Z",
+      "naverReviews": 28,
+      "naverCheckedAt": "2026-12-25T09:01:42.527Z",
       "rating": {
         "score": 3.7,
         "count": 3,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1322790386",
-        "fetchedAt": "2026-12-18T08:24:29.509Z"
+        "fetchedAt": "2026-12-25T09:03:26.139Z"
       },
-      "ratingCheckedAt": "2026-12-18T08:24:29.509Z",
+      "ratingCheckedAt": "2026-12-25T09:03:26.139Z",
       "walkMeters": 761,
       "walkMinutes": 12,
       "walkFromMap": true,
@@ -5846,13 +5846,13 @@
         "kakaoUrl": "https://place.map.kakao.com/27321852",
         "address": "서울 서초구 강남대로53길 7"
       },
-      "ratingCheckedAt": "2026-12-18T08:24:43.037Z",
+      "ratingCheckedAt": "2026-12-25T09:03:27.944Z",
       "rating": {
         "score": 4.1,
         "count": 141,
         "source": "kakao",
         "url": "https://place.map.kakao.com/27321852",
-        "fetchedAt": "2026-12-18T08:24:43.037Z"
+        "fetchedAt": "2026-12-25T09:03:27.944Z"
       },
       "naverCheckedAt": "2026-12-18T08:24:47.444Z",
       "walkMinutes": 21,
@@ -13051,7 +13051,12 @@
         "by": "지도 링크 승인 #1",
         "url": "https://map.naver.com/p/entry/place/2017043857"
       },
-      "permitId": "3210000-101-2026-00468"
+      "permitId": "3210000-101-2026-00468",
+      "naverReviews": 3,
+      "naverCheckedAt": "2026-12-25T09:01:49.730Z",
+      "walkMeters": 338,
+      "walkMinutes": 6,
+      "walkFromMap": true
     },
     {
       "slug": "naver-2077155452",
@@ -13081,7 +13086,13 @@
         "by": "지도 링크 승인 #2",
         "url": "https://map.naver.com/p/entry/place/2077155452"
       },
-      "permitId": "3220000-101-2026-01009"
+      "permitId": "3220000-101-2026-01009",
+      "naverReviews": 130,
+      "naverScore": 4.97,
+      "naverCheckedAt": "2026-12-25T09:01:53.282Z",
+      "walkMeters": 717,
+      "walkMinutes": 11,
+      "walkFromMap": true
     },
     {
       "slug": "naver-2028585146",
@@ -13111,15 +13122,20 @@
         "by": "지도 링크 승인 #3",
         "url": "https://map.naver.com/p/entry/place/2028585146"
       },
-      "permitId": "3210000-101-2024-00236"
+      "permitId": "3210000-101-2024-00236",
+      "naverReviews": 114,
+      "naverCheckedAt": "2026-12-25T09:01:56.836Z",
+      "walkMeters": 370,
+      "walkMinutes": 6,
+      "walkFromMap": true
     },
     {
       "slug": "naver-3765171253",
       "name": "찐쭈꾸미 양재직영점",
       "address": "서울 서초구 남부순환로356길 51 1층",
       "location": {
-        "lat": 37.4827003,
-        "lng": 127.0385591
+        "lat": 37.4827067789803,
+        "lng": 127.03852414329192
       },
       "category": "한식",
       "area": "서초구",
@@ -13144,7 +13160,26 @@
       "hours": {
         "open": "11:00",
         "close": "24:00"
-      }
+      },
+      "naverReviews": 226,
+      "naverScore": 4.94,
+      "naverCheckedAt": "2026-12-25T09:02:00.507Z",
+      "place": {
+        "kakaoId": "780668976",
+        "kakaoUrl": "https://place.map.kakao.com/780668976",
+        "address": "서울 서초구 남부순환로356길 51"
+      },
+      "ratingCheckedAt": "2026-12-25T09:03:29.512Z",
+      "rating": {
+        "score": 5,
+        "count": 66,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/780668976",
+        "fetchedAt": "2026-12-25T09:03:29.512Z"
+      },
+      "walkMeters": 623,
+      "walkMinutes": 10,
+      "walkFromMap": true
     },
     {
       "slug": "naver-2043520003",
@@ -13180,15 +13215,20 @@
         "close": "22:00",
         "breakStart": "15:00",
         "breakEnd": "17:00"
-      }
+      },
+      "naverReviews": 44,
+      "naverCheckedAt": "2026-12-25T09:02:04.160Z",
+      "walkMeters": 817,
+      "walkMinutes": 13,
+      "walkFromMap": true
     },
     {
       "slug": "naver-2050478752",
       "name": "할머니의 부뚜막 양재역점",
       "address": "서울 서초구 강남대로37길 38 1층",
       "location": {
-        "lat": 37.484957,
-        "lng": 127.0314321
+        "lat": 37.4849343737686,
+        "lng": 127.03141677086
       },
       "category": "한식",
       "area": "서초구",
@@ -13210,15 +13250,34 @@
         "by": "지도 링크 승인 #6",
         "url": "https://map.naver.com/p/entry/place/2050478752"
       },
-      "permitId": "3210000-101-2000-15408"
+      "permitId": "3210000-101-2000-15408",
+      "naverReviews": 282,
+      "naverScore": 4.95,
+      "naverCheckedAt": "2026-12-25T09:02:07.679Z",
+      "place": {
+        "kakaoId": "722933712",
+        "kakaoUrl": "https://place.map.kakao.com/722933712",
+        "address": "서울 서초구 강남대로37길 38"
+      },
+      "ratingCheckedAt": "2026-12-25T09:03:31.077Z",
+      "rating": {
+        "score": 5,
+        "count": 3,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/722933712",
+        "fetchedAt": "2026-12-25T09:03:31.077Z"
+      },
+      "walkMeters": 347,
+      "walkMinutes": 6,
+      "walkFromMap": true
     },
     {
       "slug": "naver-2015868552",
       "name": "산청옥",
       "address": "서울 강남구 논현로30길 28 1층",
       "location": {
-        "lat": 37.4841067,
-        "lng": 127.0443068
+        "lat": 37.4840932027607,
+        "lng": 127.044316076889
       },
       "category": "한식",
       "area": "강남구",
@@ -13256,15 +13315,33 @@
             "close": "21:20"
           }
         }
-      }
+      },
+      "naverReviews": 92,
+      "naverCheckedAt": "2026-12-25T09:02:11.289Z",
+      "place": {
+        "kakaoId": "1273083511",
+        "kakaoUrl": "https://place.map.kakao.com/1273083511",
+        "address": "서울 강남구 논현로30길 28"
+      },
+      "ratingCheckedAt": "2026-12-25T09:03:32.690Z",
+      "rating": {
+        "score": 4.3,
+        "count": 9,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/1273083511",
+        "fetchedAt": "2026-12-25T09:03:32.690Z"
+      },
+      "walkMeters": 1054,
+      "walkMinutes": 18,
+      "walkFromMap": true
     },
     {
       "slug": "naver-2031285937",
       "name": "샤브한끼 강남2호점",
       "address": "서울 강남구 도곡로7길 19 송암빌리지 지하1층 102호",
       "location": {
-        "lat": 37.4919379,
-        "lng": 127.0342511
+        "lat": 37.4919353217081,
+        "lng": 127.034238723927
       },
       "category": "한식",
       "area": "강남구",
@@ -13286,7 +13363,26 @@
         "by": "지도 링크 승인 #8",
         "url": "https://map.naver.com/p/entry/place/2031285937"
       },
-      "permitId": "3220000-101-2026-01106"
+      "permitId": "3220000-101-2026-01106",
+      "naverReviews": 46,
+      "naverScore": 4.97,
+      "naverCheckedAt": "2026-12-25T09:02:14.831Z",
+      "place": {
+        "kakaoId": "408581105",
+        "kakaoUrl": "https://place.map.kakao.com/408581105",
+        "address": "서울 강남구 도곡로7길 19"
+      },
+      "ratingCheckedAt": "2026-12-25T09:03:34.220Z",
+      "rating": {
+        "score": 4.5,
+        "count": 2,
+        "source": "kakao",
+        "url": "https://place.map.kakao.com/408581105",
+        "fetchedAt": "2026-12-25T09:03:34.220Z"
+      },
+      "walkMeters": 1080,
+      "walkMinutes": 17,
+      "walkFromMap": true
     },
     {
       "slug": "naver-1106978299",
@@ -13320,7 +13416,13 @@
       "hours": {
         "open": "11:30",
         "close": "22:30"
-      }
+      },
+      "naverReviews": 2111,
+      "naverScore": 4.78,
+      "naverCheckedAt": "2026-12-25T09:02:18.346Z",
+      "walkMeters": 248,
+      "walkMinutes": 5,
+      "walkFromMap": true
     }
   ],
   "office": {
