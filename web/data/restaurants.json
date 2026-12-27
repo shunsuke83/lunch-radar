@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T08:46:34.028Z",
+  "updatedAt": "2026-12-27T08:54:54.106Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -41,13 +41,13 @@
         "kakaoUrl": "https://place.map.kakao.com/899406562",
         "address": "서울 강남구 남부순환로359길 19"
       },
-      "ratingCheckedAt": "2026-12-20T08:16:31.183Z",
+      "ratingCheckedAt": "2026-12-27T08:51:19.019Z",
       "rating": {
         "score": 3.3,
         "count": 72,
         "source": "kakao",
         "url": "https://place.map.kakao.com/899406562",
-        "fetchedAt": "2026-12-20T08:16:31.183Z"
+        "fetchedAt": "2026-12-27T08:51:19.019Z"
       },
       "naverCheckedAt": "2026-12-20T08:19:43.614Z",
       "naver": {
@@ -97,13 +97,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1898111480",
         "address": "서울 서초구 서운로6길 22"
       },
-      "ratingCheckedAt": "2026-12-20T08:19:47.776Z",
+      "ratingCheckedAt": "2026-12-27T08:51:20.722Z",
       "rating": {
         "score": 3.4,
         "count": 58,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1898111480",
-        "fetchedAt": "2026-12-20T08:19:47.776Z"
+        "fetchedAt": "2026-12-27T08:51:20.722Z"
       },
       "naver": {
         "placeId": "1698302178",
@@ -156,13 +156,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1457439855",
         "address": "서울 서초구 남부순환로 2579"
       },
-      "ratingCheckedAt": "2026-12-20T08:19:55.597Z",
+      "ratingCheckedAt": "2026-12-27T08:51:22.204Z",
       "rating": {
         "score": 3.2,
         "count": 6,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1457439855",
-        "fetchedAt": "2026-12-20T08:19:55.597Z"
+        "fetchedAt": "2026-12-27T08:51:22.204Z"
       },
       "naverCheckedAt": "2026-12-20T08:19:59.916Z",
       "naver": {
@@ -272,13 +272,13 @@
         "kakaoUrl": "https://place.map.kakao.com/14590990",
         "address": "서울 강남구 남부순환로359길 31"
       },
-      "ratingCheckedAt": "2026-12-20T08:20:10.789Z",
+      "ratingCheckedAt": "2026-12-27T08:51:23.771Z",
       "rating": {
         "score": 3.8,
         "count": 178,
         "source": "kakao",
         "url": "https://place.map.kakao.com/14590990",
-        "fetchedAt": "2026-12-20T08:20:10.789Z"
+        "fetchedAt": "2026-12-27T08:51:23.771Z"
       },
       "naver": {
         "placeId": "20897027",
@@ -381,13 +381,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1392790108",
         "address": "서울 서초구 남부순환로347길 20"
       },
-      "ratingCheckedAt": "2026-12-20T08:20:26.299Z",
+      "ratingCheckedAt": "2026-12-27T08:51:25.385Z",
       "rating": {
         "score": 3.5,
         "count": 11,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1392790108",
-        "fetchedAt": "2026-12-20T08:20:26.299Z"
+        "fetchedAt": "2026-12-27T08:51:25.385Z"
       },
       "naverCheckedAt": "2026-12-20T08:20:30.538Z",
       "naver": {
@@ -541,13 +541,13 @@
         "kakaoUrl": "https://place.map.kakao.com/2104071381",
         "address": "서울 강남구 남부순환로359길 14"
       },
-      "ratingCheckedAt": "2026-12-20T08:20:41.050Z",
+      "ratingCheckedAt": "2026-12-27T08:51:28.352Z",
       "rating": {
         "score": 4.6,
         "count": 20,
         "source": "kakao",
         "url": "https://place.map.kakao.com/2104071381",
-        "fetchedAt": "2026-12-20T08:20:41.050Z"
+        "fetchedAt": "2026-12-27T08:51:28.352Z"
       },
       "naverCheckedAt": "2026-12-20T08:20:45.291Z",
       "naver": {
@@ -593,13 +593,13 @@
         "kakaoUrl": "https://place.map.kakao.com/2106084901",
         "address": "서울 서초구 강남대로34길 5"
       },
-      "ratingCheckedAt": "2026-12-20T08:20:49.167Z",
+      "ratingCheckedAt": "2026-12-27T08:51:30.118Z",
       "rating": {
         "score": 4.6,
         "count": 62,
         "source": "kakao",
         "url": "https://place.map.kakao.com/2106084901",
-        "fetchedAt": "2026-12-20T08:20:49.167Z"
+        "fetchedAt": "2026-12-27T08:51:30.118Z"
       },
       "hours": {
         "open": "08:00",
@@ -708,13 +708,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1798631130",
         "address": "서울 서초구 남부순환로 2567"
       },
-      "ratingCheckedAt": "2026-12-20T08:21:04.548Z",
+      "ratingCheckedAt": "2026-12-27T08:51:31.618Z",
       "rating": {
         "score": 3,
         "count": 2,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1798631130",
-        "fetchedAt": "2026-12-20T08:21:04.548Z"
+        "fetchedAt": "2026-12-27T08:51:31.618Z"
       },
       "naverCheckedAt": "2026-12-20T08:21:08.937Z",
       "naver": {
@@ -766,13 +766,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1236636959",
         "address": "서울 강남구 남부순환로361길 7"
       },
-      "ratingCheckedAt": "2026-12-20T08:21:12.077Z",
+      "ratingCheckedAt": "2026-12-27T08:51:33.099Z",
       "rating": {
         "score": 4.2,
         "count": 19,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1236636959",
-        "fetchedAt": "2026-12-20T08:21:12.077Z"
+        "fetchedAt": "2026-12-27T08:51:33.099Z"
       },
       "naverCheckedAt": "2026-12-20T08:21:16.231Z",
       "naver": {
@@ -824,13 +824,13 @@
         "kakaoUrl": "https://place.map.kakao.com/132562159",
         "address": "서울 서초구 강남대로41길 15-19"
       },
-      "ratingCheckedAt": "2026-12-20T08:21:19.472Z",
+      "ratingCheckedAt": "2026-12-27T08:51:34.641Z",
       "rating": {
         "score": 5,
         "count": 8,
         "source": "kakao",
         "url": "https://place.map.kakao.com/132562159",
-        "fetchedAt": "2026-12-20T08:21:19.472Z"
+        "fetchedAt": "2026-12-27T08:51:34.641Z"
       },
       "naverCheckedAt": "2026-12-20T08:21:23.638Z",
       "naver": {
@@ -880,13 +880,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1809445927",
         "address": "서울 강남구 강남대로48길 6"
       },
-      "ratingCheckedAt": "2026-12-20T08:21:26.786Z",
+      "ratingCheckedAt": "2026-12-27T08:51:36.178Z",
       "rating": {
-        "score": 4.5,
-        "count": 50,
+        "score": 4.4,
+        "count": 51,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1809445927",
-        "fetchedAt": "2026-12-20T08:21:26.786Z"
+        "fetchedAt": "2026-12-27T08:51:36.178Z"
       },
       "naverCheckedAt": "2026-12-20T08:21:31.083Z",
       "naver": {
@@ -936,13 +936,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1160955124",
         "address": "서울 강남구 남부순환로359길 13"
       },
-      "ratingCheckedAt": "2026-12-20T08:21:34.240Z",
+      "ratingCheckedAt": "2026-12-27T08:51:37.749Z",
       "rating": {
         "score": 4.2,
         "count": 21,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1160955124",
-        "fetchedAt": "2026-12-20T08:21:34.240Z"
+        "fetchedAt": "2026-12-27T08:51:37.749Z"
       },
       "naverCheckedAt": "2026-12-20T08:21:38.594Z",
       "naver": {
@@ -991,13 +991,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1279884639",
         "address": "서울 서초구 남부순환로347길 52"
       },
-      "ratingCheckedAt": "2026-12-20T08:21:41.670Z",
+      "ratingCheckedAt": "2026-12-27T08:51:39.299Z",
       "rating": {
         "score": 3.1,
         "count": 28,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1279884639",
-        "fetchedAt": "2026-12-20T08:21:41.670Z"
+        "fetchedAt": "2026-12-27T08:51:39.299Z"
       },
       "naverCheckedAt": "2026-12-20T08:21:45.934Z",
       "naver": {
@@ -1047,13 +1047,13 @@
         "kakaoUrl": "https://place.map.kakao.com/320179256",
         "address": "서울 강남구 남부순환로359길 10"
       },
-      "ratingCheckedAt": "2026-12-20T08:21:49.300Z",
+      "ratingCheckedAt": "2026-12-27T08:51:40.814Z",
       "rating": {
         "score": 3.8,
         "count": 28,
         "source": "kakao",
         "url": "https://place.map.kakao.com/320179256",
-        "fetchedAt": "2026-12-20T08:21:49.300Z"
+        "fetchedAt": "2026-12-27T08:51:40.814Z"
       },
       "naverCheckedAt": "2026-12-20T08:21:53.454Z",
       "naver": {
@@ -1112,13 +1112,13 @@
         "kakaoUrl": "https://place.map.kakao.com/16296395",
         "address": "서울 서초구 강남대로45길 10"
       },
-      "ratingCheckedAt": "2026-12-20T08:21:56.532Z",
+      "ratingCheckedAt": "2026-12-27T08:51:42.284Z",
       "rating": {
         "score": 3.3,
         "count": 11,
         "source": "kakao",
         "url": "https://place.map.kakao.com/16296395",
-        "fetchedAt": "2026-12-20T08:21:56.532Z"
+        "fetchedAt": "2026-12-27T08:51:42.284Z"
       },
       "naverCheckedAt": "2026-12-20T08:22:00.772Z",
       "naver": {
@@ -1170,13 +1170,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1565116350",
         "address": "서울 서초구 서운로6길 19"
       },
-      "ratingCheckedAt": "2026-12-20T08:22:03.842Z",
+      "ratingCheckedAt": "2026-12-27T08:51:43.784Z",
       "rating": {
         "score": 4.4,
         "count": 128,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1565116350",
-        "fetchedAt": "2026-12-20T08:22:03.842Z"
+        "fetchedAt": "2026-12-27T08:51:43.784Z"
       },
       "naverCheckedAt": "2026-12-20T08:22:08.208Z",
       "naver": {
@@ -1262,13 +1262,13 @@
         "kakaoUrl": "https://place.map.kakao.com/22837365",
         "address": "서울 강남구 남부순환로363길 9-4"
       },
-      "ratingCheckedAt": "2026-12-20T08:22:16.683Z",
+      "ratingCheckedAt": "2026-12-27T08:51:45.334Z",
       "rating": {
         "score": 4.5,
         "count": 64,
         "source": "kakao",
         "url": "https://place.map.kakao.com/22837365",
-        "fetchedAt": "2026-12-20T08:22:16.683Z"
+        "fetchedAt": "2026-12-27T08:51:45.334Z"
       },
       "naverCheckedAt": "2026-12-20T08:22:20.886Z",
       "naver": {
@@ -1318,13 +1318,13 @@
         "kakaoUrl": "https://place.map.kakao.com/9278989",
         "address": "서울 서초구 강남대로 221"
       },
-      "ratingCheckedAt": "2026-12-20T08:22:23.923Z",
+      "ratingCheckedAt": "2026-12-27T08:51:46.802Z",
       "rating": {
         "score": 3.9,
         "count": 10,
         "source": "kakao",
         "url": "https://place.map.kakao.com/9278989",
-        "fetchedAt": "2026-12-20T08:22:23.923Z"
+        "fetchedAt": "2026-12-27T08:51:46.802Z"
       },
       "naverCheckedAt": "2026-12-20T08:22:28.180Z",
       "naver": {
@@ -1376,13 +1376,13 @@
         "kakaoUrl": "https://place.map.kakao.com/212834123",
         "address": "서울 강남구 강남대로44길 28"
       },
-      "ratingCheckedAt": "2026-12-20T08:22:31.552Z",
+      "ratingCheckedAt": "2026-12-27T08:51:48.282Z",
       "rating": {
         "score": 4,
         "count": 31,
         "source": "kakao",
         "url": "https://place.map.kakao.com/212834123",
-        "fetchedAt": "2026-12-20T08:22:31.552Z"
+        "fetchedAt": "2026-12-27T08:51:48.282Z"
       },
       "naverCheckedAt": "2026-12-20T08:22:35.890Z",
       "naver": {
@@ -1433,13 +1433,13 @@
         "kakaoUrl": "https://place.map.kakao.com/12533122",
         "address": "서울 서초구 강남대로39길 5"
       },
-      "ratingCheckedAt": "2026-12-20T08:22:38.969Z",
+      "ratingCheckedAt": "2026-12-27T08:51:49.848Z",
       "rating": {
         "score": 3.6,
         "count": 46,
         "source": "kakao",
         "url": "https://place.map.kakao.com/12533122",
-        "fetchedAt": "2026-12-20T08:22:38.969Z"
+        "fetchedAt": "2026-12-27T08:51:49.848Z"
       },
       "naverCheckedAt": "2026-12-20T08:22:43.357Z",
       "naver": {
@@ -1492,13 +1492,13 @@
         "kakaoUrl": "https://place.map.kakao.com/12446819",
         "address": "서울 서초구 강남대로 273"
       },
-      "ratingCheckedAt": "2026-12-20T08:22:46.521Z",
+      "ratingCheckedAt": "2026-12-27T08:51:51.421Z",
       "rating": {
         "score": 3.2,
         "count": 26,
         "source": "kakao",
         "url": "https://place.map.kakao.com/12446819",
-        "fetchedAt": "2026-12-20T08:22:46.521Z"
+        "fetchedAt": "2026-12-27T08:51:51.421Z"
       },
       "naverCheckedAt": "2026-12-20T08:22:50.918Z",
       "naver": {
@@ -1549,13 +1549,13 @@
         "kakaoUrl": "https://place.map.kakao.com/27082190",
         "address": "서울 서초구 강남대로43길 22-2"
       },
-      "ratingCheckedAt": "2026-12-20T08:22:54.030Z",
+      "ratingCheckedAt": "2026-12-27T08:51:52.882Z",
       "rating": {
         "score": 4.2,
         "count": 97,
         "source": "kakao",
         "url": "https://place.map.kakao.com/27082190",
-        "fetchedAt": "2026-12-20T08:22:54.030Z"
+        "fetchedAt": "2026-12-27T08:51:52.882Z"
       },
       "naverCheckedAt": "2026-12-20T08:22:58.313Z",
       "naver": {
@@ -1607,13 +1607,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1185236896",
         "address": "서울 서초구 강남대로30길 34"
       },
-      "ratingCheckedAt": "2026-12-20T08:23:01.399Z",
+      "ratingCheckedAt": "2026-12-27T08:51:54.416Z",
       "rating": {
         "score": 4.2,
         "count": 18,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1185236896",
-        "fetchedAt": "2026-12-20T08:23:01.399Z"
+        "fetchedAt": "2026-12-27T08:51:54.416Z"
       },
       "naverCheckedAt": "2026-12-20T08:23:05.598Z",
       "naver": {
@@ -1664,13 +1664,13 @@
         "kakaoUrl": "https://place.map.kakao.com/957969643",
         "address": "서울 서초구 남부순환로350길 19-16"
       },
-      "ratingCheckedAt": "2026-12-20T08:23:08.647Z",
+      "ratingCheckedAt": "2026-12-27T08:51:55.931Z",
       "rating": {
         "score": 4,
         "count": 81,
         "source": "kakao",
         "url": "https://place.map.kakao.com/957969643",
-        "fetchedAt": "2026-12-20T08:23:08.647Z"
+        "fetchedAt": "2026-12-27T08:51:55.931Z"
       },
       "naverCheckedAt": "2026-12-20T08:23:12.960Z",
       "naver": {
@@ -1720,13 +1720,13 @@
         "kakaoUrl": "https://place.map.kakao.com/408071280",
         "address": "서울 강남구 남부순환로359길 4"
       },
-      "ratingCheckedAt": "2026-12-20T08:23:16.245Z",
+      "ratingCheckedAt": "2026-12-27T08:51:57.546Z",
       "rating": {
-        "score": 3,
-        "count": 47,
+        "score": 2.9,
+        "count": 48,
         "source": "kakao",
         "url": "https://place.map.kakao.com/408071280",
-        "fetchedAt": "2026-12-20T08:23:16.245Z"
+        "fetchedAt": "2026-12-27T08:51:57.546Z"
       },
       "naverCheckedAt": "2026-12-20T08:24:24.364Z",
       "naver": {
@@ -1777,13 +1777,13 @@
         "kakaoUrl": "https://place.map.kakao.com/872121672",
         "address": "서울 서초구 남부순환로356길 26"
       },
-      "ratingCheckedAt": "2026-12-20T08:24:27.786Z",
+      "ratingCheckedAt": "2026-12-27T08:51:59.044Z",
       "rating": {
         "score": 4.1,
         "count": 50,
         "source": "kakao",
         "url": "https://place.map.kakao.com/872121672",
-        "fetchedAt": "2026-12-20T08:24:27.786Z"
+        "fetchedAt": "2026-12-27T08:51:59.044Z"
       },
       "naverCheckedAt": "2026-12-20T08:24:32.151Z",
       "naver": {
@@ -1833,13 +1833,13 @@
         "kakaoUrl": "https://place.map.kakao.com/783682960",
         "address": "서울 서초구 강남대로 221"
       },
-      "ratingCheckedAt": "2026-12-20T08:24:35.386Z",
+      "ratingCheckedAt": "2026-12-27T08:52:00.635Z",
       "rating": {
         "score": 3.3,
         "count": 14,
         "source": "kakao",
         "url": "https://place.map.kakao.com/783682960",
-        "fetchedAt": "2026-12-20T08:24:35.386Z"
+        "fetchedAt": "2026-12-27T08:52:00.635Z"
       },
       "naverCheckedAt": "2026-12-20T08:24:39.622Z",
       "naver": {
@@ -1891,13 +1891,13 @@
       },
       "walkMeters": 380,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:24:42.865Z",
+      "ratingCheckedAt": "2026-12-27T08:52:02.168Z",
       "rating": {
         "score": 2.2,
         "count": 30,
         "source": "kakao",
         "url": "https://place.map.kakao.com/585218532",
-        "fetchedAt": "2026-12-20T08:24:42.865Z"
+        "fetchedAt": "2026-12-27T08:52:02.168Z"
       },
       "hours": {
         "open": "10:00",
@@ -2055,13 +2055,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1776637227",
         "address": "서울 강남구 도곡로2길 13"
       },
-      "ratingCheckedAt": "2026-12-20T08:25:05.534Z",
+      "ratingCheckedAt": "2026-12-27T08:52:03.715Z",
       "rating": {
         "score": 4.5,
         "count": 15,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1776637227",
-        "fetchedAt": "2026-12-20T08:25:05.534Z"
+        "fetchedAt": "2026-12-27T08:52:03.715Z"
       },
       "naverCheckedAt": "2026-12-20T08:25:09.719Z",
       "naver": {
@@ -2111,13 +2111,13 @@
         "kakaoUrl": "https://place.map.kakao.com/807181905",
         "address": "서울 강남구 남부순환로359길 16"
       },
-      "ratingCheckedAt": "2026-12-20T08:25:13.065Z",
+      "ratingCheckedAt": "2026-12-27T08:52:05.195Z",
       "rating": {
         "score": 4.6,
         "count": 28,
         "source": "kakao",
         "url": "https://place.map.kakao.com/807181905",
-        "fetchedAt": "2026-12-20T08:25:13.065Z"
+        "fetchedAt": "2026-12-27T08:52:05.195Z"
       },
       "naverCheckedAt": "2026-12-20T08:25:17.462Z",
       "naver": {
@@ -2169,13 +2169,13 @@
         "kakaoUrl": "https://place.map.kakao.com/25412320",
         "address": "서울 서초구 강남대로39길 15-10"
       },
-      "ratingCheckedAt": "2026-12-20T08:25:20.716Z",
+      "ratingCheckedAt": "2026-12-27T08:52:06.683Z",
       "rating": {
         "score": 3.8,
         "count": 21,
         "source": "kakao",
         "url": "https://place.map.kakao.com/25412320",
-        "fetchedAt": "2026-12-20T08:25:20.716Z"
+        "fetchedAt": "2026-12-27T08:52:06.683Z"
       },
       "naverCheckedAt": "2026-12-20T08:25:25.012Z",
       "naver": {
@@ -2228,13 +2228,13 @@
         "kakaoUrl": "https://place.map.kakao.com/20125498",
         "address": "서울 서초구 강남대로43길 17"
       },
-      "ratingCheckedAt": "2026-12-20T08:25:28.246Z",
+      "ratingCheckedAt": "2026-12-27T08:52:08.142Z",
       "rating": {
         "score": 4.5,
         "count": 35,
         "source": "kakao",
         "url": "https://place.map.kakao.com/20125498",
-        "fetchedAt": "2026-12-20T08:25:28.246Z"
+        "fetchedAt": "2026-12-27T08:52:08.142Z"
       },
       "naverCheckedAt": "2026-12-20T08:25:32.414Z",
       "naver": {
@@ -2280,13 +2280,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1710392001",
         "address": "서울 서초구 남부순환로356길 33"
       },
-      "ratingCheckedAt": "2026-12-20T08:25:35.264Z",
+      "ratingCheckedAt": "2026-12-27T08:52:09.692Z",
       "rating": {
         "score": 4.3,
         "count": 9,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1710392001",
-        "fetchedAt": "2026-12-20T08:25:35.264Z"
+        "fetchedAt": "2026-12-27T08:52:09.692Z"
       },
       "naver": {
         "placeId": "1614448879",
@@ -2337,13 +2337,13 @@
         "kakaoUrl": "https://place.map.kakao.com/542751775",
         "address": "서울 서초구 강남대로37길 46"
       },
-      "ratingCheckedAt": "2026-12-20T08:25:48.110Z",
+      "ratingCheckedAt": "2026-12-27T08:52:11.141Z",
       "rating": {
         "score": 4.4,
-        "count": 23,
+        "count": 24,
         "source": "kakao",
         "url": "https://place.map.kakao.com/542751775",
-        "fetchedAt": "2026-12-20T08:25:48.110Z"
+        "fetchedAt": "2026-12-27T08:52:11.141Z"
       },
       "naverCheckedAt": "2026-12-20T08:25:52.393Z",
       "naver": {
@@ -2396,13 +2396,13 @@
         "kakaoUrl": "https://place.map.kakao.com/22221836",
         "address": "서울 서초구 남부순환로 지하 2585"
       },
-      "ratingCheckedAt": "2026-12-20T08:25:55.653Z",
+      "ratingCheckedAt": "2026-12-27T08:52:12.681Z",
       "rating": {
         "score": 3.1,
         "count": 17,
         "source": "kakao",
         "url": "https://place.map.kakao.com/22221836",
-        "fetchedAt": "2026-12-20T08:25:55.653Z"
+        "fetchedAt": "2026-12-27T08:52:12.681Z"
       },
       "naverCheckedAt": "2026-12-20T08:25:59.917Z",
       "naver": {
@@ -2455,13 +2455,13 @@
         "kakaoUrl": "https://place.map.kakao.com/193773470",
         "address": "서울 서초구 강남대로34길 33"
       },
-      "ratingCheckedAt": "2026-12-20T08:26:03.369Z",
+      "ratingCheckedAt": "2026-12-27T08:52:14.318Z",
       "rating": {
         "score": 4.1,
-        "count": 58,
+        "count": 59,
         "source": "kakao",
         "url": "https://place.map.kakao.com/193773470",
-        "fetchedAt": "2026-12-20T08:26:03.369Z"
+        "fetchedAt": "2026-12-27T08:52:14.318Z"
       },
       "naverCheckedAt": "2026-12-20T08:26:07.529Z",
       "naver": {
@@ -2511,13 +2511,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1154364290",
         "address": "서울 강남구 남부순환로351길 28"
       },
-      "ratingCheckedAt": "2026-12-20T08:26:10.793Z",
+      "ratingCheckedAt": "2026-12-27T08:52:15.943Z",
       "rating": {
         "score": 4.8,
         "count": 16,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1154364290",
-        "fetchedAt": "2026-12-20T08:26:10.793Z"
+        "fetchedAt": "2026-12-27T08:52:15.943Z"
       },
       "naverCheckedAt": "2026-12-20T08:26:15.136Z",
       "naver": {
@@ -2567,13 +2567,13 @@
         "kakaoUrl": "https://place.map.kakao.com/14928984",
         "address": "서울 강남구 남부순환로359길 20"
       },
-      "ratingCheckedAt": "2026-12-20T08:26:18.187Z",
+      "ratingCheckedAt": "2026-12-27T08:52:17.416Z",
       "rating": {
         "score": 3.3,
         "count": 20,
         "source": "kakao",
         "url": "https://place.map.kakao.com/14928984",
-        "fetchedAt": "2026-12-20T08:26:18.187Z"
+        "fetchedAt": "2026-12-27T08:52:17.416Z"
       },
       "naverCheckedAt": "2026-12-20T08:26:22.736Z",
       "naver": {
@@ -2678,13 +2678,13 @@
         "kakaoUrl": "https://place.map.kakao.com/16555131",
         "address": "서울 강남구 도곡로2길 12"
       },
-      "ratingCheckedAt": "2026-12-20T08:26:31.078Z",
+      "ratingCheckedAt": "2026-12-27T08:52:18.857Z",
       "rating": {
         "score": 3.8,
         "count": 11,
         "source": "kakao",
         "url": "https://place.map.kakao.com/16555131",
-        "fetchedAt": "2026-12-20T08:26:31.078Z"
+        "fetchedAt": "2026-12-27T08:52:18.857Z"
       },
       "naverCheckedAt": "2026-12-20T08:26:35.259Z",
       "naver": {
@@ -2788,13 +2788,13 @@
         "kakaoUrl": "https://place.map.kakao.com/18923939",
         "address": "서울 강남구 남부순환로355길 13"
       },
-      "ratingCheckedAt": "2026-12-20T08:26:45.803Z",
+      "ratingCheckedAt": "2026-12-27T08:52:20.340Z",
       "rating": {
         "score": 3.2,
         "count": 49,
         "source": "kakao",
         "url": "https://place.map.kakao.com/18923939",
-        "fetchedAt": "2026-12-20T08:26:45.803Z"
+        "fetchedAt": "2026-12-27T08:52:20.340Z"
       },
       "naverCheckedAt": "2026-12-20T08:26:50.117Z",
       "naver": {
@@ -2844,13 +2844,13 @@
         "kakaoUrl": "https://place.map.kakao.com/258034127",
         "address": "서울 서초구 서운로6길 29"
       },
-      "ratingCheckedAt": "2026-12-20T08:26:53.259Z",
+      "ratingCheckedAt": "2026-12-27T08:52:21.912Z",
       "rating": {
         "score": 4.2,
         "count": 42,
         "source": "kakao",
         "url": "https://place.map.kakao.com/258034127",
-        "fetchedAt": "2026-12-20T08:26:53.259Z"
+        "fetchedAt": "2026-12-27T08:52:21.912Z"
       },
       "naverCheckedAt": "2026-12-20T08:26:57.500Z",
       "naver": {
@@ -2951,13 +2951,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1156425526",
         "address": "서울 강남구 강남대로 240"
       },
-      "ratingCheckedAt": "2026-12-20T08:27:05.782Z",
+      "ratingCheckedAt": "2026-12-27T08:52:23.376Z",
       "rating": {
         "score": 3,
         "count": 8,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1156425526",
-        "fetchedAt": "2026-12-20T08:27:05.782Z"
+        "fetchedAt": "2026-12-27T08:52:23.376Z"
       },
       "naverCheckedAt": "2026-12-20T08:27:09.987Z",
       "naver": {
@@ -3008,13 +3008,13 @@
         "kakaoUrl": "https://place.map.kakao.com/715044171",
         "address": "서울 서초구 강남대로37길 59"
       },
-      "ratingCheckedAt": "2026-12-20T08:27:13.078Z",
+      "ratingCheckedAt": "2026-12-27T08:52:24.859Z",
       "rating": {
         "score": 4.2,
         "count": 48,
         "source": "kakao",
         "url": "https://place.map.kakao.com/715044171",
-        "fetchedAt": "2026-12-20T08:27:13.078Z"
+        "fetchedAt": "2026-12-27T08:52:24.859Z"
       },
       "naverCheckedAt": "2026-12-20T08:27:17.181Z",
       "naver": {
@@ -3065,13 +3065,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1838335601",
         "address": "서울 서초구 강남대로 224"
       },
-      "ratingCheckedAt": "2026-12-20T08:27:20.523Z",
+      "ratingCheckedAt": "2026-12-27T08:52:26.367Z",
       "rating": {
         "score": 3.4,
         "count": 60,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1838335601",
-        "fetchedAt": "2026-12-20T08:27:20.523Z"
+        "fetchedAt": "2026-12-27T08:52:26.367Z"
       },
       "naverCheckedAt": "2026-12-20T08:27:24.946Z",
       "naver": {
@@ -3123,13 +3123,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1371914067",
         "address": "서울 강남구 남부순환로359길 14"
       },
-      "ratingCheckedAt": "2026-12-20T08:27:28.189Z",
+      "ratingCheckedAt": "2026-12-27T08:52:27.908Z",
       "rating": {
         "score": 4.4,
         "count": 98,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1371914067",
-        "fetchedAt": "2026-12-20T08:27:28.189Z"
+        "fetchedAt": "2026-12-27T08:52:27.908Z"
       },
       "naverCheckedAt": "2026-12-20T08:27:32.556Z",
       "naver": {
@@ -3176,13 +3176,13 @@
         "kakaoUrl": "https://place.map.kakao.com/32010788",
         "address": "서울 서초구 강남대로34길 8"
       },
-      "ratingCheckedAt": "2026-12-20T08:27:35.907Z",
+      "ratingCheckedAt": "2026-12-27T08:52:29.337Z",
       "rating": {
         "score": 1.9,
         "count": 8,
         "source": "kakao",
         "url": "https://place.map.kakao.com/32010788",
-        "fetchedAt": "2026-12-20T08:27:35.907Z"
+        "fetchedAt": "2026-12-27T08:52:29.337Z"
       },
       "naverCheckedAt": "2026-12-20T08:27:40.158Z",
       "naver": {
@@ -3236,13 +3236,13 @@
         "kakaoUrl": "https://place.map.kakao.com/13291936",
         "address": "서울 서초구 남부순환로350길 36"
       },
-      "ratingCheckedAt": "2026-12-20T08:27:43.473Z",
+      "ratingCheckedAt": "2026-12-27T08:52:30.915Z",
       "rating": {
         "score": 3.2,
         "count": 77,
         "source": "kakao",
         "url": "https://place.map.kakao.com/13291936",
-        "fetchedAt": "2026-12-20T08:27:43.473Z"
+        "fetchedAt": "2026-12-27T08:52:30.915Z"
       },
       "naverCheckedAt": "2026-12-20T08:27:48.007Z",
       "naver": {
@@ -3301,13 +3301,13 @@
         "open": "11:30",
         "close": "24:00"
       },
-      "ratingCheckedAt": "2026-12-20T08:27:51.340Z",
+      "ratingCheckedAt": "2026-12-27T08:52:32.425Z",
       "rating": {
         "score": 3.7,
         "count": 142,
         "source": "kakao",
         "url": "https://place.map.kakao.com/375799906",
-        "fetchedAt": "2026-12-20T08:27:51.340Z"
+        "fetchedAt": "2026-12-27T08:52:32.425Z"
       },
       "place": {
         "kakaoId": "375799906",
@@ -3359,13 +3359,13 @@
       },
       "walkMeters": 720,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:27:59.109Z",
+      "ratingCheckedAt": "2026-12-27T08:52:33.941Z",
       "rating": {
         "score": 3,
         "count": 70,
         "source": "kakao",
         "url": "https://place.map.kakao.com/11139515",
-        "fetchedAt": "2026-12-20T08:27:59.109Z"
+        "fetchedAt": "2026-12-27T08:52:33.941Z"
       },
       "naver": {
         "placeId": "11692888",
@@ -3429,13 +3429,13 @@
         "breakStart": "15:00",
         "breakEnd": "17:30"
       },
-      "ratingCheckedAt": "2026-12-20T08:28:06.984Z",
+      "ratingCheckedAt": "2026-12-27T08:52:35.446Z",
       "rating": {
         "score": 3.7,
         "count": 74,
         "source": "kakao",
         "url": "https://place.map.kakao.com/10252806",
-        "fetchedAt": "2026-12-20T08:28:06.984Z"
+        "fetchedAt": "2026-12-27T08:52:35.446Z"
       },
       "place": {
         "kakaoId": "10252806",
@@ -3579,13 +3579,13 @@
         "kakaoUrl": "https://place.map.kakao.com/980974717",
         "address": "서울 서초구 남부순환로356길 33"
       },
-      "ratingCheckedAt": "2026-12-20T08:28:27.826Z",
+      "ratingCheckedAt": "2026-12-27T08:52:36.923Z",
       "rating": {
         "score": 5,
         "count": 8,
         "source": "kakao",
         "url": "https://place.map.kakao.com/980974717",
-        "fetchedAt": "2026-12-20T08:28:27.826Z"
+        "fetchedAt": "2026-12-27T08:52:36.923Z"
       },
       "naver": {
         "placeId": "1012489746",
@@ -3662,13 +3662,13 @@
         "kakaoUrl": "https://place.map.kakao.com/16648236",
         "address": "서울 강남구 남부순환로361길 6"
       },
-      "ratingCheckedAt": "2026-12-20T08:28:34.975Z",
+      "ratingCheckedAt": "2026-12-27T08:52:38.403Z",
       "rating": {
         "score": 2.5,
         "count": 16,
         "source": "kakao",
         "url": "https://place.map.kakao.com/16648236",
-        "fetchedAt": "2026-12-20T08:28:34.975Z"
+        "fetchedAt": "2026-12-27T08:52:38.403Z"
       },
       "naverCheckedAt": "2026-12-20T08:28:39.386Z",
       "naver": {
@@ -3720,13 +3720,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1185902797",
         "address": "서울 서초구 강남대로37길 60"
       },
-      "ratingCheckedAt": "2026-12-20T08:28:42.430Z",
+      "ratingCheckedAt": "2026-12-27T08:52:39.923Z",
       "rating": {
         "score": 4,
         "count": 1,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1185902797",
-        "fetchedAt": "2026-12-20T08:28:42.430Z"
+        "fetchedAt": "2026-12-27T08:52:39.923Z"
       },
       "naverCheckedAt": "2026-12-20T08:28:46.768Z",
       "naver": {
@@ -3838,13 +3838,13 @@
       },
       "walkMeters": 563,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:28:50.188Z",
+      "ratingCheckedAt": "2026-12-27T08:52:41.372Z",
       "rating": {
         "score": 4.3,
         "count": 4,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1368560381",
-        "fetchedAt": "2026-12-20T08:28:50.188Z"
+        "fetchedAt": "2026-12-27T08:52:41.372Z"
       },
       "place": {
         "kakaoId": "1368560381",
@@ -4024,13 +4024,13 @@
       },
       "walkMeters": 696,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:29:05.484Z",
+      "ratingCheckedAt": "2026-12-27T08:52:42.901Z",
       "rating": {
         "score": 3.6,
-        "count": 155,
+        "count": 156,
         "source": "kakao",
         "url": "https://place.map.kakao.com/8323721",
-        "fetchedAt": "2026-12-20T08:29:05.484Z"
+        "fetchedAt": "2026-12-27T08:52:42.901Z"
       },
       "place": {
         "kakaoId": "8323721",
@@ -4086,13 +4086,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1233001797",
         "address": "서울 서초구 강남대로37길 56-18"
       },
-      "ratingCheckedAt": "2026-12-20T08:29:12.869Z",
+      "ratingCheckedAt": "2026-12-27T08:52:44.359Z",
       "rating": {
         "score": 4.9,
         "count": 443,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1233001797",
-        "fetchedAt": "2026-12-20T08:29:12.869Z"
+        "fetchedAt": "2026-12-27T08:52:44.359Z"
       },
       "naverCheckedAt": "2026-12-20T08:29:17.233Z",
       "naver": {
@@ -4183,13 +4183,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1605549465",
         "address": "서울 강남구 도곡로4길 18"
       },
-      "ratingCheckedAt": "2026-12-20T08:29:25.494Z",
+      "ratingCheckedAt": "2026-12-27T08:52:45.832Z",
       "rating": {
         "score": 3.8,
         "count": 13,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1605549465",
-        "fetchedAt": "2026-12-20T08:29:25.494Z"
+        "fetchedAt": "2026-12-27T08:52:45.832Z"
       },
       "naverCheckedAt": "2026-12-20T08:30:33.194Z",
       "naver": {
@@ -4247,13 +4247,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1196999232",
         "address": "서울 서초구 강남대로43길 15"
       },
-      "ratingCheckedAt": "2026-12-20T08:30:36.562Z",
+      "ratingCheckedAt": "2026-12-27T08:52:47.261Z",
       "rating": {
         "score": 4,
         "count": 38,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1196999232",
-        "fetchedAt": "2026-12-20T08:30:36.562Z"
+        "fetchedAt": "2026-12-27T08:52:47.261Z"
       }
     },
     {
@@ -4298,13 +4298,13 @@
       },
       "walkMeters": 363,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:30:43.741Z",
+      "ratingCheckedAt": "2026-12-27T08:52:48.763Z",
       "rating": {
         "score": 3,
         "count": 4,
         "source": "kakao",
         "url": "https://place.map.kakao.com/783020696",
-        "fetchedAt": "2026-12-20T08:30:43.741Z"
+        "fetchedAt": "2026-12-27T08:52:48.763Z"
       },
       "hours": {
         "open": "10:30",
@@ -4418,13 +4418,13 @@
       },
       "walkMeters": 116,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:30:59.008Z",
+      "ratingCheckedAt": "2026-12-27T08:52:50.208Z",
       "rating": {
         "score": 3.1,
         "count": 34,
         "source": "kakao",
         "url": "https://place.map.kakao.com/241426052",
-        "fetchedAt": "2026-12-20T08:30:59.008Z"
+        "fetchedAt": "2026-12-27T08:52:50.208Z"
       },
       "naverCheckedAt": "2026-12-20T08:31:03.370Z",
       "naver": {
@@ -4556,13 +4556,13 @@
           "일"
         ]
       },
-      "ratingCheckedAt": "2026-12-20T08:31:07.104Z",
+      "ratingCheckedAt": "2026-12-27T08:52:51.706Z",
       "rating": {
         "score": 3,
         "count": 11,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1088308676",
-        "fetchedAt": "2026-12-20T08:31:07.104Z"
+        "fetchedAt": "2026-12-27T08:52:51.706Z"
       },
       "place": {
         "kakaoId": "1088308676",
@@ -4592,13 +4592,13 @@
         "kakaoUrl": "https://place.map.kakao.com/770374120",
         "address": "서울 서초구 강남대로39길 16"
       },
-      "ratingCheckedAt": "2026-12-20T08:31:14.592Z",
+      "ratingCheckedAt": "2026-12-27T08:52:53.236Z",
       "rating": {
-        "score": 3.8,
-        "count": 64,
+        "score": 3.7,
+        "count": 65,
         "source": "kakao",
         "url": "https://place.map.kakao.com/770374120",
-        "fetchedAt": "2026-12-20T08:31:14.592Z"
+        "fetchedAt": "2026-12-27T08:52:53.236Z"
       },
       "naver": {
         "placeId": "1751873950",
@@ -4690,13 +4690,13 @@
           "일"
         ]
       },
-      "ratingCheckedAt": "2026-12-20T08:31:23.067Z",
+      "ratingCheckedAt": "2026-12-27T08:52:54.759Z",
       "rating": {
         "score": 4.1,
         "count": 37,
         "source": "kakao",
         "url": "https://place.map.kakao.com/16877084",
-        "fetchedAt": "2026-12-20T08:31:23.067Z"
+        "fetchedAt": "2026-12-27T08:52:54.759Z"
       },
       "place": {
         "kakaoId": "16877084",
@@ -4794,13 +4794,13 @@
       },
       "walkMeters": 2323,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:31:37.744Z",
+      "ratingCheckedAt": "2026-12-27T08:52:56.270Z",
       "rating": {
         "score": 4.1,
         "count": 158,
         "source": "kakao",
         "url": "https://place.map.kakao.com/9239532",
-        "fetchedAt": "2026-12-20T08:31:37.744Z"
+        "fetchedAt": "2026-12-27T08:52:56.270Z"
       },
       "naverCheckedAt": "2026-12-20T08:31:42.217Z",
       "naver": {
@@ -4848,13 +4848,13 @@
       },
       "walkMeters": 564,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:31:45.234Z",
+      "ratingCheckedAt": "2026-12-27T08:52:57.778Z",
       "rating": {
         "score": 3.3,
         "count": 15,
         "source": "kakao",
         "url": "https://place.map.kakao.com/16081354",
-        "fetchedAt": "2026-12-20T08:31:45.234Z"
+        "fetchedAt": "2026-12-27T08:52:57.778Z"
       },
       "naverCheckedAt": "2026-12-20T08:31:49.376Z",
       "naver": {
@@ -4957,13 +4957,13 @@
         "kakaoUrl": "https://place.map.kakao.com/24751749",
         "address": "서울 서초구 남부순환로347길 59"
       },
-      "ratingCheckedAt": "2026-12-20T08:32:05.973Z",
+      "ratingCheckedAt": "2026-12-27T08:52:59.284Z",
       "rating": {
         "score": 3.8,
         "count": 15,
         "source": "kakao",
         "url": "https://place.map.kakao.com/24751749",
-        "fetchedAt": "2026-12-20T08:32:05.973Z"
+        "fetchedAt": "2026-12-27T08:52:59.284Z"
       },
       "naverCheckedAt": "2026-12-20T08:32:10.336Z",
       "naver": {
@@ -5086,13 +5086,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1113709894",
         "address": "서울 서초구 강남대로41길 13"
       },
-      "ratingCheckedAt": "2026-12-20T08:32:21.102Z",
+      "ratingCheckedAt": "2026-12-27T08:53:00.853Z",
       "rating": {
         "score": 4.3,
         "count": 16,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1113709894",
-        "fetchedAt": "2026-12-20T08:32:21.102Z"
+        "fetchedAt": "2026-12-27T08:53:00.853Z"
       },
       "naverCheckedAt": "2026-12-20T08:32:25.449Z",
       "naver": {
@@ -5152,13 +5152,13 @@
         "breakStart": "15:00",
         "breakEnd": "17:00"
       },
-      "ratingCheckedAt": "2026-12-20T08:32:28.796Z",
+      "ratingCheckedAt": "2026-12-27T08:53:02.522Z",
       "rating": {
         "score": 4,
-        "count": 240,
+        "count": 241,
         "source": "kakao",
         "url": "https://place.map.kakao.com/2076338271",
-        "fetchedAt": "2026-12-20T08:32:28.796Z"
+        "fetchedAt": "2026-12-27T08:53:02.522Z"
       },
       "place": {
         "kakaoId": "2076338271",
@@ -5212,13 +5212,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1678250154",
         "address": "서울 서초구 강남대로43길 10"
       },
-      "ratingCheckedAt": "2026-12-20T08:32:36.380Z",
+      "ratingCheckedAt": "2026-12-27T08:53:03.967Z",
       "rating": {
         "score": 3.6,
         "count": 14,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1678250154",
-        "fetchedAt": "2026-12-20T08:32:36.380Z"
+        "fetchedAt": "2026-12-27T08:53:03.967Z"
       },
       "naverCheckedAt": "2026-12-20T08:32:40.760Z",
       "naver": {
@@ -5502,13 +5502,13 @@
           "월"
         ]
       },
-      "ratingCheckedAt": "2026-12-20T08:32:57.987Z",
+      "ratingCheckedAt": "2026-12-27T08:53:05.436Z",
       "rating": {
         "score": 3.3,
-        "count": 533,
+        "count": 536,
         "source": "kakao",
         "url": "https://place.map.kakao.com/25038356",
-        "fetchedAt": "2026-12-20T08:32:57.987Z"
+        "fetchedAt": "2026-12-27T08:53:05.436Z"
       },
       "place": {
         "kakaoId": "25038356",
@@ -5558,13 +5558,13 @@
         "kakaoUrl": "https://place.map.kakao.com/1805586037",
         "address": "서울 서초구 강남대로43길 16"
       },
-      "ratingCheckedAt": "2026-12-20T08:33:05.264Z",
+      "ratingCheckedAt": "2026-12-27T08:53:06.922Z",
       "rating": {
         "score": 3.6,
         "count": 8,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1805586037",
-        "fetchedAt": "2026-12-20T08:33:05.264Z"
+        "fetchedAt": "2026-12-27T08:53:06.922Z"
       },
       "naverCheckedAt": "2026-12-20T08:33:09.505Z",
       "naver": {
@@ -5685,13 +5685,13 @@
         "open": "10:00",
         "close": "22:00"
       },
-      "ratingCheckedAt": "2026-12-20T08:33:18.878Z",
+      "ratingCheckedAt": "2026-12-27T08:53:08.461Z",
       "rating": {
         "score": 3.4,
-        "count": 222,
+        "count": 221,
         "source": "kakao",
         "url": "https://place.map.kakao.com/8051506",
-        "fetchedAt": "2026-12-20T08:33:18.878Z"
+        "fetchedAt": "2026-12-27T08:53:08.461Z"
       },
       "place": {
         "kakaoId": "8051506",
@@ -5896,13 +5896,13 @@
         "kakaoUrl": "https://place.map.kakao.com/539250139",
         "address": "서울 서초구 강남대로41길 8"
       },
-      "ratingCheckedAt": "2026-12-20T08:33:34.074Z",
+      "ratingCheckedAt": "2026-12-27T08:53:10.026Z",
       "rating": {
         "score": 4.6,
         "count": 514,
         "source": "kakao",
         "url": "https://place.map.kakao.com/539250139",
-        "fetchedAt": "2026-12-20T08:33:34.074Z"
+        "fetchedAt": "2026-12-27T08:53:10.026Z"
       },
       "naverCheckedAt": "2026-12-20T08:34:41.710Z",
       "naver": {
@@ -5949,13 +5949,13 @@
       },
       "walkMeters": 367,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:34:44.972Z",
+      "ratingCheckedAt": "2026-12-27T08:53:11.557Z",
       "rating": {
         "score": 3.7,
         "count": 36,
         "source": "kakao",
         "url": "https://place.map.kakao.com/924738133",
-        "fetchedAt": "2026-12-20T08:34:44.972Z"
+        "fetchedAt": "2026-12-27T08:53:11.557Z"
       },
       "naverCheckedAt": "2026-12-20T08:34:49.417Z",
       "naver": {
@@ -6012,13 +6012,13 @@
       },
       "walkMeters": 1425,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:34:52.586Z",
+      "ratingCheckedAt": "2026-12-27T08:53:13.069Z",
       "rating": {
         "score": 4.1,
         "count": 35,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1564730733",
-        "fetchedAt": "2026-12-20T08:34:52.586Z"
+        "fetchedAt": "2026-12-27T08:53:13.069Z"
       },
       "place": {
         "kakaoId": "1564730733",
@@ -6082,13 +6082,13 @@
       },
       "walkMeters": 1402,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:35:00.199Z",
+      "ratingCheckedAt": "2026-12-27T08:53:14.638Z",
       "rating": {
         "score": 4.3,
         "count": 9,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1773451168",
-        "fetchedAt": "2026-12-20T08:35:00.199Z"
+        "fetchedAt": "2026-12-27T08:53:14.638Z"
       },
       "naverCheckedAt": "2026-12-20T08:35:04.391Z",
       "naver": {
@@ -6292,13 +6292,13 @@
       },
       "walkMeters": 861,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:35:14.272Z",
+      "ratingCheckedAt": "2026-12-27T08:53:16.179Z",
       "rating": {
         "score": 3.1,
         "count": 13,
         "source": "kakao",
         "url": "https://place.map.kakao.com/704188840",
-        "fetchedAt": "2026-12-20T08:35:14.272Z"
+        "fetchedAt": "2026-12-27T08:53:16.179Z"
       },
       "naverCheckedAt": "2026-12-20T08:35:18.608Z",
       "naver": {
@@ -7322,13 +7322,13 @@
       },
       "walkMeters": 780,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:35:42.625Z",
+      "ratingCheckedAt": "2026-12-27T08:53:17.639Z",
       "rating": {
         "score": 4.9,
         "count": 8,
         "source": "kakao",
         "url": "https://place.map.kakao.com/540306071",
-        "fetchedAt": "2026-12-20T08:35:42.625Z"
+        "fetchedAt": "2026-12-27T08:53:17.639Z"
       },
       "naverCheckedAt": "2026-12-20T08:35:46.951Z",
       "naver": {
@@ -7385,13 +7385,13 @@
       },
       "walkMeters": 378,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:35:50.297Z",
+      "ratingCheckedAt": "2026-12-27T08:53:19.271Z",
       "rating": {
         "score": 4.3,
-        "count": 201,
+        "count": 203,
         "source": "kakao",
         "url": "https://place.map.kakao.com/7850610",
-        "fetchedAt": "2026-12-20T08:35:50.297Z"
+        "fetchedAt": "2026-12-27T08:53:19.271Z"
       },
       "naverCheckedAt": "2026-12-20T08:35:54.947Z",
       "naver": {
@@ -7448,13 +7448,13 @@
       },
       "walkMeters": 364,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:35:58.299Z",
+      "ratingCheckedAt": "2026-12-27T08:53:20.892Z",
       "rating": {
         "score": 3.4,
         "count": 67,
         "source": "kakao",
         "url": "https://place.map.kakao.com/18373278",
-        "fetchedAt": "2026-12-20T08:35:58.299Z"
+        "fetchedAt": "2026-12-27T08:53:20.892Z"
       },
       "naver": {
         "placeId": "12962167",
@@ -7577,13 +7577,13 @@
       },
       "walkMeters": 370,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:36:05.722Z",
+      "ratingCheckedAt": "2026-12-27T08:53:22.434Z",
       "rating": {
         "score": 3.8,
-        "count": 125,
+        "count": 126,
         "source": "kakao",
         "url": "https://place.map.kakao.com/237005010",
-        "fetchedAt": "2026-12-20T08:36:05.722Z"
+        "fetchedAt": "2026-12-27T08:53:22.434Z"
       },
       "naverCheckedAt": "2026-12-20T08:36:10.168Z",
       "naver": {
@@ -7912,13 +7912,13 @@
       },
       "walkMeters": 324,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:36:15.698Z",
+      "ratingCheckedAt": "2026-12-27T08:53:23.975Z",
       "rating": {
         "score": 3.9,
         "count": 25,
         "source": "kakao",
         "url": "https://place.map.kakao.com/811739187",
-        "fetchedAt": "2026-12-20T08:36:15.698Z"
+        "fetchedAt": "2026-12-27T08:53:23.975Z"
       },
       "naverCheckedAt": "2026-12-20T08:36:20.078Z",
       "naver": {
@@ -8117,13 +8117,13 @@
       },
       "walkMeters": 1288,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:36:32.190Z",
+      "ratingCheckedAt": "2026-12-27T08:53:25.491Z",
       "rating": {
         "score": 3.8,
         "count": 18,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1136397501",
-        "fetchedAt": "2026-12-20T08:36:32.190Z"
+        "fetchedAt": "2026-12-27T08:53:25.491Z"
       },
       "naverCheckedAt": "2026-12-20T08:36:36.291Z",
       "naver": {
@@ -8261,13 +8261,13 @@
       },
       "walkMeters": 187,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:36:39.623Z",
+      "ratingCheckedAt": "2026-12-27T08:53:27.011Z",
       "rating": {
         "score": 2.7,
         "count": 69,
         "source": "kakao",
         "url": "https://place.map.kakao.com/7900896",
-        "fetchedAt": "2026-12-20T08:36:39.623Z"
+        "fetchedAt": "2026-12-27T08:53:27.011Z"
       },
       "naverCheckedAt": "2026-12-20T08:36:43.699Z",
       "naver": {
@@ -8480,13 +8480,13 @@
       },
       "walkMeters": 378,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:36:47.142Z",
+      "ratingCheckedAt": "2026-12-27T08:53:28.475Z",
       "rating": {
         "score": 3.3,
         "count": 87,
         "source": "kakao",
         "url": "https://place.map.kakao.com/9063870",
-        "fetchedAt": "2026-12-20T08:36:47.142Z"
+        "fetchedAt": "2026-12-27T08:53:28.475Z"
       },
       "naverCheckedAt": "2026-12-20T08:37:55.008Z",
       "naver": {
@@ -8548,13 +8548,13 @@
       },
       "walkMeters": 397,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:37:58.522Z",
+      "ratingCheckedAt": "2026-12-27T08:53:30.049Z",
       "rating": {
         "score": 3.2,
         "count": 24,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1749506482",
-        "fetchedAt": "2026-12-20T08:37:58.522Z"
+        "fetchedAt": "2026-12-27T08:53:30.049Z"
       },
       "naverCheckedAt": "2026-12-20T08:38:02.900Z",
       "naver": {
@@ -8618,13 +8618,13 @@
       },
       "walkMeters": 218,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:38:06.052Z",
+      "ratingCheckedAt": "2026-12-27T08:53:31.574Z",
       "rating": {
         "score": 2.6,
         "count": 49,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1970703529",
-        "fetchedAt": "2026-12-20T08:38:06.052Z"
+        "fetchedAt": "2026-12-27T08:53:31.574Z"
       },
       "naverCheckedAt": "2026-12-20T08:38:10.493Z",
       "naver": {
@@ -8681,13 +8681,13 @@
       },
       "walkMeters": 620,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:38:13.683Z",
+      "ratingCheckedAt": "2026-12-27T08:53:33.127Z",
       "rating": {
         "score": 3.7,
         "count": 70,
         "source": "kakao",
         "url": "https://place.map.kakao.com/26410902",
-        "fetchedAt": "2026-12-20T08:38:13.683Z"
+        "fetchedAt": "2026-12-27T08:53:33.127Z"
       },
       "naver": {
         "placeId": "36122875",
@@ -9227,13 +9227,13 @@
       },
       "walkMeters": 299,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:38:23.118Z",
+      "ratingCheckedAt": "2026-12-27T08:53:34.638Z",
       "rating": {
         "score": 2.3,
         "count": 15,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1862124437",
-        "fetchedAt": "2026-12-20T08:38:23.118Z"
+        "fetchedAt": "2026-12-27T08:53:34.638Z"
       },
       "naverCheckedAt": "2026-12-20T08:38:27.227Z",
       "naver": {
@@ -9352,13 +9352,13 @@
       },
       "walkMeters": 1231,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:38:30.526Z",
+      "ratingCheckedAt": "2026-12-27T08:53:36.270Z",
       "rating": {
         "score": 2.6,
         "count": 56,
         "source": "kakao",
         "url": "https://place.map.kakao.com/661927676",
-        "fetchedAt": "2026-12-20T08:38:30.526Z"
+        "fetchedAt": "2026-12-27T08:53:36.270Z"
       },
       "naver": {
         "placeId": "37307613",
@@ -9411,13 +9411,13 @@
       },
       "walkMeters": 1241,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:38:38.044Z",
+      "ratingCheckedAt": "2026-12-27T08:53:37.724Z",
       "rating": {
         "score": 4.4,
         "count": 89,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1885640122",
-        "fetchedAt": "2026-12-20T08:38:38.044Z"
+        "fetchedAt": "2026-12-27T08:53:37.724Z"
       },
       "place": {
         "kakaoId": "1885640122",
@@ -10662,13 +10662,13 @@
       },
       "walkMeters": 1340,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:39:04.389Z",
+      "ratingCheckedAt": "2026-12-27T08:53:39.190Z",
       "rating": {
         "score": 4.1,
         "count": 39,
         "source": "kakao",
         "url": "https://place.map.kakao.com/17467651",
-        "fetchedAt": "2026-12-20T08:39:04.389Z"
+        "fetchedAt": "2026-12-27T08:53:39.190Z"
       },
       "naverCheckedAt": "2026-12-20T08:39:08.428Z",
       "walkMinutes": 22
@@ -11223,13 +11223,13 @@
       },
       "walkMeters": 1330,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:39:12.972Z",
+      "ratingCheckedAt": "2026-12-27T08:53:40.625Z",
       "rating": {
         "score": 4.2,
         "count": 36,
         "source": "kakao",
         "url": "https://place.map.kakao.com/10898803",
-        "fetchedAt": "2026-12-20T08:39:12.972Z"
+        "fetchedAt": "2026-12-27T08:53:40.625Z"
       },
       "naverCheckedAt": "2026-12-20T08:39:17.111Z",
       "naver": {
@@ -11334,13 +11334,13 @@
       },
       "walkMeters": 1064,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:39:26.567Z",
+      "ratingCheckedAt": "2026-12-27T08:53:42.083Z",
       "rating": {
         "score": 4.2,
         "count": 60,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1878711032",
-        "fetchedAt": "2026-12-20T08:39:26.567Z"
+        "fetchedAt": "2026-12-27T08:53:42.083Z"
       },
       "naverCheckedAt": "2026-12-20T08:39:30.892Z",
       "naver": {
@@ -11641,13 +11641,13 @@
       },
       "walkMeters": 999,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:39:35.165Z",
+      "ratingCheckedAt": "2026-12-27T08:53:43.633Z",
       "rating": {
         "score": 3.7,
         "count": 66,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1003513439",
-        "fetchedAt": "2026-12-20T08:39:35.165Z"
+        "fetchedAt": "2026-12-27T08:53:43.633Z"
       },
       "naverCheckedAt": "2026-12-20T08:39:39.499Z",
       "naver": {
@@ -11708,13 +11708,13 @@
       },
       "walkMeters": 294,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:39:42.743Z",
+      "ratingCheckedAt": "2026-12-27T08:53:45.184Z",
       "rating": {
         "score": 3.3,
         "count": 8,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1331035449",
-        "fetchedAt": "2026-12-20T08:39:42.743Z"
+        "fetchedAt": "2026-12-27T08:53:45.184Z"
       },
       "naverCheckedAt": "2026-12-20T08:39:46.938Z",
       "walkMinutes": 5,
@@ -12157,13 +12157,13 @@
       },
       "walkMeters": 1343,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:39:51.179Z",
+      "ratingCheckedAt": "2026-12-27T08:53:46.820Z",
       "rating": {
         "score": 3.7,
-        "count": 182,
+        "count": 183,
         "source": "kakao",
         "url": "https://place.map.kakao.com/17662981",
-        "fetchedAt": "2026-12-20T08:39:51.179Z"
+        "fetchedAt": "2026-12-27T08:53:46.820Z"
       },
       "naverCheckedAt": "2026-12-20T08:39:55.544Z",
       "naver": {
@@ -12281,13 +12281,13 @@
       },
       "walkMeters": 1310,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:39:59.358Z",
+      "ratingCheckedAt": "2026-12-27T08:53:48.396Z",
       "rating": {
         "score": 3.9,
         "count": 60,
         "source": "kakao",
         "url": "https://place.map.kakao.com/11616612",
-        "fetchedAt": "2026-12-20T08:39:59.358Z"
+        "fetchedAt": "2026-12-27T08:53:48.396Z"
       },
       "naverCheckedAt": "2026-12-20T08:40:03.701Z",
       "naver": {
@@ -12355,13 +12355,13 @@
       },
       "walkMeters": 889,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:40:06.721Z",
+      "ratingCheckedAt": "2026-12-27T08:53:49.880Z",
       "rating": {
         "score": 2.9,
-        "count": 180,
+        "count": 181,
         "source": "kakao",
         "url": "https://place.map.kakao.com/17363119",
-        "fetchedAt": "2026-12-20T08:40:06.721Z"
+        "fetchedAt": "2026-12-27T08:53:49.880Z"
       },
       "naver": {
         "placeId": "32254662",
@@ -12481,13 +12481,13 @@
       },
       "walkMeters": 1130,
       "walkFromMap": true,
-      "ratingCheckedAt": "2026-12-20T08:40:14.259Z",
+      "ratingCheckedAt": "2026-12-27T08:53:51.431Z",
       "rating": {
         "score": 3.8,
         "count": 82,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1176904318",
-        "fetchedAt": "2026-12-20T08:40:14.259Z"
+        "fetchedAt": "2026-12-27T08:53:51.431Z"
       },
       "naverCheckedAt": "2026-12-20T08:40:18.719Z",
       "naver": {
