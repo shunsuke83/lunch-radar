@@ -49,7 +49,7 @@ import {
   writeStoredExplorer,
   type ExplorerState,
 } from "@/lib/filter-url";
-import { sampleRestaurants } from "@/lib/pick-lunch";
+import { pickable, sampleRestaurants } from "@/lib/pick-lunch";
 import {
   getVisitMarks,
   recordedSlugSet,
@@ -577,24 +577,15 @@ export function LunchExplorer({ catalog, regions }: Props) {
     view === "map" && mapBounds
       ? restaurants.filter((r) => inBounds(r, mapBounds))
       : restaurants;
-  const rollPoolOrAll = (rollPool.length ? rollPool : restaurants).filter((r) => !r.availability);
-  const openAwarePool = () => {
-    if (now == null || !weekday) return rollPoolOrAll;
-    const open = rollPoolOrAll.filter((r) => r.hours && isOpenAt(r.hours, now, weekday));
-    if (open.length) return open;
-    // Prefer unknown hours over known-closed; never fall back to closed places (B11).
-    const unknown = rollPoolOrAll.filter((r) => !r.hours);
-    return unknown.length ? unknown : open;
-  };
+  const unverified = () => pickable(rollPool, () => false, true);
   const rollPicks = () => {
-    const pool = openAwarePool();
-    if (!pool.length) {
-      setPicks([]);
-      setPickHint("지금 영업 중인 곳이 없어요.");
-      return;
-    }
-    setPickHint(null);
+    const pool = pickable(rollPool, (r) => now != null && !!weekday && !!r.hours && isOpenAt(r.hours, now, weekday));
     setPicks(sampleRestaurants(pool, 3));
+    setPickHint(pool.length ? null : "지금 영업 중으로 확인된 곳이 없어요.");
+  };
+  const rollUnverified = () => {
+    setPicks(sampleRestaurants(unverified(), 3));
+    setPickHint("영업시간이 확인되지 않은 매장이에요. 방문 전에 영업 여부를 확인해 주세요.");
   };
 
   const markVisit = (slug: string, mark: VisitMark | null) => {
@@ -754,7 +745,12 @@ export function LunchExplorer({ catalog, regions }: Props) {
         ) : null}
 
         {pickHint ? (
-          <p className="text-text-secondary typography-body-sm-regular">{pickHint}</p>
+          <div role="status" className="flex flex-wrap items-center gap-group-sm">
+            <p className="text-text-secondary typography-body-sm-regular">{pickHint}</p>
+            {unverified().length > 0 && (
+              <Button size="md" onClick={rollUnverified}>영업시간 미확인 매장 뽑기</Button>
+            )}
+          </div>
         ) : null}
 
         {picks.length ? (

@@ -8,7 +8,7 @@ import { verifyParity } from "./verify-catalog.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const imported = await importCatalog({ backend: "local" });
-const verified = await verifyParity();
+const verified = await verifyParity({ reload: false });
 
 const report = {
   generatedAt: new Date().toISOString(),
@@ -23,3 +23,4 @@ const report = {
 };
 writeFileSync(path.join(here, "shadow-report.json"), `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify(report, null, 2));
+if (!verified.ok) process.exitCode = 1;

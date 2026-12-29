@@ -9,3 +9,10 @@ export function sampleRestaurants(list: Restaurant[], n: number): Restaurant[] {
   }
   return pool.slice(0, Math.min(n, pool.length));
 }
+
+/** Unknown hours are a separate opt-in. A held or closed listing is never sampled. */
+export function pickable<T extends { availability?: unknown; hours?: unknown }>(
+  rows: T[], isOpen: (row: T) => boolean, unknownOnly = false,
+): T[] {
+  return rows.filter((row) => !row.availability && (unknownOnly ? !row.hours : !!row.hours && isOpen(row)));
+}

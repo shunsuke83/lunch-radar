@@ -364,3 +364,21 @@ test("same-name tenants on different explicit floors remain separate through ato
   assert.deepEqual((await check(1113, "지상1층 101호")).results, ["queued"]);
   assert.deepEqual((await check(1114, "1층")).results, ["queued"]);
 });
+
+test("ordinary discoveries throttle at 20, 30, 40 pending and preserve slots for opening evidence", async (t) => {
+  const { call, advance } = await fixture(t);
+  let seq = 50000;
+  const add = async (newOpening, dryRun = false) => {
+    const row = { ...found, name: "후보식당 " + (++seq), key: "naver:" + seq, newOpening };
+    const ans = await call("discover", { rows: [row], dryRun }, discovery);
+    return ans.results[0];
+  };
+  for (const cap of [10, 10, 5, 3, 0]) {
+    for (let i = 0; i < cap; i++) assert.equal(await add(false), "submitted");
+    assert.equal(await add(false, true), "limit");
+    assert.equal(await add(false), "limit");
+    for (let i = cap; i < 10; i++) assert.equal(await add(true), "submitted");
+    advance(86400000);
+  }
+  assert.equal((await call("discoveryState", {}, discovery)).pending, 50);
+});

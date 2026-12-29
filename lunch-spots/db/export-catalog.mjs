@@ -11,6 +11,8 @@ const webDir = path.resolve(root, "..", "web");
 
 const SUMMARY_FIELDS = [
   "slug",
+  "availability",
+  "legacySlugs",
   "name",
   "area",
   "district",
@@ -35,13 +37,7 @@ function summarize(r) {
     if (r[k] !== undefined) out[k] = r[k];
   }
   if (r.hours) {
-    out.hours = {
-      open: r.hours.open,
-      close: r.hours.close,
-      breakStart: r.hours.breakStart,
-      breakEnd: r.hours.breakEnd,
-      closedDays: r.hours.closedDays,
-    };
+    out.hours = r.hours;
   }
   return out;
 }

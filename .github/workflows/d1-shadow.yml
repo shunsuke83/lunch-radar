@@ -1,5 +1,6 @@
 # Stage 1 shadow: keep a local SQLite mirror of catalogs (CI artifact).
-# Remote D1 sync activates when Cloudflare secrets are present.
+permissions:
+  contents: read
 name: D1 shadow mirror
 
 on:
@@ -25,14 +26,12 @@ jobs:
       - name: Shadow import + verify
         env:
           LUNCH_RADAR_D1_BACKEND: local
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_D1_DATABASE_ID: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
         run: |
           npm run db:smoke-100
           npm run db:merge-dry-run
           npm run db:shadow
       - name: Upload reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: d1-shadow-reports

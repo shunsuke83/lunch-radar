@@ -22,7 +22,7 @@ if (parked) renameSync(apiDir, parkedDir);
 
 let status = 1;
 try {
-  const result = spawnSync("npx", ["next", "build"], {
+  const result = spawnSync("npx", ["next", "build", "--webpack"], {
     cwd: root,
     stdio: "inherit",
     shell: process.platform === "win32",

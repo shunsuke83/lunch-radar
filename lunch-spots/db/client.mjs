@@ -50,6 +50,13 @@ export function openLocal(dbPath = process.env.LUNCH_RADAR_D1_LOCAL || defaultLo
   for (const stmt of splitStatements(migrationSql)) {
     db.exec(`${stmt};`);
   }
+  // Existing local mirrors predate these columns. New and upgraded DBs use the same SQL.
+  const columns = new Set(db.prepare("PRAGMA table_info(places)").all().map((c) => c.name));
+  for (const sql of splitStatements(readFileSync(path.join(here, "migrations/0002_catalog_fields.sql"), "utf8"))) {
+    const name = sql.match(/ADD COLUMN (\w+)/)?.[1];
+    if (!name) throw new Error("Unexpected migration statement");
+    if (!columns.has(name)) db.exec(sql);
+  }
   return {
     kind: "local",
     path: dbPath,

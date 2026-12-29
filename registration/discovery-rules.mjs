@@ -6,6 +6,19 @@ export { addressKey };
 export const radius = 800;
 export const dailyLimit = 10;
 export const backlogLimit = 50;
+// The general quota is shared by every scan on a Seoul calendar day.
+export const backlogTiers = [[40, 0], [30, 3], [20, 5], [0, dailyLimit]];
+export const ordinaryLimit = (pending) => backlogTiers.find(([min]) => pending >= min)[1];
+export const isOrdinary = (row) => !row.newOpening && !row.announcement && !row.permit;
+
+// Only rank evidence that this service validates. Never auto-approve by score.
+export function evidenceScore(row, now) {
+  const permit = row.permit;
+  const fresh = permit && !permit.changedOnly && recent(permit.date, now);
+  const points = fresh ? (permit.date >= dateKST(now - 29 * day) ? 40 : 20) : 0;
+  return points + (row.newOpening ? 25 : 0) + (row.announcement ? 20 : 0) +
+    (row.lunch === "yes" ? 5 : 0) + (permit?.changedOnly ? 1 : 0);
+}
 export const districts = [
   { id: "OA-18673", name: "서초구", code: "3210000" },
   { id: "OA-18674", name: "강남구", code: "3220000" },
