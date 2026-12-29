@@ -18,7 +18,15 @@ export default function AddPlace() {
   const [results, setResults] = useState<Result[]>([]);
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
-  useEffect(() => { if (window.location.hash === "#review") setView("review"); }, []);
+  useEffect(() => {
+    const sync = () => setView(window.location.hash === "#review" ? "review" : "submit");
+    const frame = window.requestAnimationFrame(sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", sync);
+    };
+  }, []);
   const links = splitLinks(input);
   const count = results.filter((r) => r.status === "ready" && r.selected).length;
   const total = results.filter((r) => r.status === "ready").length;

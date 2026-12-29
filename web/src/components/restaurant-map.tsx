@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { buttonClass } from "@/components/ds";
 import {
   displayWalkMinutes,
@@ -366,15 +366,10 @@ export function RestaurantMap({
   const onSelectRef = useRef(onSelect);
   const onDetailRef = useRef(onOpenDetail);
   const onBoundsRef = useRef(onBoundsChange);
-  onSelectRef.current = onSelect;
-  onDetailRef.current = onOpenDetail;
-  onBoundsRef.current = onBoundsChange;
   const selectedRef = useRef(selectedSlug);
-  selectedRef.current = selectedSlug;
   const boundsKey = useRef("");
   const skipFitOnce = useRef(Boolean(initialCenter));
   const pinModeRef = useRef(pinMode);
-  pinModeRef.current = pinMode;
   const [error, setError] = useState<string | null>(null);
   const [geoHint, setGeoHint] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
@@ -410,13 +405,22 @@ export function RestaurantMap({
   }, [office, expanded, outside, selectedSlug]);
   const visibleKey = useMemo(() => visible.map((r) => r.slug).join(","), [visible]);
   const visibleRef = useRef(visible);
-  visibleRef.current = visible;
 
   const closePopup = () => {
     popupRef.current?.setMap(null);
     popupRef.current = null;
   };
-  closePopupRef.current = closePopup;
+
+  // Expose only callbacks and values from the committed render to map events.
+  useLayoutEffect(() => {
+    onSelectRef.current = onSelect;
+    onDetailRef.current = onOpenDetail;
+    onBoundsRef.current = onBoundsChange;
+    selectedRef.current = selectedSlug;
+    pinModeRef.current = pinMode;
+    visibleRef.current = visible;
+    closePopupRef.current = closePopup;
+  });
 
   /** Clear selection when the user dismisses the popup (N6). */
   const dismissPopup = () => {
@@ -752,8 +756,7 @@ export function RestaurantMap({
       const color = pinColor(entry.restaurant, kind, selected, pinMode);
       entry.marker.setImage(pinImage(kakao, color, selected, entry.emphasize));
       entry.marker.setZIndex(selected ? 4 : entry.emphasize ? 2 : 1);
-      entry.selected = selected;
-      entry.kind = kind;
+      markersRef.current.set(slug, { ...entry, selected, kind });
     }
     if (selectedSlug) {
       const r =

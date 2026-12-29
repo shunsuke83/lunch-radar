@@ -9,7 +9,7 @@ export type Catalog = { office?: Office; restaurants: Restaurant[] } & Record<st
 // Keep the allowlist narrow so new fields are protected by default.
 const refreshable: (keyof Restaurant)[] = [
   "rating", "ratingCheckedAt", "naverReviews", "naverScore", "naverCheckedAt",
-  "location", "walkMeters", "walkMinutes", "walkFromMap",
+  "location", "walkMeters", "walkMinutes", "walkFromMap", "walkValidation",
 ];
 
 function stableFields(row: Restaurant, original: Restaurant) {
@@ -42,6 +42,11 @@ export function assertRefreshOnly(before: Catalog, after: Catalog) {
         || (row.naver && !/^\d+$/.test(row.naver.placeId))
         || !isDeepStrictEqual(stableFields(original, original), stableFields(row, original))) {
       throw new Error("Refresh changed a protected field or replaced restaurant " + original.slug);
+    }
+    if (!original.walkFromMap && (original.walkMeters != null || original.walkMinutes != null) &&
+        (row.walkMeters !== original.walkMeters || row.walkMinutes !== original.walkMinutes ||
+         row.walkFromMap !== original.walkFromMap || !isDeepStrictEqual(row.walkValidation, original.walkValidation))) {
+      throw new Error("Refresh changed a manual route for " + original.slug);
     }
     if (original.location && (!row.location || !(distanceM(original.location, row.location) <= 100))) {
       throw new Error("Missing or distant coordinates for " + original.slug);

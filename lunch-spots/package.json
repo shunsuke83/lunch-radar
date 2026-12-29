@@ -21,7 +21,8 @@
     "db:pull": "node db/pull.mjs",
     "db:push": "node db/push.mjs",
     "db:shadow": "node db/shadow.mjs",
-    "test": "node --experimental-strip-types --test ci/*.test.mjs"
+    "test": "node --experimental-strip-types --test ci/*.test.mjs",
+    "ops:report": "node --experimental-strip-types scripts/operations-report.ts"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

@@ -1,4 +1,4 @@
-// Map lookups for existing places. The scheduled read-only audit has its own pacing.
+// Map lookups for existing places. The read-only hours audit shares the same host limits.
 import { mapHttp, MapError } from "./map-http.ts";
 export { sleep } from "./map-http.ts";
 import type { GeoPoint, Restaurant } from "./restaurants.ts";
@@ -137,22 +137,23 @@ const placeHeaders = {
   Referer: "https://map.naver.com/",
 };
 
-export async function naverPlaceDetail(sid: string): Promise<NaverPlaceDetail> {
+export async function naverPlaceDetail(sid: string, includeMenu = true): Promise<NaverPlaceDetail> {
   const url = `https://m.place.naver.com/restaurant/${sid}`;
   const home = parseHome(sid, apolloState(await mapHttp.get("home", url + "/home", placeHeaders)));
+  if (!includeMenu) return home;
   const menu = parseMenu(sid, apolloState(await mapHttp.get("menu", url + "/menu/list", placeHeaders)));
   return { ...home, menu };
 }
 
 /** One read per audit target. Abort the batch on throttling instead of retrying during refresh. */
 export async function auditHome(sid: string): Promise<NaverPlaceDetail | undefined> {
-  const res = await fetch(`https://m.place.naver.com/restaurant/${sid}/home`, {
-    headers: placeHeaders,
-    signal: AbortSignal.timeout(8000),
-  });
-  if (res.status === 404) return;
-  if (!res.ok) throw new Error(`Naver audit HTTP ${res.status}`);
-  const state = apolloState(await res.text());
+  let state;
+  try {
+    state = apolloState(await mapHttp.get("home", "https://m.place.naver.com/restaurant/" + sid + "/home", placeHeaders));
+  } catch (err) {
+    if (err instanceof MapError && err.code === "HTTP_404") return;
+    throw err;
+  }
   if (!state["PlaceDetailBase:" + sid]) return;
   return parseHome(sid, state);
 }

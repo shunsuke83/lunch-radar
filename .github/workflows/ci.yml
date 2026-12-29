@@ -46,6 +46,7 @@ jobs:
         run: |
           npm audit --omit=dev --audit-level=high
           npm audit --audit-level=high
+      - run: npm run lint
       - run: npm run build:pages
       - name: Test office filters, regional prices and catalog safeguards
         run: node --experimental-strip-types --test ../tests/*.test.mjs
@@ -67,5 +68,6 @@ jobs:
       - run: npm run check
       - run: npm run -s catalog:quality
       - run: npm test
+      - run: npm run -s ops:report
       - name: Verify the full local catalog round trip
         run: npm run db:shadow

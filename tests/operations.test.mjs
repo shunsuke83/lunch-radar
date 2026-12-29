@@ -38,3 +38,33 @@ test("canonical overlap keeps aliases, holds, permits, branch verification and r
     assert.equal(diffMaps("office", new Map([[item.slug, item]]), new Map([[item.slug, out]])).counts.changed, 1);
   } finally { db.close(); }
 });
+
+import { wake } from "../scheduler/clock.mjs";
+import { evidenceScore, ordinaryLimit } from "../registration/discovery-rules.mjs";
+
+test("only scheduled timer events can dispatch the fixed, deduplicated morning slot", async () => {
+  const now = Date.now();
+  const event = { scheduledTime: now, cron: "0 0 * * *" };
+  const env = { DISPATCH_TOKEN: "test-only" };
+  let sent = 0;
+  const dispatch = async (url, options) => {
+    sent++;
+    assert.equal(url, "https://api.github.com/repos/shunsuke83/lunch-radar/actions/workflows/refresh-lunch.yml/dispatches");
+    assert.equal(options.redirect, "error");
+    assert.deepEqual(JSON.parse(options.body), { ref: "main", inputs: { slot: "morning" } });
+    return new Response(null, { status: 204 });
+  };
+  await wake(event, env, dispatch, now);
+  await wake({ ...event, cron: "30 1 * * *" }, env, dispatch, now);
+  await assert.rejects(wake(event, {}, dispatch, now), /Missing/);
+  await assert.rejects(wake(event, env, dispatch, now + 3600000), /delayed/);
+  await assert.rejects(wake(event, env, async () => new Response(null, { status: 403 }), now), /403/);
+  assert.equal(sent, 2);
+});
+
+test("ordinary limits cannot crowd out verified openings, old permits do not imply a new business", () => {
+  const now = Date.parse("2026-12-28T00:00:00Z");
+  assert.deepEqual([19, 20, 29, 30, 39, 40, 50].map(ordinaryLimit), [10, 5, 5, 3, 3, 0, 0]);
+  assert.equal(evidenceScore({ permit: { date: "2026-12-20" }, newOpening: true, lunch: "yes" }, now), 70);
+  assert.equal(evidenceScore({ permit: { date: "2019-10-10", changedOnly: true } }, now), 1);
+});

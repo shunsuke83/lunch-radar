@@ -13,12 +13,16 @@ npm run db:smoke-100      # json_each INSERT of 100 rows
 npm run db:merge-dry-run  # 47 overlaps + yangjae + legacy_slugs
 npm run db:import         # JSON catalogs → local SQLite
 npm run db:export -- --to-tmp   # DB → .cache/export-out/web
-npm run db:verify         # value-level compare (expects merge diffs)
+npm run db:verify         # fail on any difference after canonical projection
 npm run db:pull           # DB → .cache/pull-out/web (add --write-web for repo web/)
 npm run db:push -- --check
 npm run db:push -- --yes  # apply (refuses >500 rows without --yes)
 npm run db:shadow         # Stage 1 mirror: import + verify
 ```
+
+## Catalog v2
+
+The local client applies `migrations/0002_catalog_fields.sql` column by column on fresh and existing mirrors. Check the full shadow report before any promotion. A future remote migration must apply that file exactly once to the separate catalog database, never to the registration queue. Scheduled jobs only touch the local mirror. The `structural` section explains ID and overlap changes. Any remaining field, scope or index mismatch fails CI.
 
 ## Remote D1 create
 

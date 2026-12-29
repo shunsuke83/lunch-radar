@@ -1,12 +1,16 @@
 // Office catalog only. Remote checks are read-only, paced and separate from publication.
-import { appendFile, readFile } from "node:fs/promises";
+import { appendFile, readFile, writeFile } from "node:fs/promises";
 import { catalogAliases, type Restaurant } from "./lib/restaurants.ts";
 import { naverAssignments } from "./lib/enrich-health.ts";
 import { sameWeek } from "./lib/naver-detail.ts";
-import { auditHome, sameListing, sleep } from "./lib/place-sources.ts";
+import { auditHome, sameListing, distanceM } from "./lib/place-sources.ts";
+
+import { WALK_ORIGIN, WALK_ORIGIN_VERSION } from "./lib/refresh-policy.ts";
+import { mapHttp } from "./lib/map-http.ts";
 
 const file = new URL("../../web/data/restaurants.json", import.meta.url);
-const rows: Restaurant[] = JSON.parse(await readFile(file, "utf8")).restaurants;
+const catalog = JSON.parse(await readFile(file, "utf8"));
+const rows: Restaurant[] = catalog.restaurants;
 catalogAliases(rows);
 naverAssignments(rows);
 
@@ -32,6 +36,12 @@ function report() {
   for (const [label, has] of checks) {
     lines.push(`| ${label} | ${rows.filter(has).length}/${rows.length} | ${active.filter(has).length}/${active.length} | ${names(active.filter((r) => !has(r)))} |`);
   }
+  if (catalog.office) {
+    const boundary = active.filter((r) => r.location &&
+      (distanceM(r.location, WALK_ORIGIN) <= 800) !== (distanceM(r.location, catalog.office) <= 800));
+    lines.push("", "- 도보 기준 " + WALK_ORIGIN_VERSION + " · 지도 중심과의 차이 " +
+      Math.round(distanceM(catalog.office, WALK_ORIGIN)) + "m · 800m 경계 점검 " + boundary.length + "곳 — " + names(boundary));
+  }
   const invalid = rows.filter((r) => (r.location && !hasLocation(r)) ||
     r.menu?.some((m) => m.price !== undefined && !validPrice(m.price)));
   const seen = new Set<string>();
@@ -54,12 +64,11 @@ function report() {
 
 async function reviewHours() {
   const day = new Date(Date.now() + 9 * 3600_000).getUTCDay();
-  const batch = active.filter((r) => r.naver?.placeId && Number(r.naver.placeId) % 7 === day);
+  const batch = active.filter((r) => r.hours && r.naver?.placeId && Number(r.naver.placeId) % 7 === day);
   const missing: Restaurant[] = [], mismatch: Restaurant[] = [], changed: Restaurant[] = [];
   let checked = 0;
   for (const r of batch) {
     try {
-      if (checked) await sleep(3100);
       const detail = await auditHome(r.naver!.placeId);
       if (!detail) missing.push(r);
       else if (!sameListing(r, detail)) mismatch.push(r);
@@ -70,6 +79,14 @@ async function reviewHours() {
       console.warn("::warning::Stopped the read-only hours review after a provider error.");
       break;
     }
+  }
+  if (process.env.LUNCH_RUN_DIR) {
+    await writeFile(process.env.LUNCH_RUN_DIR + "/hours.json", JSON.stringify({
+      total: batch.length, checked, skipped: batch.length - checked,
+      blocked: mapHttp.stopped("home"), mismatch: mismatch.map((r) => r.slug),
+      noSchedule: missing.map((r) => r.slug), changed: changed.map((r) => r.slug),
+      matched: checked - mismatch.length - missing.length - changed.length,
+    }, null, 2));
   }
   lines.push("### 영업시간 주간 순환 점검", "",
     `- 오늘 조회 ${checked}/${batch.length}곳 · 네이버 연결 없는 매장 ${active.filter((r) => !r.naver).length}곳은 수동 확인`,

@@ -85,9 +85,9 @@ test("run the real refresh on an isolated catalog with only map requests and ver
       if (key === "place-api.map.kakao.com/places/panel3/10") {
         return Response.json({ kakaomap_review: { score_set: { average_score: 4.3, review_count: 50 } } });
       }
-      if (key === "m.place.naver.com/restaurant/list" && searchParams.get("query") === "국수") {
-        const item = { name: "국수", id: "20", x: 127.03, y: 37.49, visitorReviewCount: 100 };
-        return new Response("window.__APOLLO_STATE__=" + JSON.stringify({ "PlaceListBusinessesItem:20": item }) + ";window.x=1;");
+      if (key === "m.place.naver.com/restaurant/20/home") {
+        const item = { name: "국수", id: "20", coordinate: { x: 127.03, y: 37.49 }, visitorReviewsTotal: 100 };
+        return new Response("window.__APOLLO_STATE__=" + JSON.stringify({ "PlaceDetailBase:20": item }) + ";window.x=1;");
       }
       if (key === "dapi.kakao.com/v2/routing/walk") {
         return Response.json({ route: { properties: { totalDistance: 400, totalTime: 300 } } });

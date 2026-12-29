@@ -20,8 +20,11 @@ permissions:
   id-token: write
 
 concurrency:
-  group: discover-office
-  cancel-in-progress: false
+  group: lunch-map-automation
+  queue: max
+
+env:
+  LUNCH_MAP_COOLDOWN: ${{ github.workspace }}/lunch-spots/.cache/operations/limits.json
 
 jobs:
   discover:
@@ -43,12 +46,22 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - uses: actions/cache/restore@v5
+        with:
+          path: lunch-spots/.cache/operations
+          key: lr-map-v2-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          restore-keys: lr-map-v2-
       - name: Check nearby listings and queue new candidates
         id: scan
         env:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: node --experimental-strip-types registration/discover.mjs
+      - uses: actions/cache/save@v5
+        if: always() && hashFiles('lunch-spots/.cache/operations/*.json') != ''
+        with:
+          path: lunch-spots/.cache/operations
+          key: lr-map-v2-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
 
   retry-network:
     needs: discover
@@ -63,8 +76,18 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - uses: actions/cache/restore@v5
+        with:
+          path: lunch-spots/.cache/operations
+          key: lr-map-v2-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          restore-keys: lr-map-v2-
       - name: Retry once on a fresh runner before intake
         env:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: node --experimental-strip-types registration/discover.mjs --retry-network
+      - uses: actions/cache/save@v5
+        if: always() && hashFiles('lunch-spots/.cache/operations/*.json') != ''
+        with:
+          path: lunch-spots/.cache/operations
+          key: lr-map-v2-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
