@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:01:50.154Z",
+  "updatedAt": "2026-12-30T09:24:03.959Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -7066,7 +7066,7 @@
         "kakaoUrl": "https://place.map.kakao.com/424606603",
         "address": "서울 서초구 바우뫼로 188"
       },
-      "walkMeters": 1081,
+      "walkMeters": 1082,
       "walkFromMap": true,
       "ratingCheckedAt": "2026-12-29T09:40:28.184Z",
       "rating": {
@@ -13138,7 +13138,7 @@
         "url": "https://map.naver.com/p/entry/place/2028585146"
       },
       "permitId": "3210000-101-2024-00236",
-      "naverReviews": 122,
+      "naverReviews": 124,
       "naverCheckedAt": "2026-12-25T09:01:56.836Z",
       "walkMeters": 370,
       "walkMinutes": 6,
@@ -13266,7 +13266,7 @@
         "url": "https://map.naver.com/p/entry/place/2050478752"
       },
       "permitId": "3210000-101-2000-15408",
-      "naverReviews": 291,
+      "naverReviews": 293,
       "naverScore": 4.95,
       "naverCheckedAt": "2026-12-25T09:02:07.679Z",
       "place": {
@@ -13379,8 +13379,8 @@
         "url": "https://map.naver.com/p/entry/place/2031285937"
       },
       "permitId": "3220000-101-2026-01106",
-      "naverReviews": 50,
-      "naverScore": 4.97,
+      "naverReviews": 52,
+      "naverScore": 4.98,
       "naverCheckedAt": "2026-12-25T09:02:14.831Z",
       "place": {
         "kakaoId": "408581105",
