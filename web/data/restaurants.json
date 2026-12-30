@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T09:24:03.959Z",
+  "updatedAt": "2026-12-30T13:16:08.886Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -6453,8 +6453,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 85 · https://www.jmtguri.com/?lat=37.485717&lng=127.034599&place=1900928923&zoom=16",
       "location": {
-        "lat": 37.485717,
-        "lng": 127.034599
+        "lat": 37.4857173620349,
+        "lng": 127.034598834614
       },
       "walkMeters": 129,
       "place": {
@@ -6490,15 +6490,15 @@
           "price": 4500
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:42:01.964Z",
+      "ratingCheckedAt": "2026-12-30T13:14:35.816Z",
       "rating": {
         "score": 4.6,
         "count": 17,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1900928923",
-        "fetchedAt": "2026-12-23T12:42:01.964Z"
+        "fetchedAt": "2026-12-30T13:14:35.816Z"
       },
-      "naverCheckedAt": "2026-12-23T12:42:06.457Z",
+      "naverCheckedAt": "2026-12-30T13:11:57.266Z",
       "naver": {
         "placeId": "1793794758",
         "url": "https://map.naver.com/p/entry/place/1793794758"
@@ -6752,8 +6752,8 @@
       "mentionCount": 0,
       "address": "서울특별시 강남구 양재천로 167",
       "location": {
-        "lat": 37.48158,
-        "lng": 127.0447
+        "lat": 37.4816026683929,
+        "lng": 127.044704669428
       },
       "collections": [
         "Eat my Seoul"
@@ -6955,8 +6955,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 78 · https://www.jmtguri.com/?lat=37.487308&lng=127.03493&place=26785216&zoom=16",
       "location": {
-        "lat": 37.487308,
-        "lng": 127.03493
+        "lat": 37.4873075440448,
+        "lng": 127.034929733781
       },
       "walkMeters": 433,
       "place": {
@@ -6979,13 +6979,13 @@
           "name": "사케"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:42:24.105Z",
+      "ratingCheckedAt": "2026-12-30T13:14:40.042Z",
       "rating": {
         "score": 4.2,
         "count": 34,
         "source": "kakao",
         "url": "https://place.map.kakao.com/26785216",
-        "fetchedAt": "2026-12-23T12:42:24.105Z"
+        "fetchedAt": "2026-12-30T13:14:40.042Z"
       },
       "naverCheckedAt": "2026-12-24T06:07:20.305Z",
       "walkMinutes": 7,
@@ -7611,8 +7611,8 @@
       "mentionCount": 0,
       "address": "서울특별시 강남구 양재천로 179",
       "location": {
-        "lat": 37.4822286276945,
-        "lng": 127.045573477903
+        "lat": 37.4822222340732,
+        "lng": 127.045564315932
       },
       "collections": [
         "Eat my Seoul"
@@ -7727,8 +7727,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 98 · https://www.jmtguri.com/?lat=37.483201&lng=127.03838&place=2024702746&zoom=16",
       "location": {
-        "lat": 37.483201,
-        "lng": 127.03838
+        "lat": 37.48320057875317,
+        "lng": 127.03837967453569
       },
       "walkMeters": 575,
       "place": {
@@ -7763,20 +7763,20 @@
           "name": "군만두"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:42:36.273Z",
+      "ratingCheckedAt": "2026-12-30T13:14:42.945Z",
       "rating": {
         "score": 4.6,
         "count": 16,
         "source": "kakao",
         "url": "https://place.map.kakao.com/2024702746",
-        "fetchedAt": "2026-12-23T12:42:36.273Z"
+        "fetchedAt": "2026-12-30T13:14:42.945Z"
       },
-      "naverCheckedAt": "2026-12-23T12:42:40.951Z",
+      "naverCheckedAt": "2026-12-30T13:12:04.299Z",
       "naver": {
         "placeId": "1226422864",
         "url": "https://map.naver.com/p/entry/place/1226422864"
       },
-      "naverReviews": 151,
+      "naverReviews": 152,
       "hours": {
         "open": "11:00",
         "close": "21:00",
@@ -7809,8 +7809,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 80 · https://www.jmtguri.com/?lat=37.483483&lng=127.036099&place=7877343&zoom=16",
       "location": {
-        "lat": 37.483483,
-        "lng": 127.036099
+        "lat": 37.4834833131994,
+        "lng": 127.036099303841
       },
       "walkMeters": 322,
       "place": {
@@ -7844,15 +7844,15 @@
           "name": "수제비"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:42:44.453Z",
+      "ratingCheckedAt": "2026-12-30T13:14:44.418Z",
       "rating": {
         "score": 4.3,
         "count": 39,
         "source": "kakao",
         "url": "https://place.map.kakao.com/7877343",
-        "fetchedAt": "2026-12-23T12:42:44.453Z"
+        "fetchedAt": "2026-12-30T13:14:44.418Z"
       },
-      "naverCheckedAt": "2026-12-23T12:42:48.987Z",
+      "naverCheckedAt": "2026-12-30T13:12:07.808Z",
       "naver": {
         "placeId": "11728561",
         "url": "https://map.naver.com/p/entry/place/11728561"
@@ -7949,8 +7949,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 93 · https://www.jmtguri.com/?lat=37.484409&lng=127.038791&place=2050715157&zoom=16",
       "location": {
-        "lat": 37.484409,
-        "lng": 127.038791
+        "lat": 37.48440869697805,
+        "lng": 127.03879072250074
       },
       "walkMeters": 485,
       "place": {
@@ -7974,15 +7974,15 @@
           "price": 80000
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:42:52.938Z",
+      "ratingCheckedAt": "2026-12-30T13:14:45.899Z",
       "rating": {
         "score": 4,
         "count": 13,
         "source": "kakao",
         "url": "https://place.map.kakao.com/2050715157",
-        "fetchedAt": "2026-12-23T12:42:52.938Z"
+        "fetchedAt": "2026-12-30T13:14:45.899Z"
       },
-      "naverCheckedAt": "2026-12-23T12:42:57.434Z",
+      "naverCheckedAt": "2026-12-30T13:12:11.328Z",
       "naver": {
         "placeId": "1644794960",
         "url": "https://map.naver.com/p/entry/place/1644794960"
@@ -9592,8 +9592,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 76 · https://www.jmtguri.com/?lat=37.48401&lng=127.035118&place=227026753&zoom=16",
       "location": {
-        "lat": 37.48401,
-        "lng": 127.035118
+        "lat": 37.4840097979064,
+        "lng": 127.035118148525
       },
       "walkMeters": 213,
       "place": {
@@ -9624,15 +9624,15 @@
           "priceBasis": "order"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:43:10.447Z",
+      "ratingCheckedAt": "2026-12-30T13:14:50.152Z",
       "rating": {
         "score": 4.1,
         "count": 48,
         "source": "kakao",
         "url": "https://place.map.kakao.com/227026753",
-        "fetchedAt": "2026-12-23T12:43:10.447Z"
+        "fetchedAt": "2026-12-30T13:14:50.152Z"
       },
-      "naverCheckedAt": "2026-12-23T12:43:14.974Z",
+      "naverCheckedAt": "2026-12-30T13:12:21.776Z",
       "naver": {
         "placeId": "1524573310",
         "url": "https://map.naver.com/p/entry/place/1524573310"
@@ -9921,8 +9921,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 77 · https://www.jmtguri.com/?lat=37.486126&lng=127.031429&place=1781842732&zoom=16",
       "location": {
-        "lat": 37.486126,
-        "lng": 127.031429
+        "lat": 37.4861264046205,
+        "lng": 127.031428576895
       },
       "walkMeters": 465,
       "place": {
@@ -9960,15 +9960,15 @@
           "name": "고등어구이"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:43:27.460Z",
+      "ratingCheckedAt": "2026-12-30T13:14:51.607Z",
       "rating": {
         "score": 4.3,
         "count": 15,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1781842732",
-        "fetchedAt": "2026-12-23T12:43:27.460Z"
+        "fetchedAt": "2026-12-30T13:14:51.607Z"
       },
-      "naverCheckedAt": "2026-12-23T12:43:31.740Z",
+      "naverCheckedAt": "2026-12-30T13:12:25.214Z",
       "naver": {
         "placeId": "1267645025",
         "url": "https://map.naver.com/p/entry/place/1267645025"
@@ -10297,8 +10297,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 83 · https://www.jmtguri.com/?lat=37.485398&lng=127.034781&place=322986802&zoom=16",
       "location": {
-        "lat": 37.485398,
-        "lng": 127.034781
+        "lat": 37.4853983516944,
+        "lng": 127.034780726339
       },
       "walkMeters": 91,
       "place": {
@@ -10333,15 +10333,15 @@
           "name": "양꼬치"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:43:35.050Z",
+      "ratingCheckedAt": "2026-12-30T13:14:53.172Z",
       "rating": {
         "score": 4.2,
-        "count": 67,
+        "count": 68,
         "source": "kakao",
         "url": "https://place.map.kakao.com/322986802",
-        "fetchedAt": "2026-12-23T12:43:35.050Z"
+        "fetchedAt": "2026-12-30T13:14:53.172Z"
       },
-      "naverCheckedAt": "2026-12-23T12:43:39.267Z",
+      "naverCheckedAt": "2026-12-30T13:12:28.636Z",
       "naver": {
         "placeId": "1944962798",
         "url": "https://map.naver.com/p/entry/place/1944962798"
@@ -10816,8 +10816,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 81 · https://www.jmtguri.com/?lat=37.483549&lng=127.037916&place=1539389679&zoom=16",
       "location": {
-        "lat": 37.483549,
-        "lng": 127.037916
+        "lat": 37.48354941871083,
+        "lng": 127.03791628723148
       },
       "walkMeters": 516,
       "place": {
@@ -10851,21 +10851,21 @@
           "name": "제육볶음"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:43:51.479Z",
+      "ratingCheckedAt": "2026-12-30T13:14:54.734Z",
       "rating": {
         "score": 4.3,
         "count": 34,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1539389679",
-        "fetchedAt": "2026-12-23T12:43:51.479Z"
+        "fetchedAt": "2026-12-30T13:14:54.734Z"
       },
-      "naverCheckedAt": "2026-12-23T12:43:56.006Z",
+      "naverCheckedAt": "2026-12-30T13:12:35.571Z",
       "naver": {
         "placeId": "1660867179",
         "url": "https://map.naver.com/p/entry/place/1660867179"
       },
-      "naverReviews": 876,
-      "naverScore": 4.84,
+      "naverReviews": 882,
+      "naverScore": 4.85,
       "hours": {
         "open": "11:30",
         "close": "24:00",
@@ -11445,10 +11445,10 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 89 · https://www.jmtguri.com/?lat=37.485986&lng=127.035641&place=142672055&zoom=16",
       "location": {
-        "lat": 37.485986,
-        "lng": 127.035641
+        "lat": 37.48598555256939,
+        "lng": 127.03564144974891
       },
-      "walkMeters": 287,
+      "walkMeters": 288,
       "place": {
         "kakaoId": "142672055",
         "kakaoUrl": "https://place.map.kakao.com/142672055",
@@ -11484,20 +11484,20 @@
           "name": "아인슈페너"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:44:02.434Z",
+      "ratingCheckedAt": "2026-12-30T13:14:56.349Z",
       "rating": {
         "score": 4.5,
         "count": 26,
         "source": "kakao",
         "url": "https://place.map.kakao.com/142672055",
-        "fetchedAt": "2026-12-23T12:44:02.434Z"
+        "fetchedAt": "2026-12-30T13:14:56.349Z"
       },
-      "naverCheckedAt": "2026-12-23T12:44:06.709Z",
+      "naverCheckedAt": "2026-12-30T13:12:46.071Z",
       "naver": {
         "placeId": "38648006",
         "url": "https://map.naver.com/p/entry/place/38648006"
       },
-      "naverReviews": 506,
+      "naverReviews": 507,
       "naverScore": 4.57,
       "hours": {
         "open": "08:00",
@@ -11535,8 +11535,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 80 · https://www.jmtguri.com/?lat=37.487799&lng=127.031876&place=89923407&zoom=16",
       "location": {
-        "lat": 37.487799,
-        "lng": 127.031876
+        "lat": 37.4877985557804,
+        "lng": 127.031875908736
       },
       "walkMeters": 499,
       "place": {
@@ -11564,20 +11564,20 @@
           "price": 4800
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:44:09.838Z",
+      "ratingCheckedAt": "2026-12-30T13:14:57.920Z",
       "rating": {
         "score": 4.2,
         "count": 15,
         "source": "kakao",
         "url": "https://place.map.kakao.com/89923407",
-        "fetchedAt": "2026-12-23T12:44:09.838Z"
+        "fetchedAt": "2026-12-30T13:14:57.920Z"
       },
-      "naverCheckedAt": "2026-12-23T12:44:14.372Z",
+      "naverCheckedAt": "2026-12-30T13:12:49.588Z",
       "naver": {
         "placeId": "1904796374",
         "url": "https://map.naver.com/p/entry/place/1904796374"
       },
-      "naverReviews": 556,
+      "naverReviews": 557,
       "hours": {
         "open": "08:30",
         "close": "23:00",
@@ -11881,8 +11881,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 83 · https://www.jmtguri.com/?lat=37.484594&lng=127.03127&place=1591519824&zoom=16",
       "location": {
-        "lat": 37.484594,
-        "lng": 127.03127
+        "lat": 37.4845938316242,
+        "lng": 127.031269641954
       },
       "walkMeters": 339,
       "place": {
@@ -11916,15 +11916,15 @@
           "name": "감자스프"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:44:18.776Z",
+      "ratingCheckedAt": "2026-12-30T13:14:59.418Z",
       "rating": {
         "score": 4.2,
         "count": 32,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1591519824",
-        "fetchedAt": "2026-12-23T12:44:18.776Z"
+        "fetchedAt": "2026-12-30T13:14:59.418Z"
       },
-      "naverCheckedAt": "2026-12-23T12:44:23.264Z",
+      "naverCheckedAt": "2026-12-30T13:13:00.058Z",
       "naver": {
         "placeId": "1100297740",
         "url": "https://map.naver.com/p/entry/place/1100297740"
@@ -12040,8 +12040,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 85 · https://www.jmtguri.com/?lat=37.48561&lng=127.035933&place=1063875260&zoom=16",
       "location": {
-        "lat": 37.48561,
-        "lng": 127.035933
+        "lat": 37.4856097438146,
+        "lng": 127.035932986452
       },
       "walkMeters": 237,
       "place": {
@@ -12082,20 +12082,20 @@
           "name": "버팔로윙"
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:44:26.316Z",
+      "ratingCheckedAt": "2026-12-30T13:15:01.011Z",
       "rating": {
         "score": 4.1,
         "count": 12,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1063875260",
-        "fetchedAt": "2026-12-23T12:44:26.316Z"
+        "fetchedAt": "2026-12-30T13:15:01.011Z"
       },
-      "naverCheckedAt": "2026-12-23T12:44:31.097Z",
+      "naverCheckedAt": "2026-12-30T13:13:03.538Z",
       "naver": {
         "placeId": "2025808609",
         "url": "https://map.naver.com/p/entry/place/2025808609"
       },
-      "naverReviews": 454,
+      "naverReviews": 464,
       "naverScore": 4.88,
       "hours": {
         "open": "11:00",
@@ -12824,8 +12824,8 @@
       "mentionCount": 0,
       "notes": "JMTguri 데이터 판정 · 맛집 · 긍정률 75 · https://www.jmtguri.com/?lat=37.486789&lng=127.035635&place=401140368&zoom=16",
       "location": {
-        "lat": 37.486789,
-        "lng": 127.035635
+        "lat": 37.4867892537807,
+        "lng": 127.035635047386
       },
       "walkMeters": 445,
       "place": {
@@ -12857,15 +12857,15 @@
           "price": 7000
         }
       ],
-      "ratingCheckedAt": "2026-12-23T12:44:49.462Z",
+      "ratingCheckedAt": "2026-12-30T13:15:05.316Z",
       "rating": {
         "score": 4.1,
         "count": 99,
         "source": "kakao",
         "url": "https://place.map.kakao.com/401140368",
-        "fetchedAt": "2026-12-23T12:44:49.462Z"
+        "fetchedAt": "2026-12-30T13:15:05.316Z"
       },
-      "naverCheckedAt": "2026-12-23T12:44:53.968Z",
+      "naverCheckedAt": "2026-12-30T13:13:10.514Z",
       "naver": {
         "placeId": "1119129424",
         "url": "https://map.naver.com/p/entry/place/1119129424"
@@ -13266,7 +13266,7 @@
         "url": "https://map.naver.com/p/entry/place/2050478752"
       },
       "permitId": "3210000-101-2000-15408",
-      "naverReviews": 293,
+      "naverReviews": 294,
       "naverScore": 4.95,
       "naverCheckedAt": "2026-12-25T09:02:07.679Z",
       "place": {
@@ -13379,7 +13379,7 @@
         "url": "https://map.naver.com/p/entry/place/2031285937"
       },
       "permitId": "3220000-101-2026-01106",
-      "naverReviews": 52,
+      "naverReviews": 53,
       "naverScore": 4.98,
       "naverCheckedAt": "2026-12-25T09:02:14.831Z",
       "place": {
