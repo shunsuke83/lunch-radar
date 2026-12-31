@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T09:31:25.937Z",
+  "updatedAt": "2026-12-31T13:33:04.727Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -13139,7 +13139,7 @@
         "url": "https://map.naver.com/p/entry/place/2028585146"
       },
       "permitId": "3210000-101-2024-00236",
-      "naverReviews": 128,
+      "naverReviews": 129,
       "naverCheckedAt": "2026-12-25T09:01:56.836Z",
       "walkMeters": 370,
       "walkMinutes": 6,
