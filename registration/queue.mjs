@@ -5,7 +5,7 @@ import { authorizeRunner, digest } from "./auth.mjs";
 import { lookup } from "./lookup.mjs";
 import { checkAssets, fromKey, identity, InputError, resolveLink, samePlace, validate } from "./places.mjs";
 
-import { assessment, checkedAdvice, checkedEvidence, dueAt, holdUntil, needsConfirmation, proposed, registrationDraft, reviewStatus, summary } from "./review-policy.mjs";
+import { assessment, checkedAdvice, checkedEvidence, dueAt, holdUntil, needsConfirmation, proposed, registrationDraft, reviewBudgetWon, reviewStatus, summary } from "./review-policy.mjs";
 
 const origins = new Set(["https://lunch-radar.pages.dev", "https://shunsuke83.github.io"]);
 const schema = [
@@ -102,7 +102,7 @@ async function review(env, body, now) {
       " ORDER BY id DESC LIMIT 51", now, body.status, before).all();
     const counts = await run(db, "SELECT (" + projected + ") AS state, count(*) AS n FROM lr_submissions WHERE 1" +
       filter + " GROUP BY state", now).all();
-    return { rows: results.slice(0, 50).map(r => {
+    return { reviewBudgetWon, rows: results.slice(0, 50).map(r => {
       const row = item(r);
       return { ...row, status: reviewStatus(row, now), assessment: assessment(row.details, now),
         needsReview: needsConfirmation(row.details) };

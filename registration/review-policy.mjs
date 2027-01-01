@@ -3,6 +3,7 @@ import { fromKey, InputError, validate } from "./places.mjs";
 
 export const day = 86400000;
 export const week = 7 * day;
+export const reviewBudgetWon = 15_000;
 export function reviewStatus(row, now) {
   const h = row.details.hold;
   if (row.status !== "pending" || !h) return row.status;
@@ -89,7 +90,7 @@ function suggest(d, grade, blockers) {
   else if (label(v.menu) !== label(peer.menu)) reasons.push("두 지도의 대표 메뉴가 다릅니다.");
   else if (v.price !== peer.price) reasons.push("같은 메뉴의 가격이 다릅니다.");
   if (!v.minutes || v.minutes > 10) reasons.push(v.minutes ? "편도 10분을 넘습니다." : "도보 시간이 없습니다.");
-  if (v.price > 12000) reasons.push("한 끼 12,000원을 넘습니다.");
+  if (v.price > reviewBudgetWon) reasons.push("한 끼 " + reviewBudgetWon.toLocaleString("ko-KR") + "원을 넘습니다.");
   if (d.category === "주점" || !/점심|런치|1인|정식|백반|밥|찌개|국수|순두부|탕|국$|냉면|돈[까가]스|카츠|포케|샐러드|라멘|라면|우동|짜장|짬뽕|한그릇|덮밥|카레|파스타/.test(v.menu || "")) {
     reasons.push("점심에 한 사람이 주문할 수 있는 식사인지 확인하세요.");
   }
@@ -170,7 +171,7 @@ export function needsConfirmation(d) {
 }
 
 export function summary(rows, now) {
-  const stats = { active: 0, manual: 0, opening: 0, changed: 0, ordinary: 0, held: 0, archived: 0,
+  const stats = { reviewBudgetWon, active: 0, manual: 0, opening: 0, changed: 0, ordinary: 0, held: 0, archived: 0,
     due: 0, oldestDays: 0, over7: 0, checked: 0, matched: 0, mismatch: 0, duplicate: 0, prior: 0,
     walk: 0, meal: 0, yes: 0, no: 0, unknown: 0, failed: 0, A: 0, B: 0, C: 0, D: 0, E: 0, ready: 0,
     checkable: 0, recommended: 0, conditional: 0, defer: 0, repeat: 0, unreviewed: 0, expired: 0, suggested: 0, compared: 0 };

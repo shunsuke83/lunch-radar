@@ -682,8 +682,15 @@ test("automatic suggestions require the same branch, menu, price, actual walking
   }
   const priceTest=price=>assessment({...draft,menuName:good.menu,price,discovery:{lunch:"yes"},
     verification:checkedEvidence({...verifiedLunch,price,peer:{...matchedPeer,price}},now)},now);
-  assert(priceTest(12000).canRegister);
-  assert(!priceTest(12001).canRegister);
+  for (const price of [12001, 14999, 15000]) {
+    const within = priceTest(price);
+    assert.equal(within.suggestion.verdict,"승인 추천");
+    assert(within.canRegister && within.ready);
+  }
+  const over = priceTest(15001);
+  assert.equal(over.suggestion.verdict,"조건부");
+  assert.match(over.suggestion.reason,/15,000원/);
+  assert(!over.canRegister && !over.ready);
   assert.equal(check({duplicate:"다른 지도에 있음"}).suggestion.verdict,"중복");
   const span=(start,end)=>({start,end});
   const day=(day,businessHours,breakHours=[])=>({day,businessHours,breakHours});
@@ -726,6 +733,8 @@ test("suggestions never write owner advice or approve, and aggregate counts foll
   assert.equal(r.assessment.suggestion.verdict,"승인 추천");
   assert.equal((await call("export",{},runner)).rows.length,0);
   const {stats,pipeline}=await snapshot();
+  assert.equal(stats.reviewBudgetWon,15000);
+  assert.equal((await call("list",{status:"pending"},secret)).reviewBudgetWon,stats.reviewBudgetWon);
   assert.equal(stats.compared,1);
   assert.equal(stats.checkable,1);
   assert.equal(stats.suggested,1);
