@@ -5,7 +5,7 @@ import { authorizeRunner, digest } from "./auth.mjs";
 import { lookup } from "./lookup.mjs";
 import { checkAssets, fromKey, identity, InputError, resolveLink, samePlace, validate } from "./places.mjs";
 
-import { assessment, checkedEvidence, dueAt, holdUntil, needsConfirmation, proposed, reviewStatus, summary } from "./review-policy.mjs";
+import { assessment, checkedAdvice, checkedEvidence, dueAt, holdUntil, needsConfirmation, proposed, reviewStatus, summary } from "./review-policy.mjs";
 
 const origins = new Set(["https://lunch-radar.pages.dev", "https://shunsuke83.github.io"]);
 const schema = [
@@ -30,7 +30,7 @@ async function matches(db, details, exceptId) {
   const key = identity(details);
   if (!key.name) return [];
   const { results } = await run(db, "SELECT * FROM lr_submissions WHERE name_key LIKE ? AND id<>? AND status IN ('pending','approved','published')",
-    branch(key.name) + "%", exceptId).all();
+    branch(key.name).replace(/\d+호점$/, "") + "%", exceptId).all();
   return results.filter((r) => {
     const existing = JSON.parse(r.details);
     return details.discovery || existing.discovery ? duplicate(details, existing) : samePlace(key, identity(existing));
@@ -124,6 +124,16 @@ async function review(env, body, now) {
     if (!result.meta.changes) throw new InputError("동시에 다른 관리자가 처리한 요청입니다.");
     return { status: details.hold ? "held" : state };
   };
+  if (body.action === "annotate") {
+    if (row.status !== "pending" || original.hold || row.place_key !== body.key)
+      throw new InputError("대기 중인 매장의 접수번호와 지도를 확인해 주세요.");
+    // Only this metadata field can change. No map edits, queue decisions or publication.
+    const advice = body.advice === null ? null : checkedAdvice(body.advice, now);
+    const result = await run(db, "UPDATE lr_submissions SET details=json_patch(json_remove(details,'$.advice'),json(?)),changed=? " +
+      "WHERE id=? AND changed=? AND status='pending'", JSON.stringify({advice}), version, row.id, row.changed).run();
+    if (!result.meta.changes) throw new InputError("다른 관리자가 변경한 요청입니다. 새로고침해 주세요.");
+    return { status: "pending", saved: true };
+  }
   if (body.action === "hold") {
     if (row.status !== "pending" || original.hold) throw new InputError("대기 중인 신청을 선택해 주세요.");
     if (body.reason === "opening" && !validDate(body.date)) throw new InputError("개업 예정일을 확인해 주세요.");
@@ -148,6 +158,7 @@ async function review(env, body, now) {
         compareSite(premises(originalAddress), premises(details.address)) === "different")) {
       throw new InputError("인허가 근거와 다른 주소입니다. 해당 지점의 지도 링크로 다시 등록해 주세요.");
     }
+    if (original.advice) details.advice = original.advice;
     if (evidence) {
       if (needsConfirmation(original) &&
           body.details?.reviewedEvidence !== true) throw new InputError("점심 영업과 이전 상호·인허가 단서를 확인해 주세요.");
@@ -256,7 +267,7 @@ export async function handle(request, env, { network = fetch, authorize = author
     const checks = ["reviewSnapshot", "recordChecks"].includes(action);
     const discovery = checks || ["discover", "discoveryState"].includes(action);
     const runner = discovery || ["probe", "pair", "export", "ack"].includes(action);
-    const admin = ["list", "approve", "reject", "hold", "resume", "logout"].includes(action);
+    const admin = ["list", "annotate", "approve", "reject", "hold", "resume", "logout"].includes(action);
     if (!runner && !admin && !["health", "inspect", "submit"].includes(action)) throw new InputError("지원하지 않는 작업입니다.");
     const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/)?.[1];
     if (runner && (!token || !(await authorize(token, action === "pair", discovery)))) return denied();

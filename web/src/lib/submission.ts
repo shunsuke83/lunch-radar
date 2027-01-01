@@ -1,10 +1,16 @@
+export const verdicts = ["승인 추천", "조건부", "보류 권고", "중복"] as const;
+export type Advice = {
+  at: number; verdict: typeof verdicts[number]; reason: string; hours: string;
+  menu: string; price: number; other?: string;
+};
 export type Details = {
+  advice?: Advice;
   name?: string; address?: string; category?: string; hint?: string;
   location?: { lat: number; lng: number }; scope?: "office" | "region";
   menuName?: string; price?: number;
   reviewedEvidence?: boolean;
   verification?: { at:number; next:number; identity:"match"|"unknown"|"different"; walk?:number; minutes?:number;
-    duplicate?:string; prior?:string; price?:number; menu?:string };
+    duplicate?:string; prior?:string; price?:number; menu?:string; hours?:string };
   hold?: { reason:"missing"|"duplicate"|"opening"; since:number; due:number; archiveAt:number };
   history?: { at:number; note:string; action:string }[];
   discovery?: {

@@ -4,7 +4,7 @@ import { parseMenu } from "../lunch-spots/scripts/lib/naver-detail.ts";
 import { lunchMenus } from "../lunch-spots/scripts/lib/lunch-menu.ts";
 import { candidate, districts, duplicate } from "./discovery-rules.mjs";
 import { permits, matchPermit, lookupHistory, collect } from "./discovery-sources.mjs";
-import { weekdayLunch, ownerOpening, inspectPlace, naverDetails, kakaoDetails } from "./lunch-details.mjs";
+import { hourSummary, weekdayLunch, ownerOpening, inspectPlace, naverDetails, kakaoDetails } from "./lunch-details.mjs";
 import { premises, compareSite, previousOccupant } from "./premises.mjs";
 import { rankCandidates, runScan, screen } from "./discover.mjs";
 import { InputError } from "./places.mjs";
@@ -198,4 +198,29 @@ test("preflight skips previously handled stores, replaces night-only entries and
   assert.equal(writes.length, 0);
   await runScan({ ...config, dryRun: false });
   assert.deepEqual(writes.map((r) => r.name), ["국수", "정식", "시간 미확인"]);
+});
+
+test("hours keep midnight, multiple breaks, closures and partial coverage explicit", () => {
+  assert.equal(hourSummary(daily("10:00","24:00")), "매일 10:00~24:00");
+  assert.equal(hourSummary(daily("11:30","0:30",time("14:00","16:00"),time("20:00","20:30"))),
+    "매일 11:30~익일 00:30 (휴게 14:00~16:00, 20:00~20:30)");
+  assert.equal(hourSummary([{day:"월",closed:true}]),"월 휴무 · 화~일 미확인");
+  assert.equal(hourSummary([{day:"월",uncertain:true}]),undefined);
+  assert.equal(hourSummary(daily("17:30","24:01")),undefined);
+  const period = {day_of_the_week_desc:"월(1/1)",on_days:{start_end_time_desc:"17:00 ~ 22:00"}};
+  const data = {summary:{confirm_id:"50"}, open_hours:{ week_from_today:{week_periods:[{days:[period]}]},
+    all:{ periods:[{period_title:"기본 영업시간",days:[{day_of_the_week:"월",on_days:{start_end_time_desc:"11:30 ~ 21:00"}}]}]}}};
+  const info = kakaoDetails(data,"50");
+  assert.equal(info.hours,"기본 월 11:30~21:00 · 화~일 미확인");
+  assert.equal(info.lunch,"unknown");
+});
+
+test("provider aliases match a numbered branch only at compatible premises", () => {
+  const a = {...store,name:"가상백반 3호점"};
+  const b = {...store,name:"가상백반 양재3호점"};
+  assert(duplicate(a,b));
+  assert(duplicate(b,a));
+  assert(!duplicate(a,{...b,name:"가상백반 양재4호점"}));
+  assert(!duplicate(a,{...b,address:b.address.replace("101호, 112호","103호")}));
+  assert(!duplicate(a,{...b,address:b.address.replace("2614","2616")}));
 });
