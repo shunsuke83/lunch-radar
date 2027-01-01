@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T09:52:17.064Z",
+  "updatedAt": "2027-01-01T14:00:34.441Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -57,7 +57,11 @@
       "naverReviews": 735,
       "naverScore": 4.36,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4861430508459,127.036227220564",
+        "checkedAt": "2027-01-01T14:00:25.615Z"
+      }
     },
     {
       "slug": "도화",
@@ -113,7 +117,11 @@
       "naverReviews": 2966,
       "naverScore": 4.84,
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48567073077524,127.03052723393596",
+        "checkedAt": "2027-01-01T14:00:25.985Z"
+      }
     },
     {
       "slug": "마차이짬뽕-양재역점",
@@ -172,7 +180,11 @@
       "naverReviews": 383,
       "naverScore": 4.89,
       "walkMinutes": 4,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4846303835679,127.032707862382",
+        "checkedAt": "2027-01-01T14:00:26.361Z"
+      }
     },
     {
       "slug": "명정루-양재",
@@ -222,7 +234,11 @@
       "naverReviews": 919,
       "naverScore": 4.82,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4854209347542,127.031354787404",
+        "checkedAt": "2027-01-01T14:00:26.733Z"
+      }
     },
     {
       "slug": "작은공간-양재역",
@@ -287,7 +303,11 @@
       "naverCheckedAt": "2026-12-28T14:52:26.776Z",
       "naverReviews": 2380,
       "walkMinutes": 7,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4868820862099,127.035540112817",
+        "checkedAt": "2027-01-01T14:00:27.113Z"
+      }
     },
     {
       "slug": "피넘타이-양재",
@@ -338,7 +358,11 @@
       "naverReviews": 8266,
       "naverScore": 4.91,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.486608568120985,127.0309584100645",
+        "checkedAt": "2027-01-01T14:00:27.483Z"
+      }
     },
     {
       "slug": "호앙비엣-양재역점",
@@ -396,7 +420,11 @@
       },
       "naverReviews": 95,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.485317177491716,127.03188276917882",
+        "checkedAt": "2027-01-01T14:00:27.855Z"
+      }
     },
     {
       "slug": "꼬김빱-서초구청점",
@@ -444,7 +472,11 @@
       },
       "walkMinutes": 8,
       "walkFromMap": true,
-      "address": "서울 서초구 서운로 6 코날빌딩 1층"
+      "address": "서울 서초구 서운로 6 코날빌딩 1층",
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4846895,127.0299448",
+        "checkedAt": "2027-01-01T14:00:28.206Z"
+      }
     },
     {
       "slug": "미소야-양재점",
@@ -500,7 +532,11 @@
       },
       "naverReviews": 485,
       "walkMinutes": 7,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4843693519298,127.037868083186",
+        "checkedAt": "2027-01-01T14:00:28.569Z"
+      }
     },
     {
       "slug": "미트앤샐러드",
@@ -556,7 +592,11 @@
       },
       "naverReviews": 62,
       "walkMinutes": 4,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4859221755422,127.03664320559",
+        "checkedAt": "2027-01-01T14:00:28.928Z"
+      }
     },
     {
       "slug": "샌드워커-양재역",
@@ -613,7 +653,11 @@
       "naverReviews": 326,
       "naverScore": 4.72,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4828921955007,127.03628218284",
+        "checkedAt": "2027-01-01T14:00:29.281Z"
+      }
     },
     {
       "slug": "스시썸",
@@ -665,7 +709,11 @@
       "naverReviews": 1256,
       "naverScore": 4.56,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4837429695672,127.035552193648",
+        "checkedAt": "2027-01-01T14:00:29.647Z"
+      }
     },
     {
       "slug": "양산도-양재점",
@@ -724,7 +772,11 @@
       "naverReviews": 447,
       "naverScore": 4.92,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.484392948539764,127.03111126570808",
+        "checkedAt": "2027-01-01T14:00:30.005Z"
+      }
     },
     {
       "slug": "제레미버거-양재역",
@@ -781,7 +833,11 @@
       },
       "naverReviews": 668,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4855678805639,127.037278473905",
+        "checkedAt": "2027-01-01T14:00:30.372Z"
+      }
     },
     {
       "slug": "팔향-양재점",
@@ -839,7 +895,11 @@
       },
       "naverReviews": 387,
       "walkMinutes": 7,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4864235487205,127.032129730095",
+        "checkedAt": "2027-01-01T14:00:30.738Z"
+      }
     },
     {
       "slug": "피끄니크",
@@ -896,7 +956,11 @@
       "naverReviews": 1737,
       "naverScore": 4.61,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48659610311994,127.03370599154538",
+        "checkedAt": "2027-01-01T14:00:31.111Z"
+      }
     },
     {
       "slug": "강남쌀국수-양재점",
@@ -951,7 +1015,11 @@
       },
       "naverReviews": 115,
       "walkMinutes": 4,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4858744920393,127.036417045661",
+        "checkedAt": "2027-01-01T14:00:31.468Z"
+      }
     },
     {
       "slug": "고양이부엌-양재",
@@ -1007,7 +1075,11 @@
       "naverReviews": 695,
       "naverScore": 4.28,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4866418411772,127.031202653867",
+        "checkedAt": "2027-01-01T14:00:31.829Z"
+      }
     },
     {
       "slug": "마라홀릭-마라탕-양재역점",
@@ -1062,7 +1134,11 @@
       },
       "naverReviews": 3057,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4857139917147,127.036807052622",
+        "checkedAt": "2027-01-01T14:00:32.194Z"
+      }
     },
     {
       "slug": "서초청국장",
@@ -1127,7 +1203,11 @@
       },
       "naverReviews": 198,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48828163545744,127.03135485231547",
+        "checkedAt": "2027-01-01T14:00:32.553Z"
+      }
     },
     {
       "slug": "쇼쿠지-양재점",
@@ -1186,7 +1266,11 @@
       "naverReviews": 2224,
       "walkMinutes": 8,
       "walkFromMap": true,
-      "naverScore": 4.91
+      "naverScore": 4.91,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4858959790192,127.030542024475",
+        "checkedAt": "2027-01-01T14:00:32.925Z"
+      }
     },
     {
       "slug": "신향원양꼬치마라탕-양재역",
@@ -1277,7 +1361,11 @@
       },
       "naverReviews": 2954,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.485810983893366,127.03781001534973",
+        "checkedAt": "2027-01-01T14:00:33.316Z"
+      }
     },
     {
       "slug": "우사기",
@@ -1333,7 +1421,11 @@
       },
       "naverReviews": 237,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4832566418447,127.034823828636",
+        "checkedAt": "2027-01-01T14:00:33.674Z"
+      }
     },
     {
       "slug": "유라노스-강남-양재역",
@@ -1391,7 +1483,11 @@
       },
       "naverReviews": 131,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4863692764342,127.035989884767",
+        "checkedAt": "2027-01-01T14:00:34.042Z"
+      }
     },
     {
       "slug": "이올로화덕피자",
@@ -1449,7 +1545,11 @@
       "naverReviews": 1242,
       "naverScore": 4.37,
       "walkMinutes": 7,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4862449777493,127.032753793833",
+        "checkedAt": "2027-01-01T14:00:34.420Z"
+      }
     },
     {
       "slug": "전주옛날집",
@@ -2623,13 +2723,13 @@
         }
       },
       "walkMeters": 468,
-      "naverCheckedAt": "2026-12-24T06:07:20.305Z",
+      "naverCheckedAt": "2027-01-01T13:58:59.412Z",
       "naver": {
         "placeId": "1084760532",
         "url": "https://map.naver.com/p/entry/place/1084760532"
       },
-      "naverReviews": 470,
-      "naverScore": 4.88,
+      "naverReviews": 479,
+      "naverScore": 4.87,
       "address": "서울 서초구 남부순환로356길 18-3 103호",
       "location": {
         "lat": 37.4840812,
@@ -4703,7 +4803,9 @@
         "kakaoUrl": "https://place.map.kakao.com/16877084",
         "address": "서울 서초구 남부순환로356길 92"
       },
-      "walkMinutes": 12
+      "walkMinutes": 12,
+      "naverReviews": 417,
+      "naverCheckedAt": "2027-01-01T13:59:02.691Z"
     },
     {
       "slug": "양재옥",
@@ -6988,7 +7090,7 @@
         "url": "https://place.map.kakao.com/26785216",
         "fetchedAt": "2026-12-30T13:14:40.042Z"
       },
-      "naverCheckedAt": "2026-12-24T06:07:20.305Z",
+      "naverCheckedAt": "2027-01-01T13:59:26.562Z",
       "walkMinutes": 7,
       "walkFromMap": true,
       "naver": {
