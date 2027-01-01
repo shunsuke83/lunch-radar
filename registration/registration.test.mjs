@@ -206,18 +206,22 @@ test("publish appends only approvals, updates district counts, handles replay an
   write(seoul, { restaurants: [] });
   write("public/regions/seoul.summary.json", { restaurants: [] });
   function row(id, key, details) { return { changed: 101, status: "approved", id, key, details }; }
-  const approvals = [row(1, "naver:123", { ...draft, discovery: {
+  const approvals = [row(1, "naver:123", { ...draft, advice: {other:"kakao:444", reason:"관리자 메모"}, discovery: {
     permit: { id: "3210000-101-2026-00678", legalName: "인허가명" }, previous: { name: "폐업 매장" } } }),
     row(2, "kakao:456", { ...draft, name: "다른 지점", scope: "region" }),
-    row(3, "kakao:333", draft)];
+    row(3, "kakao:333", draft),
+    row(4, "kakao:444", { ...draft, name:"다른 지도 표기" }),
+    row(5, "naver:555", { ...draft, name:"또 다른 표기", advice:{other:"kakao:456"} })];
   assert.throws(() => publish(root, [{ ...approvals[0], status: "pending" }]));
   const first = publish(root, approvals);
   assert.equal(first.added, 2);
-  assert.deepEqual(first.receipts.map((r) => r.status), ["published", "published", "conflict"]);
+  assert.deepEqual(first.receipts.map((r) => r.status), ["published", "published", "conflict", "conflict", "conflict"]);
   assert.deepEqual(read(office).restaurants[0], held);
   assert.equal(read(office).restaurants[1].naver.placeId, "123");
   assert.equal(read(office).restaurants[1].permitId, "3210000-101-2026-00678");
   assert.equal(read(office).restaurants[1].discovery, undefined);
+  assert.equal(read(office).restaurants[1].advice, undefined);
+  assert(!JSON.stringify(read(office)).includes("kakao:444"));
   assert.equal(read(seoul).restaurants[0].place.kakaoId, "456");
   assert.equal(read("public/regions/seoul.summary.json").restaurants.length, 1);
   assert.deepEqual(read(regions).regions[0].districts, [{ name: "서초구", count: 1 }]);
@@ -522,6 +526,7 @@ test("negative, mismatched and missing evidence never receive a fast approval",a
     const a=assessment({...draft,discovery:{},verification:{...good,next:now+week,...extra}},now);
     assert.equal(a.grade,grade);
     assert.equal(a.ready,false);
+    assert.equal(a.canRegister,false);
   }
   assert.equal(compareBranch(draft,{...draft,address:"서울 서초구 가상로 111"}),"different");
   const result=await verifyOne(found,{index:{},rows:[found]},async()=>{throw Error()},async()=>{throw Error()});
@@ -571,4 +576,84 @@ test("owner advice is private, versioned and independent of intake, grading and 
   assert.deepEqual(next.details.advice,annotated.details.advice);
   assert.equal((await call("annotate",{...update,changed:next.changed,advice:null},secret)).saved,true);
   assert.equal((await current()).details.advice,undefined);
+});
+
+const lunchAdvice = {verdict:"승인 추천",menu:"점심 국수",price:8000,hours:"평일 11:00~21:00",reason:"점심 메뉴 확인",other:"kakao:555"};
+
+async function checkedCandidate(t) {
+  const f = await fixture(t);
+  const {call,pair}=f;
+  await pair(); await seedAuto(call);
+  const current=async ()=>(await call("list",{status:"pending"},secret)).rows[0];
+  const {id,changed,key}=await current();
+  await call("recordChecks",{rows:[{id,changed,...good}]},discovery);
+  const annotate=async advice=>{
+    assert.equal((await call("annotate",{id,key,changed:(await current()).changed,advice},secret)).saved,true);
+    return current();
+  };
+  return {...f,current,annotate,id,key};
+}
+
+test("checked registration requires a confirmed, current owner selection and applies only reviewed fields",async t=>{
+  const {call,current,annotate,id,key}=await checkedCandidate(t);
+  const initial = await current();
+  assert(initial.assessment.canRegister);
+  const row = await annotate(lunchAdvice);
+  assert.equal(row.assessment.grade,"B");
+  assert.equal(row.assessment.ready,false);
+  assert.equal(row.assessment.canRegister,true);
+  const body={id,key,changed:row.changed,confirmed:true,details:{name:"수정 시도",price:10,scope:"region"}};
+  for (const token of [undefined,runner,discovery]) assert.equal((await call("register",body,token)).status,403);
+  for (const patch of [{key:"naver:999"},{changed:initial.changed},{confirmed:false},{confirmed:undefined}])
+    assert.equal((await call("register",{...body,...patch},secret)).status,400);
+  assert.equal((await call("approve",{...body,bulk:true},secret)).status,400);
+  assert.equal((await call("register",body,secret)).status,"approved");
+  assert.equal((await call("register",body,secret)).status,400);
+  assert.equal(await current(),undefined);
+  const [entry]=(await call("export",{},runner)).rows;
+  assert.equal(entry.details.menuName,lunchAdvice.menu);
+  assert.equal(entry.details.price,lunchAdvice.price);
+  assert.equal(entry.details.name,found.name);
+  assert.equal(entry.details.scope,"office");
+  assert.equal(entry.details.verification.price,good.price);
+  assert.equal(entry.details.history.at(-1).action,"register");
+});
+
+test("conditional, deferred, duplicate and outdated reviews remain outside checked registration",async t=>{
+  const {call,annotate,id,key,advance,pair}=await checkedCandidate(t);
+  for (const verdict of ["조건부","보류 권고","중복"]) {
+    const row=await annotate({...lunchAdvice,verdict});
+    assert.equal(row.assessment.canRegister,false);
+    assert.equal((await call("register",{id,key,changed:row.changed,confirmed:true},secret)).status,400);
+  }
+  const r=await annotate(lunchAdvice);
+  assert.equal(assessment({...r.details,verification:{...r.details.verification,next:r.changed+week*2}},r.changed+week).canRegister,false);
+  advance(week); await pair();
+  assert.equal((await call("register",{id,key,changed:r.changed,confirmed:true},secret)).status,400);
+  assert.equal((await call("export",{},runner)).rows.length,0);
+});
+
+test("checked registration checks both map identifiers against live catalog and approved aliases",async t=>{
+  const {call,annotate,id,key,idx,env}=await checkedCandidate(t);
+  indexRow(idx,{...draft,name:"기존 목록의 상호",place:{kakaoId:"555"}});
+  const request=async other=>{
+    const r=await annotate({...lunchAdvice,other});
+    return call("register",{id,key,changed:r.changed,confirmed:true},secret);
+  };
+  assert.match((await request("kakao:555")).error,/이미 등록/);
+  env.DB.prepare("INSERT INTO lr_submissions VALUES(2,?,'approved',?,?,1,1,'')")
+    .bind("kakao:666",JSON.stringify({...draft,advice:{other:"naver:777"}}),"기존").run();
+  assert.match((await request("kakao:666")).error,/같은 지도/);
+  assert.match((await request("naver:777")).error,/같은 지도/);
+  assert.equal((await request("kakao:888")).status,"approved");
+});
+
+test("checked registration can preserve an unchanged, verified meal",async t=>{
+  const {call,annotate,id,key}=await checkedCandidate(t);
+  const r=await annotate({...lunchAdvice,menu:good.menu,price:good.price});
+  assert(r.assessment.canRegister && r.assessment.ready);
+  assert.equal((await call("register",{id,key,changed:r.changed,confirmed:true},secret)).status,"approved");
+  const [entry]=(await call("export",{},runner)).rows;
+  assert.equal(entry.details.menuName,good.menu);
+  assert.equal(entry.details.price,good.price);
 });

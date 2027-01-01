@@ -27,6 +27,7 @@ export function publish(root, approvals, time = new Date().toISOString()) {
   }
   const changed = new Map();
   const receipts = [];
+  const alternateKeys = new Set();
   let added = 0;
   for (const request of approvals) {
     const { id, status, key, changed: version } = request;
@@ -49,11 +50,15 @@ export function publish(root, approvals, time = new Date().toISOString()) {
     // A push may have succeeded just before an acknowledgment or dispatch failed.
     const marker = "지도 링크 승인 #" + id;
     const link = fromKey(key).url;
+    const other = request.details.advice?.other;
     if (file.restaurants.some((r) => r.slug === row.slug && r.curated?.by === marker && r.curated.url === link)) {
+      if (other) alternateKeys.add(other);
       receipt.status = "published";
       continue;
     }
-    if (slugs.has(row.slug) || inCatalog(index, key, draft)) continue;
+    if (slugs.has(row.slug) || inCatalog(index, key, draft) || alternateKeys.has(key) ||
+        (other && (alternateKeys.has(other) || inCatalog(index, other)))) continue;
+    if (other) alternateKeys.add(other);
     const permit = request.details.discovery?.permit;
     if (target === "office" && validPermitId(permit?.id) && addressKey(draft.address).startsWith(
       permit.id.startsWith("321") ? "서초구 " : "강남구 ")) {

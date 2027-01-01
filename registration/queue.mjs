@@ -5,7 +5,7 @@ import { authorizeRunner, digest } from "./auth.mjs";
 import { lookup } from "./lookup.mjs";
 import { checkAssets, fromKey, identity, InputError, resolveLink, samePlace, validate } from "./places.mjs";
 
-import { assessment, checkedAdvice, checkedEvidence, dueAt, holdUntil, needsConfirmation, proposed, reviewStatus, summary } from "./review-policy.mjs";
+import { assessment, checkedAdvice, checkedEvidence, dueAt, holdUntil, needsConfirmation, proposed, registrationDraft, reviewStatus, summary } from "./review-policy.mjs";
 
 const origins = new Set(["https://lunch-radar.pages.dev", "https://shunsuke83.github.io"]);
 const schema = [
@@ -119,9 +119,16 @@ async function review(env, body, now) {
   const store = async (state, details, note, action) => {
     const event = { action, at: version, note };
     details.history = [...history.slice(-29), event];
-    const result = await run(db, "UPDATE lr_submissions SET status=?,details=?,name_key=?,note=?,changed=? WHERE id=? AND changed=? AND status=?",
-      state, JSON.stringify(details), identity(details).name, note, version, row.id, row.changed, row.status).run();
-    if (!result.meta.changes) throw new InputError("동시에 다른 관리자가 처리한 요청입니다.");
+    // Two tabs might approve opposite providers for the same place at once.
+    // Check both map IDs inside the update as well as the prior name check.
+    const guardMaps = state === "approved" ?
+      " AND NOT EXISTS (SELECT 1 FROM lr_submissions m WHERE m.id<>? AND m.status IN ('approved','published')" +
+      " AND (m.place_key=? OR json_extract(m.details,'$.advice.other') IN (?,?)))" : "";
+    const other = details.advice?.other || "";
+    const result = await run(db, "UPDATE lr_submissions SET status=?,details=?,name_key=?,note=?,changed=? WHERE id=? AND changed=? AND status=?" + guardMaps,
+      state, JSON.stringify(details), identity(details).name, note, version, row.id, row.changed, row.status,
+      ...(guardMaps ? [row.id, other, row.place_key, other] : [])).run();
+    if (!result.meta.changes) throw new InputError(guardMaps ? "이미 처리됐거나 같은 지도 지점이 등록됐습니다. 목록을 새로고침해 주세요." : "동시에 다른 관리자가 처리한 요청입니다.");
     return { status: details.hold ? "held" : state };
   };
   if (body.action === "annotate") {
@@ -147,13 +154,16 @@ async function review(env, body, now) {
     return store("pending", original, "", "resume");
   }
   if (original.hold) throw new InputError("보류를 해제한 뒤 검토해 주세요.");
-  if (body.action === "approve") {
+  const fromReport = body.action === "register";
+  if (fromReport || body.action === "approve") {
     const evidence = original.discovery;
-    if (body.bulk && (body.confirmed !== true || row.status !== "pending" || !assessment(original, now).ready))
+    if (fromReport && (body.confirmed !== true || row.status !== "pending" || body.key !== row.place_key ||
+        !assessment(original, now).canRegister)) throw new InputError("체크 등록 조건이 맞지 않습니다. 매장별 검토가 필요합니다.");
+    if (!fromReport && body.bulk && (body.confirmed !== true || row.status !== "pending" || !assessment(original, now).ready))
       throw new InputError("지도와 상세 정보를 개별 검토해 주세요.");
     if (original.verification?.lunch === "no") throw new InputError("점심 미영업 매장은 재확인이 필요합니다.");
     const originalAddress = original.address;
-    const details = validate(body.bulk ? proposed(original) : body.details);
+    const details = validate(fromReport ? registrationDraft(original) : body.bulk ? proposed(original) : body.details);
     if (evidence?.permit?.id && (addressKey(originalAddress) !== addressKey(details.address) ||
         compareSite(premises(originalAddress), premises(details.address)) === "different")) {
       throw new InputError("인허가 근거와 다른 주소입니다. 해당 지점의 지도 링크로 다시 등록해 주세요.");
@@ -165,13 +175,14 @@ async function review(env, body, now) {
       details.discovery = evidence;
       if (original.verification) details.verification = original.verification;
     }
-    const existing = await checkAssets(env.ASSETS, row.place_key, details);
+    const existing = await checkAssets(env.ASSETS, row.place_key, details) ||
+      (details.advice?.other && await checkAssets(env.ASSETS, details.advice.other));
     if (existing) throw new InputError("이미 등록된 매장입니다. " + existing);
     const others = await matches(db, details, row.id);
     if (others.some((x) => ["approved", "published"].includes(x.status))) {
       throw new InputError("이미 승인된 매장과 상호 및 위치가 같습니다.");
     }
-    return store("approved", details, "", "approve");
+    return store("approved", details, "", fromReport ? "register" : "approve");
   }
   if (body.action !== "reject") throw new InputError("잘못된 검토 요청입니다.");
   return store("rejected", original, String(body.note || "반려").trim().slice(0, 120), "reject");
@@ -267,7 +278,7 @@ export async function handle(request, env, { network = fetch, authorize = author
     const checks = ["reviewSnapshot", "recordChecks"].includes(action);
     const discovery = checks || ["discover", "discoveryState"].includes(action);
     const runner = discovery || ["probe", "pair", "export", "ack"].includes(action);
-    const admin = ["list", "annotate", "approve", "reject", "hold", "resume", "logout"].includes(action);
+    const admin = ["list", "register", "annotate", "approve", "reject", "hold", "resume", "logout"].includes(action);
     if (!runner && !admin && !["health", "inspect", "submit"].includes(action)) throw new InputError("지원하지 않는 작업입니다.");
     const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/)?.[1];
     if (runner && (!token || !(await authorize(token, action === "pair", discovery)))) return denied();

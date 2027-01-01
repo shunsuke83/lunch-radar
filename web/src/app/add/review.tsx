@@ -15,7 +15,7 @@ type Status = keyof typeof titles;
 export type Row = {
   key: string; url: string; id: number; status: Status; changed: number; created: number;
   note: string; details: Details; needsReview: boolean;
-  assessment: { kind: Source; grade: string; score: number; parts: number[]; ready: boolean;
+  assessment: { kind: Source; grade: string; score: number; parts: number[]; ready: boolean; canRegister: boolean;
     blockers: string[]; lunch: keyof typeof meals; opened?: string };
 };
 type Page = { rows: Row[]; counts: Partial<Record<Status, number>>; more: boolean };
@@ -24,12 +24,21 @@ const hex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf), (n) => n.toStr
 const meals = { yes: "영업", no: "미영업", unknown: "미확인", failed: "조회 실패" };
 const order = { rank: "추천 순", walking: "도보 거리순", oldest: "오래된 순", latest: "최근 순" };
 const holds = { missing: "정보 부족", duplicate: "중복 의심", opening: "개업 예정" };
-const actions: Record<string,string> = { hold: "보류", resume: "보류 해제", approve: "승인", reject: "반려" };
+const actions: Record<string,string> = { hold: "보류", resume: "보류 해제", approve: "승인", register: "선택 등록", reject: "반려" };
 const grades: Record<string,string> = { A: "개업 우선 검토", B: "승인 검토", C: "정보 확인", D: "지점 대조", E: "제외 검토" };
 const kst = (at?:number) => at ? new Date(at).toLocaleDateString("sv-SE", { timeZone:"Asia/Seoul" }) : "";
 const searchMap = (r:Row) => (r.key.startsWith("naver:") ? "https://map.kakao.com/?q=" : "https://map.naver.com/p/search/") +
   encodeURIComponent([r.details.name, r.details.address].filter(Boolean).join(" "));
 const session = "lunch-radar:review:v1";
+
+// Keep the accepted meal visible in the queue and exports even when the
+// original verification recorded a different price.
+function listedMeal(row: Row, report: boolean) {
+  const d = row.details;
+  if (report && d.advice) return { menu: d.advice.menu, price: d.advice.price };
+  if (["approved","published","conflict"].includes(row.status)) return { menu: d.menuName, price: d.price };
+  return { menu: d.verification?.menu || d.menuName, price: d.verification?.price ?? d.price };
+}
 
 export function Review({ report = false }: { report?: boolean }) {
   const [token, setToken] = useState("");
@@ -39,6 +48,7 @@ export function Review({ report = false }: { report?: boolean }) {
   const [page, setPage] = useState<Page>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [progress, setProgress] = useState("");
   const [copied, setCopied] = useState(false);
 
   const [sort, setSort] = useState<keyof typeof order>("rank");
@@ -73,9 +83,10 @@ export function Review({ report = false }: { report?: boolean }) {
       "검토 영업시간","검토 의견","사유","대조 지도"],
       ...data.map(r => {
         const d = r.details, v = d.verification, a = r.assessment;
+        const meal = listedMeal(r, report);
         return [r.id, d.name, titles[r.status], sources[a.kind], a.grade, a.score, meals[a.lunch], v?.walk,
-          v?.minutes, d.discovery?.meters, (report ? d.advice?.menu : undefined) ?? v?.menu ?? d.menuName,
-          (report ? d.advice?.price : undefined) ?? v?.price ?? d.price, d.address, kst(r.created),
+          v?.minutes, d.discovery?.meters, meal.menu,
+          meal.price, d.address, kst(r.created),
           a.opened, d.discovery?.permit?.date, a.blockers.join(" · "), v?.duplicate || v?.prior || d.discovery?.previous?.name ||
           d.discovery?.legacy?.name, kst(v?.at), kst(nextCheck(d)), r.note, r.url, d.advice?.hours || v?.hours,
           d.advice && d.advice.verdict+" · "+kst(d.advice.at), d.advice?.reason, otherMap(d.advice?.other)];
@@ -98,7 +109,41 @@ export function Review({ report = false }: { report?: boolean }) {
     return !failures.length;
   }
 
-  async function load(state: Status, secret: string, filter: Source = "all", before?: number, notice = "") {
+  async function register(items: Row[]) {
+    if (busy || !items.length) return;
+    setBusy(true);
+    const failures: string[] = [];
+    let done = 0;
+    for (const {id, key, changed, details} of items) {
+      setProgress((done + failures.length + 1) + " / " + items.length + "곳 등록 중 · " + details.name);
+      try {
+        const result = await send<{status:string}>({action:"register", id, key, changed, confirmed:true}, token);
+        if (result.status !== "approved") throw new Error("게시 대기 상태를 확인할 수 없습니다.");
+        done++;
+      } catch(e) {
+        failures.push("#" + id + " " + details.name + " · " + problem(e));
+        if (problem(e).includes("만료")) break;
+      }
+    }
+    setProgress("");
+    const skipped = items.length - done - failures.length;
+    await load("pending", token, "all", undefined, done + "곳 등록 승인 · 게시 대기" +
+      (failures.length ? " / 실패 " + failures.length + "곳 · " + failures.join(" / ") : "") +
+      (skipped ? " / 미처리 " + skipped + "곳" : ""));
+  }
+
+  function decision(row: Row) {
+    return <Decision key={row.changed} row={row} busy={busy} registrationOnly={report} decide={async (action,details,note)=>{
+      setBusy(true);
+      try {
+        await send({action,id:row.id,changed:row.changed,details,note},token);
+        await load(status,token,source,undefined,"#"+row.id+" "+(report ? "등록 승인 · 게시 대기" : actions[action]+" 완료"));
+        if (report) window.scrollTo(0, 0);
+      } catch(e) {setBusy(false);throw e;}
+    }}/>;
+  }
+
+  async function load(state: Status, secret: string, filter: Source = "all", before?: number, notice = "", connecting = false) {
     setBusy(true);
     setMessage("");
     try {
@@ -114,7 +159,9 @@ export function Review({ report = false }: { report?: boolean }) {
       setSource(filter);
       setMessage(notice);
     } catch (error) {
-      setMessage(problem(error));
+      const failure = problem(error);
+      setMessage(connecting && failure.includes("만료") ? "아직 연결되지 않았습니다. 이 탭을 유지하고 GitHub Actions에서 connect 성공 후 다시 확인하세요." :
+        (notice ? "처리 결과를 다시 불러오지 못했습니다. 다시 연결한 뒤 게시 대기를 확인하세요. " : "") + failure);
       setPage(undefined);
       if (problem(error).includes("만료")) window.sessionStorage.removeItem(session);
     } finally { setBusy(false); }
@@ -160,6 +207,7 @@ export function Review({ report = false }: { report?: boolean }) {
   }, []);
 
   async function logout() {
+    setMessage("");
     try { await send({ action: "logout" }, token); }
     catch { setMessage("서버와 연결되지 않아 이 탭에서만 로그아웃했습니다. 서버 연결은 1시간 뒤 만료됩니다."); }
     window.sessionStorage.removeItem(session);
@@ -169,13 +217,13 @@ export function Review({ report = false }: { report?: boolean }) {
   }
 
   return <>
-    {report ? <PageHeader title="점심 후보 검토" description="회사에서 걸리는 시간과 평일 식사 메뉴를 비교하세요. 검토 의견은 승인 상태를 바꾸지 않습니다." /> :
+    {report ? <PageHeader title="점심 후보 검토" description="등록할 매장을 체크한 뒤 메뉴와 가격을 확인하세요. 등록을 확정한 매장은 다음 정기 갱신 때 게시됩니다." /> :
       <div className="flex flex-wrap items-center justify-between gap-group-sm">
         <PageHeader title="관리자 승인" description="원본 지도에서 지점과 정보를 확인한 후 회사 근처 또는 전국 목록에 추가하세요." />
         <LinkButton target="_self" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "")+"/admin/"}>검토 리포트</LinkButton>
       </div>}
     <section className="flex flex-col gap-stack-lg rounded-sm border border-border-default bg-surface-default p-inline-lg sm:p-inline-xxl">
-      {(busy || message) && <p role="status" className="break-words text-text-secondary typography-body-md-medium">{busy ? "요청을 확인하고 있습니다…" : message}</p>}
+      {(busy || message) && <p role="status" className="break-words text-text-secondary typography-body-md-medium">{busy ? progress || "요청을 확인하고 있습니다…" : message}</p>}
       {!page ? <>
         <h2 className="typography-headline-md">GitHub 저장소 소유자 연결</h2>
         <p className="text-text-secondary typography-body-md-regular">관리자 연결은 이 탭에서 1시간 동안 유효합니다. 다른 사람이 보내 준 코드는 입력하지 마세요.</p>
@@ -193,11 +241,12 @@ export function Review({ report = false }: { report?: boolean }) {
               catch { setMessage("위 코드를 직접 선택해 복사해 주세요."); }
             }}><Copy aria-hidden className="size-size-icon-sm" />{copied ? "복사 완료" : "코드 복사"}</Button>
             <LinkButton size="md" href={workflow}>GitHub Actions 열기 <ExternalLink aria-hidden className="size-size-icon-sm" /></LinkButton>
-            <Button size="md" variant="primary" disabled={busy} onClick={() => load("pending", token)}>연결 확인</Button>
+            <Button size="md" variant="primary" disabled={busy} onClick={() => load("pending", token, "all", undefined, "", true)}>연결 확인</Button>
           </div>
         </>}
       </> : report ? <Report rows={page.rows} busy={busy} total={page.counts.pending ?? 0}
         refresh={()=>load("pending",token)} logout={logout} save={annotate}
+        approved={page.counts.approved ?? 0} register={register} decision={decision}
         download={data=>void download(data).catch(e=>setMessage(problem(e)))}/> : <>
         <div className="flex flex-wrap items-center justify-between gap-group-sm">
           <div className="flex flex-wrap gap-group-sm">
@@ -282,10 +331,9 @@ export function Review({ report = false }: { report?: boolean }) {
             <tbody>{rows.map(row=>{
               const a=row.assessment,d=row.details,v=d.verification,h=d.hold;
               const isOpen=expanded===row.id;
-              const price=v?.price ?? d.price;
-              const menu=v?.menu || d.menuName || "메뉴 미확인";
+              const {menu,price}=listedMeal(row,false);
               const route=v?.walk ? v.walk+"m"+(v.minutes ? " · "+v.minutes+"분" : "") : "미확인";
-              const label=menu+(price ? " · "+price.toLocaleString("ko-KR")+"원" : "");
+              const label=(menu || "메뉴 미확인")+(price ? " · "+price.toLocaleString("ko-KR")+"원" : "");
               return <Fragment key={row.id}>
                 <tr className="border-b border-border-default">
                   {(pending || held) && <td className="py-stack-md">
@@ -334,13 +382,7 @@ export function Review({ report = false }: { report?: boolean }) {
                     {d.discovery && <DiscoveryInfo info={d.discovery} placeKey={row.key}/>}
                     {row.note && <p>{row.note}</p>}
                     {d.history?.map(e=><p key={e.at}>{kst(e.at)} · {actions[e.action]} {e.note}</p>)}
-                    {(pending || status==="conflict") && <Decision row={row} busy={busy} decide={async (action,details,note)=>{
-                      setBusy(true);
-                      try {
-                        await send({action,id:row.id,changed:row.changed,details,note},token);
-                        await load(status,token,source,undefined,"#"+row.id+" "+actions[action]+" 완료");
-                      } catch(e) {setBusy(false);throw e;}
-                    }}/>}
+                    {(pending || status==="conflict") && decision(row)}
                   </article>
                 </td></tr>}
               </Fragment>;
@@ -395,7 +437,7 @@ function DiscoveryInfo({ info, placeKey }: { info: NonNullable<Details["discover
   </div>;
 }
 
-function Decision({ row, busy, decide }: { row: Row; busy: boolean;
+function Decision({ row, busy, decide, registrationOnly }: { row: Row; busy: boolean; registrationOnly: boolean;
   decide: (action: "approve" | "reject", details?: Details, note?: string) => Promise<void> }) {
   const d = row.details;
   const [category, setCategory] = useState(d.category || "");
@@ -404,7 +446,7 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
   const [check, setCheck] = useState(false);
   const [reviewedEvidence, setReviewedEvidence] = useState(false);
   const needsReview = row.needsReview;
-  const [useReview,setUseReview] = useState(false);
+  const [useReview,setUseReview] = useState(registrationOnly && !!d.advice);
   const reviewed = useReview ? d.advice : undefined;
   const fields = [
     ["name", "상호명", d.name], ["address", "주소", d.address],
@@ -413,6 +455,7 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
   ] as const;
   return <form className="flex flex-col gap-stack-md" onSubmit={async (event) => {
     event.preventDefault();
+    if (busy) return;
     const data = new FormData(event.currentTarget);
     const text = (k: string) => String(data.get(k) || "").trim();
     const reject = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "reject";
@@ -424,6 +467,9 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
       } else {
         if (!check) { setError("지도 원본에서 음식점과 지점을 먼저 확인해 주세요."); return; }
         if (needsReview && !reviewedEvidence) { setError("추가 확인 항목을 검토해 주세요."); return; }
+        if (registrationOnly && !window.confirm("#" + row.id + " " + text("name") + "\n" + text("address") +
+          "\n" + (text("menuName") || "메뉴 미입력") + (text("price") ? " · " + text("price") + "원" : "") +
+          "\n이 매장을 등록하고 게시 대기로 옮길까요?")) return;
         await decide("approve", { ...(needsReview ? { reviewedEvidence } : {}), name: text("name"), address: text("address"), category, scope,
           menuName: text("menuName"), ...(text("price") ? { price: Number(text("price").replaceAll(",", "")) } : {}),
           location: { lat: Number(text("lat")), lng: Number(text("lng")) } });
@@ -456,10 +502,12 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
     </label>}
     {error && <p role="alert" className="text-text-danger-default typography-body-sm-regular">{error}</p>}
     <div className="flex flex-wrap items-center gap-group-sm">
-      <input className={field + " flex-1"} maxLength={120} name="note" aria-label="반려 사유" placeholder="반려 사유 (선택)" />
-      <Button type="submit" value="reject" formNoValidate disabled={busy}>반려</Button>
+      {!registrationOnly && <>
+        <input className={field + " flex-1"} maxLength={120} name="note" aria-label="반려 사유" placeholder="반려 사유 (선택)" />
+        <Button type="submit" value="reject" formNoValidate disabled={busy}>반려</Button>
+      </>}
       <Button type="submit" value="approve" disabled={busy || row.assessment.lunch === "no" || !check || !category || (needsReview && !reviewedEvidence)} variant="primary">
-        <Check aria-hidden className="size-size-icon-sm" /> 승인
+        <Check aria-hidden className="size-size-icon-sm" /> {registrationOnly ? "개별 등록" : "승인"}
       </Button>
     </div>
   </form>;
