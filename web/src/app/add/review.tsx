@@ -6,7 +6,7 @@ import { Button, EmptyState, FilterSelect, LinkButton, PageHeader, SearchField, 
 import { CATEGORY_GROUPS } from "@/lib/catalog";
 import { Report, AdviceDetail } from "../admin/report";
 import { otherMap, type NoteUpdate } from "@/lib/review-notes";
-import { type Details, problem, send, workflow } from "@/lib/submission";
+import { type Advice, type Details, problem, send, workflow } from "@/lib/submission";
 
 const titles = { pending: "승인 대기", held: "보류", archived: "장기 보관", approved: "게시 대기", conflict: "재검토", rejected: "반려", published: "저장소 반영" };
 const sources = { all: "전체", manual: "지도 링크 신청", auto: "주변 자동 발견", opening: "신규 개업 후보", changed: "이전 상호 · 인허가 변경", ordinary: "일반 발견" };
@@ -16,7 +16,8 @@ export type Row = {
   key: string; url: string; id: number; status: Status; changed: number; created: number;
   note: string; details: Details; needsReview: boolean;
   assessment: { kind: Source; grade: string; score: number; parts: number[]; ready: boolean; canRegister: boolean;
-    blockers: string[]; lunch: keyof typeof meals; opened?: string };
+    blockers: string[]; lunch: keyof typeof meals; opened?: string;
+    suggestion?: Pick<Advice,"verdict"|"reason">; reviewExpired?: boolean };
 };
 type Page = { rows: Row[]; counts: Partial<Record<Status, number>>; more: boolean };
 const field = "min-w-0 w-full rounded-xs border border-border-default bg-surface-subtle px-inline-md py-stack-sm typography-body-md-regular focus:border-border-primary-default";
@@ -40,7 +41,7 @@ function listedMeal(row: Row, report: boolean) {
   return { menu: d.verification?.menu || d.menuName, price: d.verification?.price ?? d.price };
 }
 
-export function Review({ report = false }: { report?: boolean }) {
+export function Review({ report = false, initialStatus = "pending" }: { report?: boolean; initialStatus?: "pending"|"approved" }) {
   const [token, setToken] = useState("");
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<Status>("pending");
@@ -84,12 +85,15 @@ export function Review({ report = false }: { report?: boolean }) {
       ...data.map(r => {
         const d = r.details, v = d.verification, a = r.assessment;
         const meal = listedMeal(r, report);
+        const suggestion = r.status==="pending" ? a.suggestion : undefined;
+        const reviewLabel = d.advice ? d.advice.verdict+" · "+kst(d.advice.at)+(a.reviewExpired ? " · 기한 경과" : "") :
+          suggestion && "자동 제안 · "+suggestion.verdict;
         return [r.id, d.name, titles[r.status], sources[a.kind], a.grade, a.score, meals[a.lunch], v?.walk,
           v?.minutes, d.discovery?.meters, meal.menu,
           meal.price, d.address, kst(r.created),
           a.opened, d.discovery?.permit?.date, a.blockers.join(" · "), v?.duplicate || v?.prior || d.discovery?.previous?.name ||
           d.discovery?.legacy?.name, kst(v?.at), kst(nextCheck(d)), r.note, r.url, d.advice?.hours || v?.hours,
-          d.advice && d.advice.verdict+" · "+kst(d.advice.at), d.advice?.reason, otherMap(d.advice?.other)];
+          reviewLabel, d.advice?.reason || suggestion?.reason, otherMap(d.advice?.other ?? v?.peer?.key)];
       })], [12,30,17,27,9,9,15,11,11,11,27,14,50,16,16,16,48,28,16,16,30,65,75,27,70,65]);
   }
 
@@ -201,10 +205,10 @@ export function Review({ report = false }: { report?: boolean }) {
     if (!active) return;
     const timer = window.setTimeout(() => {
       setToken(active);
-      void load("pending", active);
+      void load(initialStatus, active);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [initialStatus]);
 
   async function logout() {
     setMessage("");
@@ -241,7 +245,7 @@ export function Review({ report = false }: { report?: boolean }) {
               catch { setMessage("위 코드를 직접 선택해 복사해 주세요."); }
             }}><Copy aria-hidden className="size-size-icon-sm" />{copied ? "복사 완료" : "코드 복사"}</Button>
             <LinkButton size="md" href={workflow}>GitHub Actions 열기 <ExternalLink aria-hidden className="size-size-icon-sm" /></LinkButton>
-            <Button size="md" variant="primary" disabled={busy} onClick={() => load("pending", token, "all", undefined, "", true)}>연결 확인</Button>
+            <Button size="md" variant="primary" disabled={busy} onClick={() => load(initialStatus, token, "all", undefined, "", true)}>연결 확인</Button>
           </div>
         </>}
       </> : report ? <Report rows={page.rows} busy={busy} total={page.counts.pending ?? 0}
@@ -279,7 +283,7 @@ export function Review({ report = false }: { report?: boolean }) {
         </div>
         {status === "approved" && <div className="flex flex-wrap items-center justify-between gap-group-sm rounded-xs bg-surface-subtle p-inline-md">
           <p className="text-text-secondary typography-body-sm-regular">
-            승인 건은 정기 갱신 후 게시합니다. 지금 게시하려면 GitHub Actions에서 코드를 비워 두고 main으로 실행하세요.
+            매일 00:17과 14:43에 시작하는 정기 갱신 후 승인 건을 게시합니다. 지금 게시하려면 GitHub Actions에서 코드를 비워 두고 main으로 실행하세요.
           </p>
           <LinkButton href={workflow}>게시 작업 열기 <ExternalLink aria-hidden className="size-size-icon-sm" /></LinkButton>
         </div>}
@@ -350,7 +354,7 @@ export function Review({ report = false }: { report?: boolean }) {
                   <td className="hidden whitespace-nowrap px-inline-sm sm:table-cell">{route}</td>
                   <td className="px-inline-sm">
                     <Tag color={a.ready?"green":a.grade==="E"?"red":a.grade==="D"?"orange":"gray"}>{a.grade} · {a.score}점</Tag>
-                    <p className="hidden text-text-secondary lg:block">{a.blockers[0]||grades[a.grade]}</p>
+                    <p className="hidden text-text-secondary lg:block">{status==="approved" ? "게시 대기" : status==="published" ? "저장소 반영" : a.blockers[0]||grades[a.grade]}</p>
                   </td>
                   <td className="text-right">
                     <div className="flex flex-wrap justify-end gap-group-xs">
@@ -378,6 +382,7 @@ export function Review({ report = false }: { report?: boolean }) {
                       {(pending || status==="held") && <p>다음 확인 예정 {kst(nextCheck(d))}</p>}
                     </div>}
                     {d.advice && <AdviceDetail details={d} />}
+                    {pending && a.suggestion && <p>자동 제안 · {a.suggestion.verdict} · {a.suggestion.reason}</p>}
                     {v?.hours && <p>지도 영업시간 · {v.hours}</p>}
                     {d.discovery && <DiscoveryInfo info={d.discovery} placeKey={row.key}/>}
                     {row.note && <p>{row.note}</p>}

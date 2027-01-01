@@ -10,7 +10,8 @@ export type Details = {
   menuName?: string; price?: number;
   reviewedEvidence?: boolean;
   verification?: { at:number; next:number; identity:"match"|"unknown"|"different"; walk?:number; minutes?:number;
-    duplicate?:string; prior?:string; price?:number; menu?:string; hours?:string };
+    duplicate?:string; prior?:string; price?:number; menu?:string; hours?:string;
+    peer?: {state:"matched"|"ambiguous"|"unavailable"|"unmatched"; key?:string; menu?:string; price?:number; hours?:string} };
   hold?: { reason:"missing"|"duplicate"|"opening"; since:number; due:number; archiveAt:number };
   history?: { at:number; note:string; action:string }[];
   discovery?: {

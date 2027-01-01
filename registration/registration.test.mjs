@@ -657,3 +657,106 @@ test("checked registration can preserve an unchanged, verified meal",async t=>{
   assert.equal(entry.details.menuName,good.menu);
   assert.equal(entry.details.price,good.price);
 });
+
+import { compareMaps } from "./recheck.mjs";
+import { noonDays } from "./lunch-details.mjs";
+import { checkedEvidence } from "./review-policy.mjs";
+
+const matchedPeer = {state:"matched",key:"kakao:999",days:"월화수목금",hours:"매일 11:00~20:00",lunch:"yes",menu:good.menu,price:good.price};
+const verifiedLunch = {...good,days:"월화수목금",hours:"매일 10:00~18:00",peer:matchedPeer};
+
+test("automatic suggestions require the same branch, menu, price, actual walking time and a shared lunch interval",()=>{
+  const now=Date.now();
+  const check=(overrides={}, peer={})=>assessment({...draft,menuName:good.menu,price:good.price,discovery:{lunch:"yes"},
+    verification:checkedEvidence({...verifiedLunch,...overrides,peer:{...matchedPeer,...peer}},now)},now);
+  const strong=check();
+  assert.equal(strong.suggestion.verdict,"승인 추천");
+  assert(strong.canRegister);
+  assert.equal(check({minutes:10}).suggestion.verdict,"승인 추천");
+  assert.equal(check({}, {lunch:"no"}).suggestion.verdict,"보류 권고");
+  for (const [v,p] of [[{days:"수"},{days:"목"}],[{hours:undefined}],[{minutes:11}],[{minutes:undefined}],[{},{price:10500}],
+    [{},{menu:"저녁 백반"}],[{},{state:"unavailable"}],[{},{state:"unmatched"}],[{},{state:"ambiguous"}]]) {
+    const a=check(v,p);
+    assert.equal(a.suggestion.verdict,"조건부");
+    assert(!a.canRegister && !a.ready);
+  }
+  const priceTest=price=>assessment({...draft,menuName:good.menu,price,discovery:{lunch:"yes"},
+    verification:checkedEvidence({...verifiedLunch,price,peer:{...matchedPeer,price}},now)},now);
+  assert(priceTest(12000).canRegister);
+  assert(!priceTest(12001).canRegister);
+  assert.equal(check({duplicate:"다른 지도에 있음"}).suggestion.verdict,"중복");
+  const span=(start,end)=>({start,end});
+  const day=(day,businessHours,breakHours=[])=>({day,businessHours,breakHours});
+  assert.equal(noonDays([day("매일",span("12:00","12:30"))]),"월화수목금");
+  assert.equal(noonDays([day("월",span("11:00","18:00"),[span("12:25","13:00")]),
+    day("화",span("12:01","14:00")),day("수",span("10:00","20:00"))]),"수");
+});
+
+test("second map matching fails closed on ambiguity, another unit, missing location and an unavailable host",async()=>{
+  const source={...found,address:found.address+" 2층 201호"};
+  const hit={...source,key:matchedPeer.key};
+  const info={meal:{name:good.menu,price:good.price}};
+  const detail={...hit,meals:[{name:"다른 메뉴",price:20000},info.meal],...matchedPeer};
+  const compare=(list,d=detail)=>compareMaps(source,info,async()=>list,async()=>d);
+  assert.equal((await compare([hit])).price,good.price);
+  assert.equal((await compare([hit,{...hit,key:"kakao:111"}])).state,"ambiguous");
+  assert.equal((await compare([source])).state,"unmatched");
+  for (const wrong of [{address:found.address+" 2층 202호"},{address:found.address+" 3층"},{name:"다른 식당"},
+    {address:"서울 서초구 가상로 111"},{location:null},{location:{lat:37.41,lng:127}}]) {
+    assert.equal((await compare([{...hit,...wrong}])).state,"unmatched");
+    assert.equal((await compare([hit],{...detail,...wrong})).state,"unmatched");
+  }
+  assert.equal((await compareMaps(source,info,async()=>{throw Error("network")},()=>{})).state,"unavailable");
+});
+
+test("suggestions never write owner advice or approve, and aggregate counts follow only confirmed transitions",async t=>{
+  const {call,current,annotate,id,key}=await checkedCandidate(t);
+  const snapshot=()=>call("reviewSnapshot",{},discovery);
+  const write=async peer=>call("recordChecks",{rows:[{id,changed:(await current()).changed,
+    ...verifiedLunch,peer,advice:lunchAdvice,suggestion:{verdict:"승인 추천"},status:"approved"}]},discovery);
+  assert.equal((await write({...matchedPeer,key:"naver:444"})).saved,0);
+  assert.equal((await write({...matchedPeer,price:20000})).saved,1);
+  const first=await current();
+  assert.equal(first.details.advice,undefined);
+  assert.equal(first.assessment.suggestion.verdict,"조건부");
+  assert.equal((await call("register",{id,key,changed:first.changed,confirmed:true},secret)).status,400);
+  assert.equal((await write({...matchedPeer,raw:"private",note:"private"})).saved,1);
+  const r=await current();
+  assert.equal(r.details.verification.peer.raw,undefined);
+  assert.equal(r.assessment.suggestion.verdict,"승인 추천");
+  assert.equal((await call("export",{},runner)).rows.length,0);
+  const {stats,pipeline}=await snapshot();
+  assert.equal(stats.compared,1);
+  assert.equal(stats.checkable,1);
+  assert.equal(stats.suggested,1);
+  assert.equal(stats.recommended,1);
+  assert.equal(pipeline.approved,0);
+  assert(!JSON.stringify({stats,pipeline}).includes(found.name));
+  const owner = await annotate({...lunchAdvice,verdict:"보류 권고"});
+  assert.equal(owner.assessment.suggestion,undefined);
+  assert(!owner.assessment.canRegister);
+  assert.equal((await snapshot()).stats.defer,1);
+  const mismatch = await annotate(lunchAdvice);
+  assert(!mismatch.assessment.canRegister);
+  assert(mismatch.assessment.blockers.some(b => b.includes("대조 지도 지점")));
+  const fresh = await annotate(null);
+  assert.equal((await call("register",{id,key,changed:r.changed,confirmed:true},secret)).status,400);
+  assert.equal((await call("register",{id,key,changed:fresh.changed,confirmed:true},secret)).status,"approved");
+  const result=await snapshot();
+  assert.equal(result.stats.active,0);
+  assert.deepEqual(result.pipeline,{approved:1,published:0,conflict:0});
+});
+
+test("paired map evidence respects the 8 KiB request size and preserves every version",async()=>{
+  const targets=Array.from({length:11},(_,i)=>({...found,id:i+1,changed:i+100}));
+  const ids=[];
+  const inspect=async row=>({...row,meal:{name:good.menu,price:good.price},days:"월",hours:"월".repeat(410),lunch:"yes"});
+  await recheck({request:async body=>{
+    if(body.action==="reviewSnapshot") return {targets,stats:{},capacity:{groups:{}}};
+    assert(Buffer.byteLength(JSON.stringify(body))<=8192);
+    for(const v of body.rows){ assert.equal(v.peer.key,matchedPeer.key); ids.push(v.id); }
+    return {saved:body.rows.length};
+  },catalog:{index:{},rows:[]},inspect,lookup:async row=>[{...row,key:matchedPeer.key}],
+    route:async()=>({distanceM:300,durationSec:290}),log:()=>{}});
+  assert.deepEqual(ids,targets.map(row=>row.id));
+});

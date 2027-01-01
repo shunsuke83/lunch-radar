@@ -123,8 +123,9 @@ async function review(env, body, now) {
     // Check both map IDs inside the update as well as the prior name check.
     const guardMaps = state === "approved" ?
       " AND NOT EXISTS (SELECT 1 FROM lr_submissions m WHERE m.id<>? AND m.status IN ('approved','published')" +
-      " AND (m.place_key=? OR json_extract(m.details,'$.advice.other') IN (?,?)))" : "";
-    const other = details.advice?.other || "";
+      " AND (m.place_key=? OR coalesce(json_extract(m.details,'$.advice.other')," +
+      " json_extract(m.details,'$.verification.peer.key')) IN (?,?)))" : "";
+    const other = details.advice?.other || details.verification?.peer?.key || "";
     const result = await run(db, "UPDATE lr_submissions SET status=?,details=?,name_key=?,note=?,changed=? WHERE id=? AND changed=? AND status=?" + guardMaps,
       state, JSON.stringify(details), identity(details).name, note, version, row.id, row.changed, row.status,
       ...(guardMaps ? [row.id, other, row.place_key, other] : [])).run();
@@ -175,8 +176,9 @@ async function review(env, body, now) {
       details.discovery = evidence;
       if (original.verification) details.verification = original.verification;
     }
+    const other = details.advice?.other || details.verification?.peer?.key;
     const existing = await checkAssets(env.ASSETS, row.place_key, details) ||
-      (details.advice?.other && await checkAssets(env.ASSETS, details.advice.other));
+      (other && await checkAssets(env.ASSETS, other));
     if (existing) throw new InputError("이미 등록된 매장입니다. " + existing);
     const others = await matches(db, details, row.id);
     if (others.some((x) => ["approved", "published"].includes(x.status))) {
@@ -198,7 +200,11 @@ async function verifyQueue(db, body, now) {
       .sort((a,b) => dueAt(a.details) - dueAt(b.details) || a.id - b.id).slice(0, 50)
       .map(({ id, key, changed, details: d }) => ({ id, key, changed, name: d.name, address: d.address,
         location: d.location, permitId: d.discovery.permit?.id }));
-    return { stats: summary(rows, now), targets: body.due === true ? targets : [], capacity: await capacity(db, now) };
+    const stages = await db.prepare("SELECT status,count(*) AS n FROM lr_submissions " +
+      "WHERE status IN ('approved','published','conflict') GROUP BY status").all();
+    const pipeline = { approved:0, published:0, conflict:0 };
+    for (const {status,n} of stages.results) pipeline[status] = n;
+    return { stats: summary(rows, now), targets: body.due === true ? targets : [], capacity: await capacity(db, now), pipeline };
   }
   if (!Array.isArray(body.rows) || !body.rows.length || body.rows.length > 8)
     throw new InputError("검증 저장 개수를 확인해 주세요.");
@@ -207,8 +213,10 @@ async function verifyQueue(db, body, now) {
     const checked = checkedEvidence(v, now);
     return run(db, "UPDATE lr_submissions SET details=json_set(details,'$.verification',json(?)),changed=max(changed+1,?) " +
       "WHERE id=? AND changed=? AND status='pending' AND " + auto +
-      " AND coalesce(json_extract(details,'$.hold.archiveAt'),?)>? AND coalesce(json_extract(details,'$.hold.due'),0)<=?",
-      JSON.stringify(checked), now, v.id, v.changed, now + 1, now, now);
+      " AND coalesce(json_extract(details,'$.hold.archiveAt'),?)>? AND coalesce(json_extract(details,'$.hold.due'),0)<=?" +
+      " AND place_key NOT LIKE ?",
+      JSON.stringify(checked), now, v.id, v.changed, now + 1, now, now,
+      checked.peer?.key ? fromKey(checked.peer.key).provider + ":%" : "");
   });
   const result = await db.batch(checks);
   return { saved: result.reduce((count, r) => count + r.meta.changes, 0) };

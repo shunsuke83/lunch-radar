@@ -50,7 +50,7 @@ export function publish(root, approvals, time = new Date().toISOString()) {
     // A push may have succeeded just before an acknowledgment or dispatch failed.
     const marker = "지도 링크 승인 #" + id;
     const link = fromKey(key).url;
-    const other = request.details.advice?.other;
+    const other = request.details.advice?.other || request.details.verification?.peer?.key;
     if (file.restaurants.some((r) => r.slug === row.slug && r.curated?.by === marker && r.curated.url === link)) {
       if (other) alternateKeys.add(other);
       receipt.status = "published";

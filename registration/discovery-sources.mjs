@@ -49,6 +49,19 @@ export function kakaoRows(body) {
   return { rows, end: parsed.meta.is_end };
 }
 
+// Only look up an existing review target. This path never enqueues search results.
+export async function otherListings(http, row, key) {
+  const params = new URLSearchParams({ query: row.name, x: String(row.location.lng), y: String(row.location.lat) });
+  if (row.key.startsWith("kakao:")) {
+    return naverRows(await http.get("search", "https://m.place.naver.com/restaurant/list?" + params, agent));
+  }
+  if (!key) return [];
+  params.set("category_group_code", "FD6");
+  params.set("radius", "100");
+  return kakaoRows(await http.get("keyword", "https://dapi.kakao.com/v2/local/search/keyword.json?" + params,
+    { Authorization: "KakaoAK " + key })).rows;
+}
+
 export function permits(json, district, now, historical = false) {
   if (!Array.isArray(json?.DATA)) throw new Error("INVALID_PERMIT_FILE");
   const result = [];
