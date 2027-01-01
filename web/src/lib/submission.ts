@@ -3,6 +3,10 @@ export type Details = {
   location?: { lat: number; lng: number }; scope?: "office" | "region";
   menuName?: string; price?: number;
   reviewedEvidence?: boolean;
+  verification?: { at:number; next:number; identity:"match"|"unknown"|"different"; walk?:number; minutes?:number;
+    duplicate?:string; prior?:string; price?:number; menu?:string };
+  hold?: { reason:"missing"|"duplicate"|"opening"; since:number; due:number; archiveAt:number };
+  history?: { at:number; note:string; action:string }[];
   discovery?: {
     found: string; meters: number; newOpening?: boolean; lunch?: "yes" | "unknown";
     permit?: { date: string; dataset: string; changedOnly?: boolean; id?: string; legalName?: string; modified?: string };

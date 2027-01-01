@@ -4,12 +4,18 @@ import { addressKey, compareSite, premises, validPermitId } from "./premises.mjs
 import { lunchMenus } from "../lunch-spots/scripts/lib/lunch-menu.ts";
 export { addressKey };
 export const radius = 800;
-export const dailyLimit = 10;
-export const backlogLimit = 50;
-// The general quota is shared by every scan on a Seoul calendar day.
-export const backlogTiers = [[40, 0], [30, 3], [20, 5], [0, dailyLimit]];
-export const ordinaryLimit = (pending) => backlogTiers.find(([min]) => pending >= min)[1];
-export const isOrdinary = (row) => !row.newOpening && !row.announcement && !row.permit;
+// Quotas are independent. A change at an existing site always requires identity review.
+export const lanes = {
+  opening: { daily: 5, limit: 20 },
+  changed: { daily: 3, limit: 10 },
+  ordinary: { daily: 3, limit: 20 },
+};
+export const dailyLimit = Object.values(lanes).reduce((n, l) => n + l.daily, 0);
+export function lane(info) {
+  if (!info) return "manual";
+  if (info.previous || info.legacy || info.permit?.changedOnly) return "changed";
+  return info.newOpening || info.announcement || info.permit ? "opening" : "ordinary";
+}
 
 // Only rank evidence that this service validates. Never auto-approve by score.
 export function evidenceScore(row, now) {

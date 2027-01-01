@@ -196,6 +196,6 @@ test("fresh runner retains manual preview, one-time deployment and daily cap sem
     assert.equal(scanMode({ ...manual, DRY_RUN: "true" }, args, { remaining: 0 }), "preview");
     assert.equal(scanMode({ ...manual, DRY_RUN: "false" }, args, { remaining: 10 }), "intake");
     assert.equal(scanMode(scheduled, args, { remaining: 10 }), "intake");
-    assert.equal(scanMode(scheduled, args, { remaining: 0 }), "full");
+    assert.equal(scanMode(scheduled, args, { remaining: 0 }), "preview");
   }
 });

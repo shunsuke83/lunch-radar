@@ -262,7 +262,9 @@ test("automated intake is pending only, admin filter works and approval keeps or
   assert.equal(approved.status, "approved");
   const { rows } = await call("export", {}, runner);
   assert.deepEqual(rows[0].details.discovery, row.details.discovery);
-  assert.deepEqual(await call("discoveryState", {}, discovery), { status: 200, pending: 0, total: 1, today: 1, remaining: 9 });
+  const { groups, ...state } = await call("discoveryState", {}, discovery);
+  assert.deepEqual(state, { status: 200, pending: 0, total: 1, today: 1, remaining: 10 });
+  assert.equal(groups.opening.remaining, 4);
 });
 
 test("recheck catalog and all statuses including a rejection on the other map", async (t) => {
@@ -282,25 +284,24 @@ test("recheck catalog and all statuses including a rejection on the other map", 
   assert.equal((await call("discoveryState", {}, discovery)).total, 0);
 });
 
-test("automatic cap survives multiple requests, resets daily, stops at 50 and leaves manual slots", async (t) => {
+test("opening slots reset daily, stop at 20 and leave capacity for other sources", async (t) => {
   const { call, advance } = await fixture(t);
   let i = 10000;
   const send = (n) => call("discover", { dryRun: false, rows: Array.from({ length: n }, () =>
     ({ ...found, key: "naver:" + (++i), name: "가상 후보 " + i })) }, discovery);
   const state = () => call("discoveryState", {}, discovery);
-  for (let day = 0; day < 5; day++) {
-    assert.equal((await state()).remaining, 10);
+  for (let day = 0; day < 4; day++) {
+    assert.equal((await state()).remaining, 11);
     await send(4);
-    await send(4);
-    assert.deepEqual((await send(4)).results, ["submitted", "submitted", "limit", "limit"]);
-    assert.equal((await state()).today, 10);
-    assert.equal((await state()).remaining, 0);
+    assert.deepEqual((await send(3)).results, ["submitted", "limit", "limit"]);
+    assert.equal((await state()).today, 5);
+    assert.equal((await state()).remaining, 6);
     advance(86400000);
   }
-  assert.equal((await state()).pending, 50);
+  assert.equal((await state()).pending, 20);
   assert.deepEqual((await send(1)).results, ["limit"]);
   assert.equal((await call("submit", { link: url })).status, "submitted");
-  assert.equal((await state()).total, 50);
+  assert.equal((await state()).total, 20);
 });
 
 test("same unit and changed permits require reviewer acknowledgment and stay out of the opening filter", async (t) => {
@@ -347,11 +348,11 @@ test("preflight never bypasses the write limit or stores a forecast even when fu
   const { call } = await fixture(t);
   const add = (i, dryRun) => call("discover", { dryRun, preflight: true,
     rows: [{ ...found, key: "naver:" + (2000 + i), name: "후보 " + i }] }, discovery);
-  for (let i = 0; i < 10; i++) assert.deepEqual((await add(i, false)).results, ["submitted"]);
+  for (let i = 0; i < 5; i++) assert.deepEqual((await add(i, false)).results, ["submitted"]);
   assert.deepEqual((await add(2, true)).results, ["queued"]);
   assert.deepEqual((await add(11, true)).results, ["eligible"]);
   assert.deepEqual((await add(11, false)).results, ["limit"]);
-  assert.equal((await call("discoveryState", {}, discovery)).total, 10);
+  assert.equal((await call("discoveryState", {}, discovery)).total, 5);
 });
 
 test("same-name tenants on different explicit floors remain separate through atomic D1 insert", async (t) => {
@@ -365,20 +366,166 @@ test("same-name tenants on different explicit floors remain separate through ato
   assert.deepEqual((await check(1114, "1층")).results, ["queued"]);
 });
 
-test("ordinary discoveries throttle at 20, 30, 40 pending and preserve slots for opening evidence", async (t) => {
-  const { call, advance } = await fixture(t);
-  let seq = 50000;
-  const add = async (newOpening, dryRun = false) => {
-    const row = { ...found, name: "후보식당 " + (++seq), key: "naver:" + seq, newOpening };
-    const ans = await call("discover", { rows: [row], dryRun }, discovery);
-    return ans.results[0];
-  };
-  for (const cap of [10, 10, 5, 3, 0]) {
-    for (let i = 0; i < cap; i++) assert.equal(await add(false), "submitted");
-    assert.equal(await add(false, true), "limit");
-    assert.equal(await add(false), "limit");
-    for (let i = cap; i < 10; i++) assert.equal(await add(true), "submitted");
+import { assessment, holdUntil, week } from "./review-policy.mjs";
+import { compareBranch, recheck, verifyOne } from "./recheck.mjs";
+import { enqueue } from "./discover.mjs";
+import { guard } from "./discovery-intake.mjs";
+
+const good = { lunch: "yes", identity: "match", menu: "백반", price: 9500, walk: 300, minutes: 5 };
+async function seedAuto(call, overrides = {}) {
+  const row = { ...found, newOpening: false, lunch: "yes", ...overrides };
+  assert.deepEqual((await call("discover", { rows: [row], dryRun: false }, discovery)).results, ["submitted"]);
+}
+
+test("three independent daily and backlog caps, dry run, and atomic insert guards", async t => {
+  const { call, advance, env, pair } = await fixture(t);
+  let i = 20000;
+  for (let n = 0; n < 7; n++) {
+    for (const [j, kind] of ["ordinary", "changed", "opening"].entries()) {
+      const cap = Math.min([3,3,5][j], Math.max(0, [20,10,20][j] - [3,3,5][j] * n));
+      for (let y = 0; y <= cap; y++) {
+        const row = { ...found, key: "naver:" + ++i, name: "테스트 " + i, newOpening: kind === "opening" };
+        if (kind === "changed") row.permit = { date: "2021-03-01", dataset: "OA-18673",
+          id: "3210000-101-2021-" + i, modified: new Date(Date.now() - 86400000).toISOString().slice(0,10) };
+        const run = async dryRun => (await call("discover", { rows: [row], dryRun }, discovery)).results[0];
+        assert.equal(await run(true), y === cap ? "limit" : "eligible");
+        assert.equal(await run(false), y === cap ? "limit" : "submitted");
+      }
+    }
     advance(86400000);
   }
-  assert.equal((await call("discoveryState", {}, discovery)).pending, 50);
+  const state = await call("discoveryState", {}, discovery);
+  assert.equal(state.pending, 50);
+  assert.equal(state.remaining, 0);
+  await pair();
+  for (const [source, count] of [["ordinary",20],["changed",10],["opening",20],["auto",50]]) {
+    const list = await call("list", { status: "pending", source }, secret);
+    assert.equal(list.rows.length, count);
+    assert.equal(list.more, false);
+    assert.equal(list.counts.pending, count);
+  }
+  for (const info of [{}, { newOpening: true }, { permit: { changedOnly: true } }]) {
+    const { where, args } = guard(info, Date.now() + 9 * 86400000);
+    assert.equal(env.DB.prepare("SELECT 1 WHERE 1 " + where).bind(...args).first(), null);
+  }
+  assert.equal((await call("submit", { link: url })).status, "submitted");
+});
+
+test("old 47 ordinary and 3 changed remain intact; blocked ordinary never stops an opening", async t => {
+  const { env, call, pair } = await fixture(t);
+  for (let i=1; i<=50; i++) {
+    const details = { ...draft, name: "기존 " + i, discovery: { lunch: "yes",
+      ...(i > 47 ? { permit: { changedOnly: true } } : {}) } };
+    env.DB.prepare("INSERT INTO lr_submissions VALUES(?,?,'pending',?,?,1,1,'')").bind(
+      i, "kakao:" + i, JSON.stringify(details), "기존"+i).run();
+  }
+  const before = await call("reviewSnapshot", { due: true }, discovery);
+  assert.equal(before.targets.length, 50);
+  assert.equal(before.stats.ordinary, 47);
+  assert.equal(before.stats.changed, 3);
+  assert.equal(before.capacity.remaining, 8);
+  const result = await enqueue([{ ...found, newOpening: false }, { ...found, key:"naver:555", name:"별도지점" }], 8, false,
+    body => call("discover", body, discovery));
+  assert.equal(result.opening, 1);
+  assert.equal(result.limit, 1);
+  await pair();
+  const page = await call("list", { status:"pending" }, secret);
+  assert.equal(page.more, true);
+  assert.equal((await call("list", {status:"pending",before:page.rows[49].id}, secret)).rows.length, 1);
+});
+
+test("verification cannot authorize itself, read manual records, publish, leak names or overwrite a decision", async t => {
+  const { call, pair, advance } = await fixture(t);
+  await seedAuto(call);
+  await call("submit", { link: fromKey("naver:987").url });
+  await pair();
+  for (const token of [runner, secret, undefined]) {
+    assert.equal((await call("reviewSnapshot", {due:true}, token)).status,403);
+    assert.equal((await call("recordChecks",{rows:[good]},token)).status,403);
+  }
+  const request = body => call(body.action, body, discovery);
+  const snap = () => request({action:"reviewSnapshot",due:true});
+  const initial = await snap();
+  assert.equal(initial.stats.manual,1);
+  assert.equal(initial.targets.length,1);
+  assert(!("note" in initial.targets[0]));
+  const { id, changed } = initial.targets[0];
+  const logs = [];
+  const stats = await recheck({ request, catalog:{index:{},rows:[]},
+    inspect: async row => ({...row, lunch:"yes", meal:{name:"백반", price:9500}}),
+    route:async()=>({distanceM:300,durationSec:295}), log:(s,v)=>logs.push([s,v]) });
+  assert(!JSON.stringify(logs).includes(found.name));
+  assert.equal(stats.B,1);
+  assert.equal(stats.checked,1);
+  assert.equal(stats.ready,1);
+  assert.equal((await snap()).targets.length,0);
+  assert.equal((await request({action:"recordChecks",rows:[{id,changed,...good}]})).saved,0);
+  assert.equal((await call("export",{},runner)).rows.length,0);
+  const row = (await call("list",{status:"pending",source:"auto"},secret)).rows[0];
+  assert.equal(row.details.verification.walk,300);
+  assert.equal(row.details.discovery.lunch,"yes");
+  assert.equal((await call("approve",{id,changed:row.changed,bulk:true},secret)).status,400);
+  advance(week);
+  assert.equal((await snap()).targets.length,1);
+  await pair();
+  assert.equal((await call("approve",{id,changed:row.changed,bulk:true,confirmed:true},secret)).status,400);
+  assert.equal((await call("reject",{id,changed:row.changed,note:"중복"},secret)).status,"rejected");
+  assert.equal((await request({action:"recordChecks",rows:[{id,changed:row.changed,...good}]})).saved,0);
+});
+
+test("bulk approval requires reviewable evidence and never trusts edited fields", async t=>{
+  const { call, pair } = await fixture(t);
+  await pair();
+  await seedAuto(call,{ newOpening:true });
+  const list = async status => (await call("list",{status},secret)).rows[0];
+  const {id,changed} = await list("pending");
+  assert.equal((await call("approve",{id,changed,bulk:true,confirmed:true},secret)).status,400);
+  await call("recordChecks",{rows:[{id,changed,...good,status:"approved"}]},discovery);
+  const ready = await list("pending");
+  assert.equal(ready.assessment.grade,"A");
+  assert.equal(ready.assessment.score,100);
+  assert.equal((await call("approve",{id,changed:ready.changed,bulk:true,confirmed:true,details:{name:"외부 수정"}},secret)).status,"approved");
+  const result=await list("approved");
+  assert.equal(result.details.name,found.name);
+  assert.equal(result.details.menuName,"백반");
+  assert.equal(result.details.history[0].action,"approve");
+});
+
+test("hold, scheduled opening, due recheck, archive after 30 days and restore preserve the original row",async t=>{
+  const {call,pair,advance}=await fixture(t);
+  await pair(); await seedAuto(call);
+  const list=async status=>(await call("list",{status},secret)).rows[0];
+  const {id,changed}=await list("pending");
+  assert.equal((await call("hold",{id,changed,reason:"opening",date:"2026-02-31"},secret)).status,400);
+  assert.equal((await call("hold",{id,changed,reason:"missing"},discovery)).status,403);
+  assert.equal((await call("hold",{id,changed,reason:"missing"},secret)).status,"held");
+  const held=await list("held");
+  assert.equal((await call("approve",{id,changed:held.changed,details:draft},secret)).status,400);
+  const due=async()=>(await call("reviewSnapshot",{due:true},discovery)).targets.length;
+  assert.equal(await due(),0);
+  advance(week);assert.equal(await due(),1);
+  advance(24*86400000);assert.equal(await due(),0);
+  await pair();
+  const a=await list("archived");
+  assert.equal(a.id,id);
+  assert.equal((await call("resume",{id,changed:a.changed},secret)).status,"pending");
+  const r=await list("pending");
+  assert.equal(r.details.history.length,2);
+  assert.equal(r.details.discovery.lunch,"yes");
+  assert.equal(holdUntil("opening","2027-01-05",Date.parse("2027-01-01")).due, Date.parse("2027-01-04T15:00:00Z"));
+});
+
+test("negative, mismatched and missing evidence never receive a fast approval",async()=>{
+  const now=Date.now();
+  for (const [extra,grade] of [[{lunch:"no"},"E"],[{lunch:"failed"},"C"],[{prior:"다른 점포"},"D"],
+    [{identity:"different"},"D"],[{duplicate:"같은 점포"},"D"],[{walk:0},"C"]]) {
+    const a=assessment({...draft,discovery:{},verification:{...good,next:now+week,...extra}},now);
+    assert.equal(a.grade,grade);
+    assert.equal(a.ready,false);
+  }
+  assert.equal(compareBranch(draft,{...draft,address:"서울 서초구 가상로 111"}),"different");
+  const result=await verifyOne(found,{index:{},rows:[found]},async()=>{throw Error()},async()=>{throw Error()});
+  assert.equal(result.lunch,"failed");
+  assert.equal(result.duplicate,found.name);
+  assert.equal(result.walk,undefined);
 });
