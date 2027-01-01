@@ -1,5 +1,5 @@
 import { lane, recent } from "./discovery-rules.mjs";
-import { InputError, validate } from "./places.mjs";
+import { fromKey, InputError, validate } from "./places.mjs";
 
 export const day = 86400000;
 export const week = 7 * day;
@@ -27,7 +27,30 @@ export function checkedEvidence(v, now) {
   for (const [key, max] of [["walk", 50000], ["minutes", 999], ["price", 10000000]]) {
     if (Number.isSafeInteger(v[key]) && v[key] > 0 && v[key] <= max) out[key] = v[key];
   }
+  if (v.identity === "match" && typeof v.hours === "string" && v.hours.length <= 420 &&
+      /^[월화수목금토일매휴무미확인익게주조회간기본 ·~:,/()0-9-]+$/.test(v.hours)) {
+    out.hours = v.hours;
+  }
   if (recent(v.opened, now)) out.opened = v.opened;
+  return out;
+}
+
+// Human review is separate from map evidence and from all queue transitions.
+export function checkedAdvice(input, now) {
+  const fail = () => { throw new InputError("검토 의견의 항목과 형식을 확인해 주세요."); };
+  if (!["승인 추천","조건부","보류 권고","중복"].includes(input?.verdict) ||
+      !Number.isSafeInteger(input.price) || input.price < 1 || input.price > 10000000) fail();
+  const out = { at: now, verdict: input.verdict, price: input.price };
+  for (const [key, max] of [["menu",80],["hours",300],["reason",240]]) {
+    const value = input[key];
+    if (typeof value !== "string" || !value.trim() || value.length > max ||
+        /[<>\u0000-\u001f\u202a-\u202e\u2066-\u2069]|https?:\/\//i.test(value)) fail();
+    out[key] = value.trim();
+  }
+  if (input.other) {
+    if (typeof input.other !== "string") fail();
+    out.other = fromKey(input.other).key;
+  }
   return out;
 }
 
@@ -67,6 +90,12 @@ export function assessment(d, now) {
   if (!meal || !price) blockers.push("메뉴·가격 미확인");
   if (v?.menu && d.menuName && v.menu !== d.menuName || v?.price && d.price && v.price !== d.price) blockers.push("메뉴·가격 변경");
   if (info?.lunch === "unknown" && lunch === "yes") blockers.push("최초 점심시간 미확인");
+  const advice = d.advice;
+  if (advice) {
+    if (advice.verdict !== "승인 추천") blockers.push(advice.verdict + " · 개별 검토");
+    if (advice.menu !== meal || advice.price !== price) blockers.push("검토 메뉴·가격과 원본이 다름");
+    if (advice.at + week <= now) blockers.push("검토 의견 갱신 필요");
+  }
   let ready = ["A", "B"].includes(grade) && !blockers.length && !!info && !d.hold;
   if (ready) {
     try { validate(proposed(d)); } catch { ready = false; blockers.push("필수 정보 확인"); }

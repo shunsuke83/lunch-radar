@@ -58,7 +58,13 @@ export function branch(name) {
   return short.length >= 2 ? short : raw;
 }
 export function duplicate(a, b) {
-  if (!a.name || !b.name || branch(a.name) !== branch(b.name)) return false;
+  if (!a.name || !b.name) return false;
+  // A provider may omit the district before the same numbered branch.
+  const numbered = name => normalize(name).replace(/(?:양재역|양재|도곡|서초구청|강남역?)(?=\d+호점$)/, "");
+  const n1 = numbered(a.name), n2 = numbered(b.name);
+  if (/\d+호점$/.test(n1) && /\d+호점$/.test(n2) && n1 !== n2) return false;
+  if (branch(a.name) !== branch(b.name) && !(n1 === n2 && /\d+호점$/.test(n1) &&
+      addressKey(a.address) && addressKey(a.address) === addressKey(b.address))) return false;
   const left = identity(a), right = identity(b);
   if (compareSite(left.site, right.site) === "different") return false;
   return samePlace(left, right) || meters(a.location, b.location) <= 35;

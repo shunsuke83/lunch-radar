@@ -663,9 +663,12 @@ export function LunchExplorer({ catalog, regions }: Props) {
             { label: "갱신", value: stamp },
           ]}
         />
-        <LinkButton size="md" variant="primary" target="_self" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/add/"}>
-          <Plus aria-hidden className="size-size-icon-sm" /> 맛집 등록
-        </LinkButton>
+        <div className="flex shrink-0 gap-group-sm">
+          <LinkButton size="md" target="_self" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/admin/"}>관리자</LinkButton>
+          <LinkButton size="md" variant="primary" target="_self" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/add/"}>
+            <Plus aria-hidden className="size-size-icon-sm" /> 맛집 등록
+          </LinkButton>
+        </div>
       </div>
 
       {weatherRainy && isOffice ? (

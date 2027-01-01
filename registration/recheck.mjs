@@ -32,6 +32,7 @@ export async function verifyOne(row, catalog, inspect, route) {
     result.identity = compareBranch(row, info);
     result.lunch = result.identity === "different" ? "unknown" : info.lunch;
     if (result.identity === "match") {
+      result.hours = info.hours;
       result.menu = info.meal?.name;
       result.price = info.meal?.price;
       result.opened = info.announcement?.date;
@@ -52,9 +53,13 @@ export async function recheck({ request, catalog, inspect, route, log }) {
   if (!Array.isArray(before.targets) || before.targets.length > 50) throw new Error("Invalid review batch");
   log("before", before.stats);
   let saved = 0;
-  for (let pos = 0; pos < before.targets.length; pos += 5) {
+  // Preserve the 8 KiB request limit with multilingual hours and long names.
+  for (let pos = 0; pos < before.targets.length;) {
     const rows = [];
-    for (const row of before.targets.slice(pos, pos + 5)) rows.push(await verifyOne(row, catalog, inspect, route));
+    while (pos < before.targets.length && rows.length < 5) {
+      rows.push(await verifyOne(before.targets[pos++], catalog, inspect, route));
+      if (Buffer.byteLength(JSON.stringify(rows)) > 4800) break;
+    }
     const reply = await request({ action: "recordChecks", rows });
     if (!Number.isInteger(reply.saved) || reply.saved < 0 || reply.saved > rows.length) throw new Error("Invalid receipt");
     saved += reply.saved;

@@ -45,6 +45,38 @@ export function weekdayLunch(rows) {
   return states.every((s) => s === "no") ? "no" : "unknown";
 }
 
+// A calendar week can include a public holiday. Keep that distinct from
+// the regular timetable and never infer a closed day from missing data.
+export function hourSummary(rows) {
+  const week = [..."월화수목금토일"];
+  const display = span => {
+    const a = minute(span?.start), b = minute(span?.end);
+    if (!Number.isFinite(a+b) || a === b || a === 1440) return;
+    return span.start.padStart(5,"0") + "~" + (a>b ? "익일 " : "") + span.end.padStart(5,"0");
+  };
+  const periods = [];
+  for (const day of week) {
+    const matches = rows.length === 1 && rows[0].day === "매일" ? rows : rows.filter(r=>r.day === day);
+    const row = matches.length === 1 ? matches[0] : undefined;
+    let value = "미확인";
+    if (row && !row.uncertain) {
+      const open = display(row.businessHours);
+      const breaks = (row.breakHours ?? []).map(display);
+      if (row.closed) value = "휴무";
+      else if (open && breaks.every(Boolean) && lunchOnDay(row) !== "unknown") {
+        value = open + (breaks.length ? " (휴게 " + breaks.join(", ") + ")" : "");
+      }
+    }
+    if (periods.at(-1)?.value === value) periods.at(-1).days += day;
+    else periods.push({days: day, value});
+  }
+  if (periods.every(p=>p.value === "미확인")) return;
+  return periods.map(({days, value}) => {
+    const group = days.length === 7 ? "매일" : days.length > 2 ? days[0]+"~"+days.at(-1) : days;
+    return group+" "+value;
+  }).join(" · ");
+}
+
 function announcedDate(text, posted) {
   const dates = new Set();
   for (const match of text.matchAll(/(?<!\d)(?:(20\d\d)\s*년\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일|(?<!\d)(20\d\d)[.-](\d\d?)[.-](\d\d?)(?!\d)/g)) {
@@ -93,7 +125,7 @@ export function naverDetails(state, id, now) {
     uncertain: !!r.description && !/정기휴무.*매주/.test(r.description),
   }));
   return { name: info.name, address: info.roadAddress || info.address, location: info.point,
-    lunch: weekdayLunch(rows), meal: parseMenu(id, state)[0], announcement: ownerOpening(state, id, now) };
+    lunch: weekdayLunch(rows), hours: hourSummary(rows), meal: parseMenu(id, state)[0], announcement: ownerOpening(state, id, now) };
 }
 
 function kakaoSpan(value) {
@@ -104,16 +136,20 @@ function kakaoSpan(value) {
 export function kakaoDetails(data, id) {
   if (String(data.summary?.confirm_id) !== id) throw new Error("Kakao listing mismatch");
   const periods = data.open_hours?.week_from_today?.week_periods ?? [];
-  const rows = periods.flatMap((p) => p.days ?? []).map((r) => ({
-    day: /^([월화수목금토일])(?:\(\d+\/\d+\))?$/.exec(r.day_of_the_week_desc)?.[1],
+  const dayRow = r => ({
+    day: /^([월화수목금토일])(?:\(\d+\/\d+\))?$/.exec(r.day_of_the_week_desc ?? r.day_of_the_week)?.[1],
     closed: /정기휴무|휴무일/.test(r.off_days_desc ?? ""),
     businessHours: kakaoSpan(r.on_days?.start_end_time_desc),
     breakHours: (r.on_days?.break_times_desc ?? []).map(kakaoSpan),
-  }));
+  });
+  const rows = periods.flatMap((p) => p.days ?? []).map(dayRow);
+  const regular = data.open_hours?.all?.periods?.find(p=>p.period_title === "기본 영업시간");
+  const hours = regular?.days?.length ? hourSummary(regular.days.map(dayRow)) : hourSummary(rows);
   const items = (data.menu?.menus?.items ?? []).map((r) => ({ name: r.name, price: r.price, repr: r.is_recommend === true }));
   return { name: data.summary.name, address: data.summary.address?.road || data.summary.address?.disp,
     location: { lat: data.summary.point?.lat, lng: data.summary.point?.lon },
-    lunch: weekdayLunch(rows), meal: lunchMenus(items, 1, String(data.summary.name ?? ""))[0] };
+    lunch: weekdayLunch(rows), hours: hours && (regular?.days?.length ? "기본 " : "조회 주간 ") + hours,
+    meal: lunchMenus(items, 1, String(data.summary.name ?? ""))[0] };
 }
 
 export async function inspectPlace(http, row, now) {

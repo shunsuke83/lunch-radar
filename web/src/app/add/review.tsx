@@ -4,13 +4,15 @@ import { Fragment, useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, RotateCw } from "lucide-react";
 import { Button, EmptyState, FilterSelect, LinkButton, PageHeader, SearchField, Tag } from "@/components/ds";
 import { CATEGORY_GROUPS } from "@/lib/catalog";
+import { Report, AdviceDetail } from "../admin/report";
+import { otherMap, type NoteUpdate } from "@/lib/review-notes";
 import { type Details, problem, send, workflow } from "@/lib/submission";
 
 const titles = { pending: "승인 대기", held: "보류", archived: "장기 보관", approved: "게시 대기", conflict: "재검토", rejected: "반려", published: "저장소 반영" };
 const sources = { all: "전체", manual: "지도 링크 신청", auto: "주변 자동 발견", opening: "신규 개업 후보", changed: "이전 상호 · 인허가 변경", ordinary: "일반 발견" };
 type Source = keyof typeof sources;
 type Status = keyof typeof titles;
-type Row = {
+export type Row = {
   key: string; url: string; id: number; status: Status; changed: number; created: number;
   note: string; details: Details; needsReview: boolean;
   assessment: { kind: Source; grade: string; score: number; parts: number[]; ready: boolean;
@@ -29,7 +31,7 @@ const searchMap = (r:Row) => (r.key.startsWith("naver:") ? "https://map.kakao.co
   encodeURIComponent([r.details.name, r.details.address].filter(Boolean).join(" "));
 const session = "lunch-radar:review:v1";
 
-export function Review() {
+export function Review({ report = false }: { report?: boolean }) {
   const [token, setToken] = useState("");
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<Status>("pending");
@@ -64,17 +66,36 @@ export function Review() {
   const pending = status === "pending";
   const held = status === "held" || status === "archived";
 
-  async function download() {
+  async function download(data: Row[] = rows) {
     const { downloadReview } = await import("@/lib/review-export");
     downloadReview([["접수번호","상호","상태","구분","등급","점수","점심 영업","도보 m","도보 분","직선 m","메뉴","가격 원",
-      "주소","등록일","개업 추정일","인허가일","확인 사항","대조 대상","마지막 조회","다음 검토","처리 메모","지도 원본"],
-      ...rows.map(r => {
+      "주소","등록일","개업 추정일","인허가일","확인 사항","대조 대상","마지막 조회","다음 검토","처리 메모","지도 원본",
+      "검토 영업시간","검토 의견","사유","대조 지도"],
+      ...data.map(r => {
         const d = r.details, v = d.verification, a = r.assessment;
         return [r.id, d.name, titles[r.status], sources[a.kind], a.grade, a.score, meals[a.lunch], v?.walk,
-          v?.minutes, d.discovery?.meters, v?.menu ?? d.menuName, v?.price ?? d.price, d.address, kst(r.created),
+          v?.minutes, d.discovery?.meters, (report ? d.advice?.menu : undefined) ?? v?.menu ?? d.menuName,
+          (report ? d.advice?.price : undefined) ?? v?.price ?? d.price, d.address, kst(r.created),
           a.opened, d.discovery?.permit?.date, a.blockers.join(" · "), v?.duplicate || v?.prior || d.discovery?.previous?.name ||
-          d.discovery?.legacy?.name, kst(v?.at), kst(nextCheck(d)), r.note, r.url];
-      })], [12,30,17,27,9,9,15,11,11,11,27,14,50,16,16,16,48,28,16,16,30,65]);
+          d.discovery?.legacy?.name, kst(v?.at), kst(nextCheck(d)), r.note, r.url, d.advice?.hours || v?.hours,
+          d.advice && d.advice.verdict+" · "+kst(d.advice.at), d.advice?.reason, otherMap(d.advice?.other)];
+      })], [12,30,17,27,9,9,15,11,11,11,27,14,50,16,16,16,48,28,16,16,30,65,75,27,70,65]);
+  }
+
+  async function annotate(updates: NoteUpdate[]) {
+    setBusy(true);
+    const failures: string[] = [];
+    for (const update of updates) {
+      try {
+        await send({action:"annotate", ...update}, token);
+      } catch(e) {
+        failures.push("#"+update.id+" "+problem(e));
+        if (problem(e).includes("만료")) break;
+      }
+    }
+    await load(status, token, source, undefined, failures.length ?
+      "일부 의견을 저장하지 못했습니다. "+failures.join(" / ") : "검토 의견 "+updates.length+"건 저장 완료 · 승인 상태 유지");
+    return !failures.length;
   }
 
   async function load(state: Status, secret: string, filter: Source = "all", before?: number, notice = "") {
@@ -148,8 +169,13 @@ export function Review() {
   }
 
   return <>
-    <PageHeader title="관리자 승인" description="원본 지도에서 지점과 정보를 확인한 후 회사 근처 또는 전국 목록에 추가하세요." />
+    {report ? <PageHeader title="점심 후보 검토" description="회사에서 걸리는 시간과 평일 식사 메뉴를 비교하세요. 검토 의견은 승인 상태를 바꾸지 않습니다." /> :
+      <div className="flex flex-wrap items-center justify-between gap-group-sm">
+        <PageHeader title="관리자 승인" description="원본 지도에서 지점과 정보를 확인한 후 회사 근처 또는 전국 목록에 추가하세요." />
+        <LinkButton target="_self" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "")+"/admin/"}>검토 리포트</LinkButton>
+      </div>}
     <section className="flex flex-col gap-stack-lg rounded-sm border border-border-default bg-surface-default p-inline-lg sm:p-inline-xxl">
+      {(busy || message) && <p role="status" className="break-words text-text-secondary typography-body-md-medium">{busy ? "요청을 확인하고 있습니다…" : message}</p>}
       {!page ? <>
         <h2 className="typography-headline-md">GitHub 저장소 소유자 연결</h2>
         <p className="text-text-secondary typography-body-md-regular">관리자 연결은 이 탭에서 1시간 동안 유효합니다. 다른 사람이 보내 준 코드는 입력하지 마세요.</p>
@@ -170,7 +196,9 @@ export function Review() {
             <Button size="md" variant="primary" disabled={busy} onClick={() => load("pending", token)}>연결 확인</Button>
           </div>
         </>}
-      </> : <>
+      </> : report ? <Report rows={page.rows} busy={busy} total={page.counts.pending ?? 0}
+        refresh={()=>load("pending",token)} logout={logout} save={annotate}
+        download={data=>void download(data).catch(e=>setMessage(problem(e)))}/> : <>
         <div className="flex flex-wrap items-center justify-between gap-group-sm">
           <div className="flex flex-wrap gap-group-sm">
             {(Object.keys(titles) as Status[]).map((key) => <Button key={key} disabled={busy}
@@ -207,9 +235,8 @@ export function Review() {
           <LinkButton href={workflow}>게시 작업 열기 <ExternalLink aria-hidden className="size-size-icon-sm" /></LinkButton>
         </div>}
       </>}
-      {(busy || message) && <p role="status" className="break-words text-text-secondary typography-body-md-medium">{busy ? "요청을 확인하고 있습니다…" : message}</p>}
-      {page && !rows.length && <EmptyState type="noResult" title={titles[status] + " 매장이 없습니다."} />}
-      {page && rows.length>0 && <>
+      {!report && page && !rows.length && <EmptyState type="noResult" title={titles[status] + " 매장이 없습니다."} />}
+      {!report && page && rows.length>0 && <>
         <div className="flex flex-wrap items-center justify-between gap-group-sm">
           <h2 className="typography-headline-sm">{titles[status]} · {rows.length}곳</h2>
           <span className="typography-body-sm-regular text-text-secondary">
@@ -302,6 +329,8 @@ export function Review() {
                       {v.prior && <p>같은 장소의 기존 점포 · {v.prior}</p>}
                       {(pending || status==="held") && <p>다음 확인 예정 {kst(nextCheck(d))}</p>}
                     </div>}
+                    {d.advice && <AdviceDetail details={d} />}
+                    {v?.hours && <p>지도 영업시간 · {v.hours}</p>}
                     {d.discovery && <DiscoveryInfo info={d.discovery} placeKey={row.key}/>}
                     {row.note && <p>{row.note}</p>}
                     {d.history?.map(e=><p key={e.at}>{kst(e.at)} · {actions[e.action]} {e.note}</p>)}
@@ -375,10 +404,12 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
   const [check, setCheck] = useState(false);
   const [reviewedEvidence, setReviewedEvidence] = useState(false);
   const needsReview = row.needsReview;
+  const [useReview,setUseReview] = useState(false);
+  const reviewed = useReview ? d.advice : undefined;
   const fields = [
     ["name", "상호명", d.name], ["address", "주소", d.address],
     ["lat", "위도", d.location?.lat], ["lng", "경도", d.location?.lng],
-    ["menuName", "대표 메뉴 (선택)", d.menuName || d.verification?.menu], ["price", "가격 · 원 (선택)", d.price || d.verification?.price],
+    ["menuName", "대표 메뉴 (선택)", reviewed?.menu || d.menuName || d.verification?.menu], ["price", "가격 · 원 (선택)", reviewed?.price || d.price || d.verification?.price],
   ] as const;
   return <form className="flex flex-col gap-stack-md" onSubmit={async (event) => {
     event.preventDefault();
@@ -399,10 +430,14 @@ function Decision({ row, busy, decide }: { row: Row; busy: boolean;
       }
     } catch (e) { setError(problem(e)); }
   }}>
+    {d.advice && <label className="flex items-center gap-group-sm typography-body-sm-regular">
+      <input type="checkbox" checked={useReview} onChange={e=>setUseReview(e.target.checked)} />
+      검토한 메뉴와 가격을 승인 양식에 적용 · {d.advice.menu} {d.advice.price.toLocaleString("ko-KR")}원
+    </label>}
     <div className="grid gap-group-md sm:grid-cols-2">
       {fields.map(([key, title, value]) => <label key={key} className="flex min-w-0 flex-col gap-group-xs typography-body-sm-regular">
         {title}
-        <input className={field} name={key} defaultValue={value} required={key !== "menuName" && key !== "price"}
+        <input key={key==="menuName" || key==="price" ? String(useReview) : key} className={field} name={key} defaultValue={value} required={key !== "menuName" && key !== "price"}
           inputMode={key === "lat" || key === "lng" ? "decimal" : key === "price" ? "numeric" : "text"} />
       </label>)}
     </div>

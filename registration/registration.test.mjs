@@ -529,3 +529,46 @@ test("negative, mismatched and missing evidence never receive a fast approval",a
   assert.equal(result.duplicate,found.name);
   assert.equal(result.walk,undefined);
 });
+
+import { parseNotes, otherMap } from "../web/src/lib/review-notes.ts";
+import { verdicts } from "../web/src/lib/submission.ts";
+
+test("owner advice is private, versioned and independent of intake, grading and publication", async t => {
+  const { call, pair } = await fixture(t);
+  await pair(); await seedAuto(call);
+  const current = async () => (await call("list",{status:"pending"},secret)).rows[0];
+  const first = await current();
+  await call("recordChecks",{rows:[{id:first.id,changed:first.changed,...good,hours:"매일 11:00~22:00"}]},discovery);
+  const row = await current();
+  assert.equal(row.details.verification.hours,"매일 11:00~22:00");
+  const text = row.id+" | "+row.details.name+" | 조건부 | 가상 정식 | 12,000 | 월~금 10:00~20:00 | 가격 대조 | kakao:123456";
+  const [update] = parseNotes(text,[row],verdicts);
+  assert.equal(update.advice.price,12000);
+  assert.equal(otherMap(update.advice.other),"https://place.map.kakao.com/123456");
+  assert.equal(otherMap("https://example.com"),undefined);
+  for (const invalid of [text+"\n"+text,text.replace(row.details.name,"누락"),text.replace("조건부","승인"),text.replace("12,000","-1")])
+    assert.throws(()=>parseNotes(invalid,[row],verdicts));
+  for (const auth of [undefined,runner,discovery]) assert.equal((await call("annotate",update,auth)).status,403);
+  assert.equal((await call("annotate",{...update,key:"kakao:777"},secret)).status,400);
+  for (const bad of [{price:-1},{other:"javascript:test"},{reason:"<script>"},{verdict:"approve"}]) {
+    assert.equal((await call("annotate",{...update,advice:{...update.advice,...bad}},secret)).status,400);
+  }
+  assert.equal((await call("annotate",{...update,advice:{...update.advice,status:"approved",at:1}},secret)).saved,true);
+  assert.equal((await call("annotate",update,secret)).status,400);
+  const annotated = await current();
+  assert.equal(annotated.status,"pending");
+  assert.equal(annotated.assessment.grade,"B");
+  assert(!annotated.assessment.ready);
+  assert(!annotated.details.advice.status);
+  assert(annotated.details.advice.at>1);
+  assert.deepEqual(annotated.details.verification,row.details.verification);
+  assert.equal((await call("approve",{id:row.id,changed:annotated.changed,bulk:true,confirmed:true},secret)).status,400);
+  assert.equal((await call("export",{},runner)).rows.length,0);
+  const v = {id:row.id,changed:annotated.changed,...good,hours:"<html>"};
+  await call("recordChecks",{rows:[v]},discovery);
+  const next = await current();
+  assert.equal(next.details.verification.hours,undefined);
+  assert.deepEqual(next.details.advice,annotated.details.advice);
+  assert.equal((await call("annotate",{...update,changed:next.changed,advice:null},secret)).saved,true);
+  assert.equal((await current()).details.advice,undefined);
+});
