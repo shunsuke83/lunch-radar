@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T21:45:07.412Z",
+  "updatedAt": "2027-01-01T21:47:29.440Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -13692,6 +13692,186 @@
       "walkMeters": 248,
       "walkMinutes": 5,
       "walkFromMap": true
+    },
+    {
+      "slug": "kakao-7900783",
+      "name": "본죽&비빔밥cafe 양재은광여고점",
+      "address": "서울 강남구 남부순환로361길 9",
+      "location": {
+        "lat": 37.48556707336903,
+        "lng": 127.03697997436453
+      },
+      "category": "한식",
+      "area": "강남구",
+      "menu": [
+        {
+          "name": "6가지나물비빔밥",
+          "price": 10500
+        }
+      ],
+      "place": {
+        "kakaoId": "7900783",
+        "kakaoUrl": "https://place.map.kakao.com/7900783",
+        "address": "서울 강남구 남부순환로361길 9"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2027-01-01T21:47:29.440Z",
+      "updatedAt": "2027-01-01T21:47:29.440Z",
+      "curated": {
+        "by": "지도 링크 승인 #12",
+        "url": "https://place.map.kakao.com/7900783"
+      }
+    },
+    {
+      "slug": "kakao-1680930595",
+      "name": "153구포국수 양재역점",
+      "address": "서울 강남구 남부순환로 2615",
+      "location": {
+        "lat": 37.485036737622856,
+        "lng": 127.03581738361859
+      },
+      "category": "한식",
+      "area": "강남구",
+      "menu": [
+        {
+          "name": "잔치국수",
+          "price": 7000
+        }
+      ],
+      "place": {
+        "kakaoId": "1680930595",
+        "kakaoUrl": "https://place.map.kakao.com/1680930595",
+        "address": "서울 강남구 남부순환로 2615"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2027-01-01T21:47:29.440Z",
+      "updatedAt": "2027-01-01T21:47:29.440Z",
+      "curated": {
+        "by": "지도 링크 승인 #16",
+        "url": "https://place.map.kakao.com/1680930595"
+      }
+    },
+    {
+      "slug": "kakao-18327209",
+      "name": "죽이야기 강남양재역점",
+      "address": "서울 강남구 남부순환로 2615",
+      "location": {
+        "lat": 37.485298046795926,
+        "lng": 127.03576210531628
+      },
+      "category": "한식",
+      "area": "강남구",
+      "menu": [
+        {
+          "name": "야채죽",
+          "price": 9500
+        }
+      ],
+      "place": {
+        "kakaoId": "18327209",
+        "kakaoUrl": "https://place.map.kakao.com/18327209",
+        "address": "서울 강남구 남부순환로 2615"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2027-01-01T21:47:29.440Z",
+      "updatedAt": "2027-01-01T21:47:29.440Z",
+      "curated": {
+        "by": "지도 링크 승인 #17",
+        "url": "https://place.map.kakao.com/18327209"
+      }
+    },
+    {
+      "slug": "kakao-25978142",
+      "name": "난지당",
+      "address": "서울 강남구 강남대로42길 16",
+      "location": {
+        "lat": 37.4852567705228,
+        "lng": 127.035195618023
+      },
+      "category": "주점",
+      "area": "강남구",
+      "menu": [
+        {
+          "name": "점심 고추장찌개",
+          "price": 10000
+        }
+      ],
+      "place": {
+        "kakaoId": "25978142",
+        "kakaoUrl": "https://place.map.kakao.com/25978142",
+        "address": "서울 강남구 강남대로42길 16"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2027-01-01T21:47:29.440Z",
+      "updatedAt": "2027-01-01T21:47:29.440Z",
+      "curated": {
+        "by": "지도 링크 승인 #28",
+        "url": "https://place.map.kakao.com/25978142"
+      }
+    },
+    {
+      "slug": "kakao-9907866",
+      "name": "양재민물매운탕",
+      "address": "서울 서초구 강남대로30길 23",
+      "location": {
+        "lat": 37.4820878070656,
+        "lng": 127.03845937981
+      },
+      "category": "한식",
+      "area": "서초구",
+      "menu": [
+        {
+          "name": "추어탕",
+          "price": 11000
+        }
+      ],
+      "place": {
+        "kakaoId": "9907866",
+        "kakaoUrl": "https://place.map.kakao.com/9907866",
+        "address": "서울 서초구 강남대로30길 23"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2027-01-01T21:47:29.440Z",
+      "updatedAt": "2027-01-01T21:47:29.440Z",
+      "curated": {
+        "by": "지도 링크 승인 #46",
+        "url": "https://place.map.kakao.com/9907866"
+      }
+    },
+    {
+      "slug": "kakao-1760948566",
+      "name": "훅트포케 양재점",
+      "address": "서울 서초구 강남대로39길 15-10",
+      "location": {
+        "lat": 37.48570456145422,
+        "lng": 127.032066104067
+      },
+      "category": "샐러드",
+      "area": "서초구",
+      "menu": [
+        {
+          "name": "갈릭쉬림프포케",
+          "price": 11800
+        }
+      ],
+      "place": {
+        "kakaoId": "1760948566",
+        "kakaoUrl": "https://place.map.kakao.com/1760948566",
+        "address": "서울 서초구 강남대로39길 15-10"
+      },
+      "tags": [],
+      "mentionCount": 0,
+      "addedAt": "2027-01-01T21:47:29.440Z",
+      "updatedAt": "2027-01-01T21:47:29.440Z",
+      "curated": {
+        "by": "지도 링크 승인 #60",
+        "url": "https://place.map.kakao.com/1760948566"
+      }
     }
   ],
   "office": {
