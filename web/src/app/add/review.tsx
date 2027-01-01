@@ -19,7 +19,7 @@ export type Row = {
     blockers: string[]; lunch: keyof typeof meals; opened?: string;
     suggestion?: Pick<Advice,"verdict"|"reason">; reviewExpired?: boolean };
 };
-type Page = { rows: Row[]; counts: Partial<Record<Status, number>>; more: boolean };
+type Page = { rows: Row[]; counts: Partial<Record<Status, number>>; more: boolean; reviewBudgetWon?: number };
 const field = "min-w-0 w-full rounded-xs border border-border-default bg-surface-subtle px-inline-md py-stack-sm typography-body-md-regular focus:border-border-primary-default";
 const hex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf), (n) => n.toString(16).padStart(2, "0")).join("");
 const meals = { yes: "영업", no: "미영업", unknown: "미확인", failed: "조회 실패" };
@@ -250,7 +250,7 @@ export function Review({ report = false, initialStatus = "pending" }: { report?:
         </>}
       </> : report ? <Report rows={page.rows} busy={busy} total={page.counts.pending ?? 0}
         refresh={()=>load("pending",token)} logout={logout} save={annotate}
-        approved={page.counts.approved ?? 0} register={register} decision={decision}
+        approved={page.counts.approved ?? 0} register={register} decision={decision} reviewBudgetWon={page.reviewBudgetWon}
         download={data=>void download(data).catch(e=>setMessage(problem(e)))}/> : <>
         <div className="flex flex-wrap items-center justify-between gap-group-sm">
           <div className="flex flex-wrap gap-group-sm">

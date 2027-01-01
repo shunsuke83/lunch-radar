@@ -40,11 +40,12 @@ export function AdviceDetail({details:d}:{details:Details}) {
 }
 
 type Props = {
+  reviewBudgetWon?: number;
   approved: number; register: (items:Row[])=>Promise<void>; decision: (row:Row)=>ReactNode;
   rows: Row[]; total: number; busy: boolean; logout: ()=>void; refresh: ()=>void;
   download: (rows:Row[])=>void; save: (updates: NoteUpdate[])=>Promise<boolean>;
 };
-export function Report({rows,total,approved,busy,logout,refresh,download,save,register,decision}:Props) {
+export function Report({rows,total,approved,busy,logout,refresh,download,save,register,decision,reviewBudgetWon}:Props) {
   const [grade,setGrade] = useState(rows.some(r=>r.assessment.grade==="A") ? "A·B" : rows.some(r=>r.assessment.grade==="B") ? "B" : "전체");
   const [chip,setChip] = useState("전체");
   const [sort,setSort] = useState("review");
@@ -157,7 +158,8 @@ export function Report({rows,total,approved,busy,logout,refresh,download,save,re
       <Button disabled={busy || !visible.length} onClick={()=>download(visible)}>Excel {visible.length}건</Button>
     </div>
     <p className="typography-body-sm-regular text-text-secondary">
-      자동 추천은 두 지도의 지점·점심 메뉴·가격이 일치하고, 회사에서 편도 10분 이내에 12,000원 이하로 식사할 수 있는 곳을 우선합니다. 저장한 검토 의견이 우선하며 7일 후에는 재확인이 필요합니다.
+      자동 추천은 두 지도에서 지점·점심 메뉴·가격이 일치하고 회사에서 도보 편도 10분 이내인 매장이 대상입니다.
+      {reviewBudgetWon != null && " 한 끼 가격은 "+reviewBudgetWon.toLocaleString("ko-KR")+"원 이하입니다."} 저장한 검토 의견이 우선하며 7일 후에는 재확인이 필요합니다.
     </p>
     {!!visible.length && <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-group-sm rounded-sm border border-border-default bg-surface-default px-inline-md py-stack-sm shadow-default-sm">
       <span role="status" className="typography-label-md-medium">선택 가능 {eligible.length}곳 · 선택 {selected.length}곳</span>
