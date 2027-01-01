@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T13:33:04.727Z",
+  "updatedAt": "2027-01-01T09:52:17.064Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -5303,15 +5303,15 @@
         "url": "https://map.naver.com/p/entry/place/2015639999"
       },
       "naverReviews": 28,
-      "naverCheckedAt": "2026-12-25T09:01:42.527Z",
+      "naverCheckedAt": "2027-01-01T09:48:09.025Z",
       "rating": {
         "score": 3.7,
         "count": 3,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1322790386",
-        "fetchedAt": "2026-12-25T09:03:26.139Z"
+        "fetchedAt": "2027-01-01T09:50:46.764Z"
       },
-      "ratingCheckedAt": "2026-12-25T09:03:26.139Z",
+      "ratingCheckedAt": "2027-01-01T09:50:46.764Z",
       "walkMeters": 761,
       "walkMinutes": 12,
       "walkFromMap": true,
@@ -5846,13 +5846,13 @@
         "kakaoUrl": "https://place.map.kakao.com/27321852",
         "address": "서울 서초구 강남대로53길 7"
       },
-      "ratingCheckedAt": "2026-12-25T09:03:27.944Z",
+      "ratingCheckedAt": "2027-01-01T09:50:49.831Z",
       "rating": {
         "score": 4.1,
-        "count": 141,
+        "count": 142,
         "source": "kakao",
         "url": "https://place.map.kakao.com/27321852",
-        "fetchedAt": "2026-12-25T09:03:27.944Z"
+        "fetchedAt": "2027-01-01T09:50:49.831Z"
       },
       "naverCheckedAt": "2026-12-18T08:24:47.444Z",
       "walkMinutes": 21,
@@ -13054,7 +13054,7 @@
       },
       "permitId": "3210000-101-2026-00468",
       "naverReviews": 3,
-      "naverCheckedAt": "2026-12-25T09:01:49.730Z",
+      "naverCheckedAt": "2027-01-01T09:48:54.845Z",
       "walkMeters": 338,
       "walkMinutes": 6,
       "walkFromMap": true
@@ -13088,9 +13088,9 @@
         "url": "https://map.naver.com/p/entry/place/2077155452"
       },
       "permitId": "3220000-101-2026-01009",
-      "naverReviews": 131,
+      "naverReviews": 133,
       "naverScore": 4.97,
-      "naverCheckedAt": "2026-12-25T09:01:53.282Z",
+      "naverCheckedAt": "2027-01-01T09:48:58.325Z",
       "walkMeters": 717,
       "walkMinutes": 11,
       "walkFromMap": true,
@@ -13140,7 +13140,7 @@
       },
       "permitId": "3210000-101-2024-00236",
       "naverReviews": 129,
-      "naverCheckedAt": "2026-12-25T09:01:56.836Z",
+      "naverCheckedAt": "2027-01-01T09:49:01.866Z",
       "walkMeters": 370,
       "walkMinutes": 6,
       "walkFromMap": true
@@ -13177,21 +13177,21 @@
         "open": "11:00",
         "close": "24:00"
       },
-      "naverReviews": 226,
+      "naverReviews": 257,
       "naverScore": 4.94,
-      "naverCheckedAt": "2026-12-25T09:02:00.507Z",
+      "naverCheckedAt": "2027-01-01T09:49:05.404Z",
       "place": {
         "kakaoId": "780668976",
         "kakaoUrl": "https://place.map.kakao.com/780668976",
         "address": "서울 서초구 남부순환로356길 51"
       },
-      "ratingCheckedAt": "2026-12-25T09:03:29.512Z",
+      "ratingCheckedAt": "2027-01-01T09:51:01.294Z",
       "rating": {
         "score": 5,
-        "count": 66,
+        "count": 91,
         "source": "kakao",
         "url": "https://place.map.kakao.com/780668976",
-        "fetchedAt": "2026-12-25T09:03:29.512Z"
+        "fetchedAt": "2027-01-01T09:51:01.294Z"
       },
       "walkMeters": 623,
       "walkMinutes": 10,
@@ -13232,8 +13232,8 @@
         "breakStart": "15:00",
         "breakEnd": "17:00"
       },
-      "naverReviews": 44,
-      "naverCheckedAt": "2026-12-25T09:02:04.160Z",
+      "naverReviews": 46,
+      "naverCheckedAt": "2027-01-01T09:49:08.927Z",
       "walkMeters": 817,
       "walkMinutes": 13,
       "walkFromMap": true
@@ -13269,19 +13269,19 @@
       "permitId": "3210000-101-2000-15408",
       "naverReviews": 296,
       "naverScore": 4.95,
-      "naverCheckedAt": "2026-12-25T09:02:07.679Z",
+      "naverCheckedAt": "2027-01-01T09:49:12.438Z",
       "place": {
         "kakaoId": "722933712",
         "kakaoUrl": "https://place.map.kakao.com/722933712",
         "address": "서울 서초구 강남대로37길 38"
       },
-      "ratingCheckedAt": "2026-12-25T09:03:31.077Z",
+      "ratingCheckedAt": "2027-01-01T09:51:02.873Z",
       "rating": {
         "score": 5,
         "count": 3,
         "source": "kakao",
         "url": "https://place.map.kakao.com/722933712",
-        "fetchedAt": "2026-12-25T09:03:31.077Z"
+        "fetchedAt": "2027-01-01T09:51:02.873Z"
       },
       "walkMeters": 350,
       "walkMinutes": 6,
@@ -13332,20 +13332,20 @@
           }
         }
       },
-      "naverReviews": 92,
-      "naverCheckedAt": "2026-12-25T09:02:11.289Z",
+      "naverReviews": 97,
+      "naverCheckedAt": "2027-01-01T09:49:15.936Z",
       "place": {
         "kakaoId": "1273083511",
         "kakaoUrl": "https://place.map.kakao.com/1273083511",
         "address": "서울 강남구 논현로30길 28"
       },
-      "ratingCheckedAt": "2026-12-25T09:03:32.690Z",
+      "ratingCheckedAt": "2027-01-01T09:51:04.570Z",
       "rating": {
         "score": 4.3,
         "count": 9,
         "source": "kakao",
         "url": "https://place.map.kakao.com/1273083511",
-        "fetchedAt": "2026-12-25T09:03:32.690Z"
+        "fetchedAt": "2027-01-01T09:51:04.570Z"
       },
       "walkMeters": 1054,
       "walkMinutes": 18,
@@ -13382,19 +13382,19 @@
       "permitId": "3220000-101-2026-01106",
       "naverReviews": 53,
       "naverScore": 4.98,
-      "naverCheckedAt": "2026-12-25T09:02:14.831Z",
+      "naverCheckedAt": "2027-01-01T09:49:19.467Z",
       "place": {
         "kakaoId": "408581105",
         "kakaoUrl": "https://place.map.kakao.com/408581105",
         "address": "서울 강남구 도곡로7길 19"
       },
-      "ratingCheckedAt": "2026-12-25T09:03:34.220Z",
+      "ratingCheckedAt": "2027-01-01T09:51:06.051Z",
       "rating": {
         "score": 4.5,
         "count": 2,
         "source": "kakao",
         "url": "https://place.map.kakao.com/408581105",
-        "fetchedAt": "2026-12-25T09:03:34.220Z"
+        "fetchedAt": "2027-01-01T09:51:06.051Z"
       },
       "walkMeters": 1080,
       "walkMinutes": 17,
@@ -13433,9 +13433,9 @@
         "open": "11:30",
         "close": "22:30"
       },
-      "naverReviews": 2111,
-      "naverScore": 4.78,
-      "naverCheckedAt": "2026-12-25T09:02:18.346Z",
+      "naverReviews": 2137,
+      "naverScore": 4.79,
+      "naverCheckedAt": "2027-01-01T09:49:22.948Z",
       "walkMeters": 248,
       "walkMinutes": 5,
       "walkFromMap": true
