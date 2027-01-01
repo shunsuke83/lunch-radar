@@ -84,7 +84,7 @@ export function ownerOpening(state, id, now) {
 }
 
 export function naverDetails(state, id, now) {
-  parseHome(id, state); // verifies the returned listing before using any detail
+  const info = parseHome(id, state); // verifies the returned listing before using any detail
   const root = state.ROOT_QUERY ?? {};
   const detail = root[Object.keys(root).find((k) => k.startsWith("placeDetail"))] ?? {};
   const groups = detail[Object.keys(detail).find((k) => k.startsWith("newBusinessHours"))];
@@ -92,7 +92,8 @@ export function naverDetails(state, id, now) {
     ...r, closed: !r.businessHours && /정기휴무.*매주/.test(r.description ?? ""),
     uncertain: !!r.description && !/정기휴무.*매주/.test(r.description),
   }));
-  return { lunch: weekdayLunch(rows), meal: parseMenu(id, state)[0], announcement: ownerOpening(state, id, now) };
+  return { name: info.name, address: info.roadAddress || info.address, location: info.point,
+    lunch: weekdayLunch(rows), meal: parseMenu(id, state)[0], announcement: ownerOpening(state, id, now) };
 }
 
 function kakaoSpan(value) {
@@ -110,7 +111,9 @@ export function kakaoDetails(data, id) {
     breakHours: (r.on_days?.break_times_desc ?? []).map(kakaoSpan),
   }));
   const items = (data.menu?.menus?.items ?? []).map((r) => ({ name: r.name, price: r.price, repr: r.is_recommend === true }));
-  return { lunch: weekdayLunch(rows), meal: lunchMenus(items, 1, String(data.summary.name ?? ""))[0] };
+  return { name: data.summary.name, address: data.summary.address?.road || data.summary.address?.disp,
+    location: { lat: data.summary.point?.lat, lng: data.summary.point?.lon },
+    lunch: weekdayLunch(rows), meal: lunchMenus(items, 1, String(data.summary.name ?? ""))[0] };
 }
 
 export async function inspectPlace(http, row, now) {

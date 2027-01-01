@@ -5,7 +5,7 @@ import { MapHttp } from "../lunch-spots/scripts/lib/map-http.ts";
 import { inspectPlace } from "./lunch-details.mjs";
 import { previousOccupant } from "./premises.mjs";
 import { catalogIndex } from "./catalog-index.mjs";
-import { candidate, dailyLimit, dateKST, duplicate, radius, evidenceScore, isOrdinary, ordinaryLimit } from "./discovery-rules.mjs";
+import { candidate, dailyLimit, dateKST, duplicate, radius, evidenceScore, lane } from "./discovery-rules.mjs";
 import { collect, firstKakaoPage, matchPermit, lookupHistory } from "./discovery-sources.mjs";
 import { inCatalog, InputError } from "./places.mjs";
 import { call } from "./runner-api.mjs";
@@ -59,15 +59,16 @@ export function rankCandidates({ raw, licenses }, { office, rows, index }, now) 
 }
 
 export async function enqueue(picks, remaining, dryRun, request) {
-  const result = { submitted: 0, eligible: 0, queued: 0, exists: 0, invalid: 0, limit: 0,
+  const result = { changed: 0, opening: 0, submitted: 0, eligible: 0, queued: 0, exists: 0, invalid: 0, limit: 0,
     naver: 0, permits: 0, both: 0, ordinary: 0 };
   let offset = 0;
   while (remaining > 0 && offset < picks.length) {
     const rows = picks.slice(offset, offset + Math.min(remaining, 4));
-    const { results, remaining: left } = await request({ action: "discover", rows, dryRun });
+    const { results, groups, remaining: left } = await request({ action: "discover", rows, dryRun });
     if (!Array.isArray(results) || results.length !== rows.length || !Number.isInteger(left) || left < 0) {
       throw new Error("Invalid discovery response");
     }
+    let accepted = 0;
     for (const [i, status] of results.entries()) {
       const row = rows[i];
       if (status === (dryRun ? "eligible" : "submitted")) {
@@ -76,12 +77,14 @@ export async function enqueue(picks, remaining, dryRun, request) {
         if (row.newOpening) result.naver++;
         if (issued(row)) result.permits++;
         if (score(row) === 2) result.both++;
-        if (!score(row) && !row.announcement && !row.permit) result.ordinary++;
+        const kind = groups?.[accepted++] ?? lane(row);
+        if (!["ordinary", "changed", "opening"].includes(kind)) throw new Error("Invalid intake group");
+        result[kind]++;
       } else if (["queued", "exists", "invalid", "limit"].includes(status)) result[status]++;
       else throw new Error("Unexpected discovery status");
     }
     offset += rows.length;
-    remaining = result.limit ? 0 : Math.min(remaining, left);
+    remaining = Math.min(remaining, left);
   }
   return { ...result, deferred: picks.length - offset };
 }
@@ -112,7 +115,7 @@ export async function screen(picks, { catalog, now, remaining, request, inspect,
   const rows = [];
   const stats = { checked: 0, closed: 0, unknown: 0, failed: 0, prior: 0, changed: 0,
     notices: 0, meals: 0, queued: 0, historyFailed: 0 };
-  const target = remaining || dailyLimit;
+  const target = Math.max(remaining, dailyLimit);
   let offset = 0, histories = 0;
   while (offset < picks.length && rows.length < target && stats.checked < 24 && offset < 100) {
     const batch = picks.slice(offset, offset + Math.min(4, 24 - stats.checked));
@@ -141,7 +144,7 @@ export async function screen(picks, { catalog, now, remaining, request, inspect,
       rows.push(row);
     }
   }
-  rows.sort((a, b) => Number(isOrdinary(a)) - Number(isOrdinary(b)) || evidenceScore(b, now) - evidenceScore(a, now) || Number(b.lunch === "yes") - Number(a.lunch === "yes"));
+  rows.sort((a, b) => Number(lane(a) === "ordinary") - Number(lane(b) === "ordinary") || evidenceScore(b, now) - evidenceScore(a, now) || Number(b.lunch === "yes") - Number(a.lunch === "yes"));
   return { rows, stats, deferred: picks.length - offset };
 }
 
@@ -167,7 +170,7 @@ export async function runScan({ catalog, source, now, remaining, dryRun, request
       "곳 · 시간 미확인 " + s.unknown + "곳 · 상세 요청 실패 " + s.failed + "곳", !!s.failed);
     log("인허가 변경 " + s.changed + "곳 · 같은 자리·이전 상호 검토 " + s.prior + "곳 · 사업자 오픈 공지 " +
       s.notices + "곳 · 점심 메뉴 제안 " + s.meals + "곳 · 주소 이력 조회 실패 " + s.historyFailed + "곳", !!s.historyFailed);
-    if (dryRun && !remaining) log("금일 한도 소진 · 한도 적용 전 검토 후보 " + ready.length + "곳 · 저장 없음");
+    if (dryRun && !remaining) log("접수 한도 소진 · 한도 적용 전 검토 후보 " + ready.length + "곳 · 저장 없음");
   }
   if (!request) {
     log("로컬 미리보기 · 운영 대기 목록 조회 및 저장 생략 · 개업 단서 " + ready.filter((r) => score(r) || r.announcement).length + "곳");
@@ -178,7 +181,7 @@ export async function runScan({ catalog, source, now, remaining, dryRun, request
   log("기접수·처리 이력 " + r.queued + "곳 · 배포 목록 중복 " + r.exists + "곳 · 검증 제외 " + r.invalid +
     "곳 · 한도 도달 후 미처리 " + (r.deferred + r.limit) + "곳", !!r.invalid);
   log((dryRun ? "저장 없이 접수 가능 " + r.eligible : "승인 대기 추가 " + r.submitted) + "곳 · 네이버 신규 오픈 " +
-    r.naver + "곳 · 최근 인허가 " + r.permits + "곳 · 두 근거 모두 " + r.both + "곳 · 일반 발견 " + r.ordinary + "곳");
+    r.naver + "곳 · 최근 인허가 " + r.permits + "곳 · 두 근거 모두 " + r.both + "곳 · 일반 발견 " + r.ordinary + "곳 · 개업 후보 " + r.opening + "곳 · 변경 후보 " + r.changed + "곳");
   return r;
 }
 
@@ -187,7 +190,7 @@ export function scanMode(env, args, state) {
   const dryRun = args.includes("--dry-run") || (env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.DRY_RUN !== "false");
   if (initial && state?.total) return "verify";
   if (dryRun) return "preview";
-  return state && !state.remaining ? "full" : "intake";
+  return state && !state.remaining ? "preview" : "intake";
 }
 
 export function retryNetwork(error, args) {
@@ -202,8 +205,8 @@ async function main() {
   const state = remote ? await readState() : null;
   const action = scanMode(process.env, process.argv, state);
   const dryRun = action === "preview";
-  if (action === "full") return report("자동 접수 한도 도달 · 오늘 " + state.today + "곳 · 자동 발견 승인 대기 " + state.pending + "곳", true);
-  if (state) report("자동 발견 대기 " + state.pending + "곳 · 일반 후보 일일 상한 " + ordinaryLimit(state.pending) + "곳");
+  if (state) report("자동 발견 대기 " + state.pending + "곳 · 오늘 추가 가능 " + state.remaining + "곳");
+  if (state && !state.remaining) report("접수 한도 도달 · 저장 없이 탐색을 계속합니다.");
   const catalog = catalogIndex();
   report(dateKST(now) + " 한국 시간 · 반경 " + radius + "m · 등록 및 보류 " + catalog.count + "건 대조");
   const key = process.env.KAKAO_REST_API_KEY?.trim();

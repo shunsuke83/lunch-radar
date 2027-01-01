@@ -37,7 +37,7 @@ jobs:
     outputs:
       retry_network: ${{ steps.scan.outputs.retry_network }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,6 +57,13 @@ jobs:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: node --experimental-strip-types registration/discover.mjs
+      - name: Verify due automatic submissions and report aggregate counts
+        if: >-
+          !cancelled() && steps.scan.outcome != 'skipped' &&
+          (github.event_name == 'schedule' || github.event_name == 'workflow_run')
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        run: node --experimental-strip-types registration/recheck.mjs
       - uses: actions/cache/save@v5
         if: always() && hashFiles('lunch-spots/.cache/operations/*.json') != ''
         with:

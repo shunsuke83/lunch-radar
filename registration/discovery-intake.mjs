@@ -1,30 +1,49 @@
 import { addressKey, previousOccupant } from "./premises.mjs";
-import { candidate, dailyLimit, backlogLimit, duplicate, branch, midnight, ordinaryLimit, isOrdinary, backlogTiers } from "./discovery-rules.mjs";
+import { candidate, duplicate, branch, midnight, lanes, lane } from "./discovery-rules.mjs";
 import { checkAssets, InputError } from "./places.mjs";
 
-const auto = "json_extract(details,'$.discovery') IS NOT NULL";
-const ordinary = auto + " AND coalesce(json_extract(details,'$.discovery.newOpening'),0)=0" +
-  " AND json_extract(details,'$.discovery.announcement') IS NULL AND json_extract(details,'$.discovery.permit') IS NULL";
-const countPending = "(SELECT count(*) FROM lr_submissions WHERE status='pending' AND " + auto + ")";
-// Repeat this check in the INSERT so racing jobs cannot oversubscribe either quota.
-export const ordinaryGuard = " AND (SELECT count(*) FROM lr_submissions WHERE created>=? AND " + ordinary +
-  ") < CASE " + backlogTiers.map(([min, cap]) => "WHEN " + countPending + " >= " + min + " THEN " + cap).join(" ") + " ELSE 0 END ";
-export async function ordinaryCount(db, now) {
-  return (await db.prepare("SELECT count(*) AS n FROM lr_submissions WHERE created>=? AND " + ordinary)
-    .bind(midnight(now)).first()).n;
-}
+// Classify historical rows in place. Do not move, drop, or re-submit the old backlog.
+export const active = "status='pending' AND json_extract(details,'$.hold') IS NULL";
+export const auto = "json_extract(details,'$.discovery') IS NOT NULL";
+export const laneSql = `CASE
+  WHEN json_extract(details,'$.discovery') IS NULL THEN 'manual'
+  WHEN json_extract(details,'$.discovery.previous') IS NOT NULL
+    OR json_extract(details,'$.discovery.legacy') IS NOT NULL
+    OR json_extract(details,'$.discovery.permit.changedOnly')=1 THEN 'changed'
+  WHEN json_extract(details,'$.discovery.newOpening')=1
+    OR json_extract(details,'$.discovery.announcement') IS NOT NULL
+    OR json_extract(details,'$.discovery.permit') IS NOT NULL THEN 'opening'
+  ELSE 'ordinary' END`;
 
-// Count all automatic intakes today, even ones the administrator has already processed.
+// Check inside the insert as well, including submissions processed earlier today.
+export function guard(info, now) {
+  if (!info) return { where: "", args: [] };
+  const name = lane(info);
+  return {
+    where: ` AND (SELECT count(*) FROM lr_submissions WHERE created>=? AND (${laneSql})=?) < ?
+      AND (SELECT count(*) FROM lr_submissions WHERE ${active} AND (${laneSql})=?) < ? `,
+    args: [midnight(now), name, lanes[name].daily, name, lanes[name].limit],
+  };
+}
 export async function capacity(db, now) {
-  const record = await db.prepare("SELECT count(*) AS total, (SELECT count(*) FROM lr_submissions WHERE status='pending') AS allPending, " +
-    "coalesce(sum(created>=?),0) AS today, coalesce(sum(status='pending'),0) AS pending " +
-    "FROM lr_submissions WHERE json_extract(details,'$.discovery') IS NOT NULL").bind(midnight(now)).first();
-  const { today, pending, total, allPending } = record;
-  return { today, pending, total, remaining: Math.max(0, Math.min(dailyLimit - today, backlogLimit - pending, 500 - allPending)) };
+  const { results } = await db.prepare(`SELECT (${laneSql}) AS kind, count(*) AS total,
+    sum(created>=?) AS today, sum(${active}) AS pending FROM lr_submissions GROUP BY kind`)
+    .bind(midnight(now)).all();
+  const groups = {}, state = { today: 0, total: 0, pending: 0, remaining: 0, groups };
+  let occupancy = 0;
+  for (const [kind, rule] of Object.entries(lanes)) {
+    const { today = 0, pending = 0, total = 0 } = results.find(r => r.kind === kind) ?? {};
+    const remaining = Math.max(0, Math.min(rule.daily - today, rule.limit - pending));
+    groups[kind] = { today, pending, remaining, ...rule };
+    state.today += today;
+    state.total += total;
+    state.pending += pending;
+    state.remaining += remaining;
+  }
+  for (const r of results) occupancy += r.pending;
+  state.remaining = Math.max(0, Math.min(500 - occupancy, state.remaining));
+  return state;
 }
-
-export const intakeGuard = " AND (SELECT count(*) FROM lr_submissions WHERE created>=? AND json_extract(details,'$.discovery') IS NOT NULL) < " +
-  dailyLimit + " AND (SELECT count(*) FROM lr_submissions WHERE status='pending' AND json_extract(details,'$.discovery') IS NOT NULL) < " + backlogLimit + " ";
 
 export async function discoveryIntake(env, body, now, save) {
   const db = env.DB;
@@ -38,8 +57,8 @@ export async function discoveryIntake(env, body, now, save) {
   const { office, rows } = await response.json();
   if (!Array.isArray(rows) || !Number.isFinite(office?.lat) || !Number.isFinite(office?.lng)) throw new Error("Office index unavailable");
   const preflight = body.dryRun && body.preflight === true;
-  const results = [], accepted = [];
-  let ordinaryToday = await ordinaryCount(db, now);
+  const results = [], accepted = [], groups = [];
+  const used = { opening: 0, changed: 0, ordinary: 0 };
   for (const input of body.rows) {
     let found;
     try { found = candidate(input, office, now); }
@@ -67,23 +86,20 @@ export async function discoveryIntake(env, body, now, save) {
     const previous = previousOccupant(details, [...rows, ...history]);
     if (previous) details.discovery.previous = previous;
     if (!preflight && accepted.length >= limits.remaining) { results.push("limit"); continue; }
-    const general = isOrdinary(details.discovery);
-    if (!preflight && general && ordinaryToday >= ordinaryLimit(limits.pending + accepted.length)) {
-      results.push("limit");
-      continue;
-    }
+    const kind = lane(details.discovery);
+    if (!preflight && used[kind] >= limits.groups[kind].remaining) { results.push("limit"); continue; }
     if (!body.dryRun) {
       const saved = await save(db, key, details, now);
       if (!saved.meta.changes) {
         const left = await capacity(db, now);
-        const full = general && await ordinaryCount(db, now) >= ordinaryLimit(left.pending);
-        results.push(!left.remaining || full ? "limit" : "queued");
+        results.push(!left.remaining || !left.groups[kind].remaining ? "limit" : "queued");
         continue;
       }
     }
-    if (general) ordinaryToday++;
+    used[kind]++;
+    groups.push(kind);
     accepted.push({ place_key: key, details: JSON.stringify(details) });
     results.push(body.dryRun ? "eligible" : "submitted");
   }
-  return { results, remaining: Math.max(0, limits.remaining - accepted.length) };
+  return { results, groups, remaining: Math.max(0, limits.remaining - accepted.length) };
 }

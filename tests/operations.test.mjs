@@ -40,7 +40,7 @@ test("canonical overlap keeps aliases, holds, permits, branch verification and r
 });
 
 import { wake } from "../scheduler/clock.mjs";
-import { evidenceScore, ordinaryLimit } from "../registration/discovery-rules.mjs";
+import { evidenceScore, lane, lanes } from "../registration/discovery-rules.mjs";
 
 test("only scheduled timer events can dispatch the fixed, deduplicated morning slot", async () => {
   const now = Date.now();
@@ -64,7 +64,24 @@ test("only scheduled timer events can dispatch the fixed, deduplicated morning s
 
 test("ordinary limits cannot crowd out verified openings, old permits do not imply a new business", () => {
   const now = Date.parse("2026-12-28T00:00:00Z");
-  assert.deepEqual([19, 20, 29, 30, 39, 40, 50].map(ordinaryLimit), [10, 5, 5, 3, 3, 0, 0]);
+  assert.deepEqual(lanes, { opening: { daily: 5, limit: 20 }, changed: { daily: 3, limit: 10 }, ordinary: { daily: 3, limit: 20 } });
+  assert.equal(lane({ permit: { changedOnly: true }, newOpening: true }), "changed");
+  assert.equal(lane({ previous: { kind: "unit" } }), "changed");
+  assert.equal(lane({ announcement: { date: "2026-12-20" } }), "opening");
+  assert.equal(lane({}), "ordinary");
+  assert.equal(lane(undefined), "manual");
   assert.equal(evidenceScore({ permit: { date: "2026-12-20" }, newOpening: true, lunch: "yes" }, now), 70);
   assert.equal(evidenceScore({ permit: { date: "2019-10-10", changedOnly: true } }, now), 1);
+});
+
+test("Excel export stores user strings as text and numeric columns as numbers", async () => {
+  const { workbook } = await import("../web/src/lib/review-export.ts");
+  const { unzipSync, strFromU8 } = await import("../web/node_modules/fflate/esm/index.mjs");
+  const archive = unzipSync(workbook([["상호","가격"],["=1+1 & <업체>",12000]], [30,15]));
+  const sheet = strFromU8(archive["xl/worksheets/sheet1.xml"]);
+  assert.match(sheet, /inlineStr/);
+  assert(sheet.includes("=1+1 &amp; &lt;업체&gt;"));
+  assert(!sheet.includes("<f>"));
+  assert(sheet.includes("<v>12000</v>"));
+  assert(sheet.includes('autoFilter ref="A1:B2"'));
 });

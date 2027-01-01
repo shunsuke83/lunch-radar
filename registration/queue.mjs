@@ -1,9 +1,11 @@
 import { addressKey, compareSite, premises } from "./premises.mjs";
-import { discoveryIntake, intakeGuard, ordinaryGuard } from "./discovery-intake.mjs";
-import { branch, duplicate, midnight, isOrdinary } from "./discovery-rules.mjs";
+import { capacity, discoveryIntake, guard, active, auto, laneSql } from "./discovery-intake.mjs";
+import { branch, duplicate, validDate } from "./discovery-rules.mjs";
 import { authorizeRunner, digest } from "./auth.mjs";
 import { lookup } from "./lookup.mjs";
 import { checkAssets, fromKey, identity, InputError, resolveLink, samePlace, validate } from "./places.mjs";
+
+import { assessment, checkedEvidence, dueAt, holdUntil, needsConfirmation, proposed, reviewStatus, summary } from "./review-policy.mjs";
 
 const origins = new Set(["https://lunch-radar.pages.dev", "https://shunsuke83.github.io"]);
 const schema = [
@@ -49,19 +51,18 @@ async function insertPending(db, placeKey, details, now) {
       }
     }
   }
-  const general = details.discovery && isOrdinary(details.discovery);
+  const quota = guard(details.discovery, now);
   return run(db, "INSERT INTO lr_submissions (place_key,status,details,name_key,created,changed) " +
-    "SELECT ?,'pending',?,?,?,? WHERE (SELECT count(*) FROM lr_submissions WHERE status='pending') < 500 " +
+    "SELECT ?,'pending',?,?,?,? WHERE (SELECT count(*) FROM lr_submissions WHERE " + active + ") < 500 " +
     "AND NOT EXISTS (SELECT 1 FROM lr_submissions WHERE name_key=? AND name_key<>'' AND status IN ('pending','approved','published') " +
     "AND (id || ':' || changed) NOT IN (SELECT value FROM json_each(?)) " +
     "AND ((? <> '' AND json_extract(details,'$.address')=?) OR " +
     "((json_extract(details,'$.location.lat')-?)*111000*(json_extract(details,'$.location.lat')-?)*111000+" +
     "(json_extract(details,'$.location.lng')-?)*89000*(json_extract(details,'$.location.lng')-?)*89000 <= 2500))) " +
-    (details.discovery ? intakeGuard : "") + (general ? ordinaryGuard : "") +
+    quota.where +
     "ON CONFLICT(place_key) DO NOTHING",
     placeKey, JSON.stringify(details), key.name, now, now, key.name, JSON.stringify(separate), details.address || "", details.address || "",
-    key.lat ?? null, key.lat ?? null, key.lng ?? null, key.lng ?? null, ...(details.discovery ? [midnight(now)] : []),
-    ...(general ? [midnight(now)] : [])).run();
+    key.lat ?? null, key.lat ?? null, key.lng ?? null, key.lng ?? null, ...quota.args).run();
 }
 
 async function publicLink(env, body, submit, now, request) {
@@ -89,44 +90,69 @@ async function publicLink(env, body, submit, now, request) {
 async function review(env, body, now) {
   const db = env.DB;
   if (body.action === "list") {
-    const states = ["pending", "approved", "rejected", "published", "conflict"];
+    const states = ["pending", "approved", "rejected", "published", "conflict", "held", "archived"];
     if (!states.includes(body.status)) throw new InputError("상태를 확인해 주세요.");
-    const filters = {
-      all: "", manual: " AND json_extract(details,'$.discovery') IS NULL",
-      auto: " AND json_extract(details,'$.discovery') IS NOT NULL",
-      opening: " AND (json_extract(details,'$.discovery.newOpening')=1 OR json_extract(details,'$.discovery.announcement') IS NOT NULL " +
-        "OR (json_extract(details,'$.discovery.permit') IS NOT NULL AND coalesce(json_extract(details,'$.discovery.permit.changedOnly'),0)=0))",
-      changed: " AND (json_extract(details,'$.discovery.permit.changedOnly')=1 OR json_extract(details,'$.discovery.previous') IS NOT NULL " +
-        "OR json_extract(details,'$.discovery.legacy') IS NOT NULL)",
-    };
     const source = body.source ?? "all";
-    if (typeof source !== "string" || !Object.hasOwn(filters, source)) throw new InputError("접수 경로를 확인해 주세요.");
-    const filter = filters[source];
+    if (!["all", "manual", "auto", "opening", "changed", "ordinary"].includes(source)) throw new InputError("접수 경로를 확인해 주세요.");
+    const filter = source === "all" ? "" : source === "auto" ? " AND " + auto : " AND (" + laneSql + ")='" + source + "'";
+    const projected = "CASE WHEN status='pending' AND json_extract(details,'$.hold') IS NOT NULL THEN " +
+      "CASE WHEN json_extract(details,'$.hold.archiveAt')<=? THEN 'archived' ELSE 'held' END ELSE status END";
     const before = Number.isSafeInteger(body.before) && body.before > 0 ? body.before : Number.MAX_SAFE_INTEGER;
-    const { results } = await run(db, "SELECT * FROM lr_submissions WHERE status=? AND id<?" + filter + " ORDER BY id DESC LIMIT 21", body.status, before).all();
-    const counts = await db.prepare("SELECT status, count(*) AS n FROM lr_submissions WHERE 1" + filter + " GROUP BY status").all();
-    return { rows: results.slice(0, 20).map(item), more: results.length > 20,
-      counts: Object.fromEntries(counts.results.map((r) => [r.status, r.n])) };
+    const { results } = await run(db, "SELECT * FROM lr_submissions WHERE (" + projected + ")=? AND id<?" + filter +
+      " ORDER BY id DESC LIMIT 51", now, body.status, before).all();
+    const counts = await run(db, "SELECT (" + projected + ") AS state, count(*) AS n FROM lr_submissions WHERE 1" +
+      filter + " GROUP BY state", now).all();
+    return { rows: results.slice(0, 50).map(r => {
+      const row = item(r);
+      return { ...row, status: reviewStatus(row, now), assessment: assessment(row.details, now),
+        needsReview: needsConfirmation(row.details) };
+    }), more: results.length > 50, counts: Object.fromEntries(counts.results.map((r) => [r.state, r.n])) };
   }
   if (!Number.isSafeInteger(body.id)) throw new InputError("등록 번호를 확인해 주세요.");
   const row = await byId(db, body.id);
   if (!row || !["pending", "conflict"].includes(row.status) || row.changed !== body.changed) {
     throw new InputError("이미 처리되었거나 변경된 요청입니다. 목록을 새로고침해 주세요.");
   }
-  let details = JSON.parse(row.details);
-  const approve = body.action === "approve";
-  if (approve) {
-    const evidence = details.discovery;
-    const originalAddress = details.address;
-    details = validate(body.details);
+  const original = JSON.parse(row.details);
+  const history = original.history ?? [];
+  const version = Math.max(now, row.changed + 1);
+  const store = async (state, details, note, action) => {
+    const event = { action, at: version, note };
+    details.history = [...history.slice(-29), event];
+    const result = await run(db, "UPDATE lr_submissions SET status=?,details=?,name_key=?,note=?,changed=? WHERE id=? AND changed=? AND status=?",
+      state, JSON.stringify(details), identity(details).name, note, version, row.id, row.changed, row.status).run();
+    if (!result.meta.changes) throw new InputError("동시에 다른 관리자가 처리한 요청입니다.");
+    return { status: details.hold ? "held" : state };
+  };
+  if (body.action === "hold") {
+    if (row.status !== "pending" || original.hold) throw new InputError("대기 중인 신청을 선택해 주세요.");
+    if (body.reason === "opening" && !validDate(body.date)) throw new InputError("개업 예정일을 확인해 주세요.");
+    const hold = holdUntil(body.reason, body.date, now);
+    const reason = { opening: "개업 예정 " + (body.date || ""), missing: "정보 부족", duplicate: "중복 의심" }[hold.reason];
+    return store("pending", { ...original, hold }, reason, "hold");
+  }
+  if (body.action === "resume") {
+    if (!original.hold) throw new InputError("보류 중인 신청을 선택해 주세요.");
+    delete original.hold;
+    return store("pending", original, "", "resume");
+  }
+  if (original.hold) throw new InputError("보류를 해제한 뒤 검토해 주세요.");
+  if (body.action === "approve") {
+    const evidence = original.discovery;
+    if (body.bulk && (body.confirmed !== true || row.status !== "pending" || !assessment(original, now).ready))
+      throw new InputError("지도와 상세 정보를 개별 검토해 주세요.");
+    if (original.verification?.lunch === "no") throw new InputError("점심 미영업 매장은 재확인이 필요합니다.");
+    const originalAddress = original.address;
+    const details = validate(body.bulk ? proposed(original) : body.details);
     if (evidence?.permit?.id && (addressKey(originalAddress) !== addressKey(details.address) ||
         compareSite(premises(originalAddress), premises(details.address)) === "different")) {
       throw new InputError("인허가 근거와 다른 주소입니다. 해당 지점의 지도 링크로 다시 등록해 주세요.");
     }
     if (evidence) {
-      if ((evidence.previous || evidence.legacy || evidence.permit?.changedOnly || evidence.lunch === "unknown") &&
+      if (needsConfirmation(original) &&
           body.details?.reviewedEvidence !== true) throw new InputError("점심 영업과 이전 상호·인허가 단서를 확인해 주세요.");
       details.discovery = evidence;
+      if (original.verification) details.verification = original.verification;
     }
     const existing = await checkAssets(env.ASSETS, row.place_key, details);
     if (existing) throw new InputError("이미 등록된 매장입니다. " + existing);
@@ -134,13 +160,36 @@ async function review(env, body, now) {
     if (others.some((x) => ["approved", "published"].includes(x.status))) {
       throw new InputError("이미 승인된 매장과 상호 및 위치가 같습니다.");
     }
+    return store("approved", details, "", "approve");
   }
-  const note = approve ? "" : String(body.note || "반려").trim().slice(0, 120);
-  const state = approve ? "approved" : "rejected";
-  const result = await run(db, "UPDATE lr_submissions SET status=?,details=?,name_key=?,note=?,changed=? WHERE id=? AND changed=? AND status=?",
-    state, JSON.stringify(details), identity(details).name, note, now, row.id, row.changed, row.status).run();
-  if (!result.meta.changes) throw new InputError("동시에 다른 관리자가 처리한 요청입니다.");
-  return { status: state };
+  if (body.action !== "reject") throw new InputError("잘못된 검토 요청입니다.");
+  return store("rejected", original, String(body.note || "반려").trim().slice(0, 120), "reject");
+}
+
+// Only the existing discovery workflow can read automatic review targets. Never
+// send manual requests, session data, reviewer notes or full records to CI.
+async function verifyQueue(db, body, now) {
+  if (body.action === "reviewSnapshot") {
+    const { results } = await db.prepare("SELECT * FROM lr_submissions WHERE status='pending'").all();
+    const rows = results.map(item);
+    const targets = rows.filter(r => r.details.discovery && reviewStatus(r, now) !== "archived" && dueAt(r.details) <= now)
+      .sort((a,b) => dueAt(a.details) - dueAt(b.details) || a.id - b.id).slice(0, 50)
+      .map(({ id, key, changed, details: d }) => ({ id, key, changed, name: d.name, address: d.address,
+        location: d.location, permitId: d.discovery.permit?.id }));
+    return { stats: summary(rows, now), targets: body.due === true ? targets : [], capacity: await capacity(db, now) };
+  }
+  if (!Array.isArray(body.rows) || !body.rows.length || body.rows.length > 8)
+    throw new InputError("검증 저장 개수를 확인해 주세요.");
+  const checks = body.rows.map(v => {
+    if (!Number.isSafeInteger(v.id) || !Number.isSafeInteger(v.changed)) throw new InputError("신청 정보 오류");
+    const checked = checkedEvidence(v, now);
+    return run(db, "UPDATE lr_submissions SET details=json_set(details,'$.verification',json(?)),changed=max(changed+1,?) " +
+      "WHERE id=? AND changed=? AND status='pending' AND " + auto +
+      " AND coalesce(json_extract(details,'$.hold.archiveAt'),?)>? AND coalesce(json_extract(details,'$.hold.due'),0)<=?",
+      JSON.stringify(checked), now, v.id, v.changed, now + 1, now, now);
+  });
+  const result = await db.batch(checks);
+  return { saved: result.reduce((count, r) => count + r.meta.changes, 0) };
 }
 
 // Only the repository's main-branch workflow can grant a session or acknowledge a push.
@@ -204,9 +253,10 @@ export async function handle(request, env, { network = fetch, authorize = author
     let body;
     try { body = JSON.parse(raw + decoder.decode()); } catch { throw new InputError("JSON 형식을 확인해 주세요."); }
     const action = body?.action;
-    const discovery = ["discover", "discoveryState"].includes(action);
+    const checks = ["reviewSnapshot", "recordChecks"].includes(action);
+    const discovery = checks || ["discover", "discoveryState"].includes(action);
     const runner = discovery || ["probe", "pair", "export", "ack"].includes(action);
-    const admin = ["list", "approve", "reject", "logout"].includes(action);
+    const admin = ["list", "approve", "reject", "hold", "resume", "logout"].includes(action);
     if (!runner && !admin && !["health", "inspect", "submit"].includes(action)) throw new InputError("지원하지 않는 작업입니다.");
     const token = request.headers.get("authorization")?.match(/^Bearer (\S+)$/)?.[1];
     if (runner && (!token || !(await authorize(token, action === "pair", discovery)))) return denied();
@@ -220,6 +270,7 @@ export async function handle(request, env, { network = fetch, authorize = author
       await db.prepare("SELECT id FROM lr_submissions LIMIT 1").first();
       return send({ ok: true });
     }
+    if (checks) return send(await verifyQueue(db, body, now));
     if (discovery) return send(await discoveryIntake(env, body, now, insertPending));
     if (runner) return send(await automation(db, body, now));
     if (admin) {
