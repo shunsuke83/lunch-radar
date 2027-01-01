@@ -13,7 +13,7 @@ const minute = (value) => {
 
 // Intersect [11:30, 13:30) with the opening interval after subtracting every break.
 // Unrecognized exceptions must not turn missing information into "closed".
-function lunchOnDay(row) {
+function lunchOnDay(row, fullNoon = false) {
   if (!row || row.uncertain) return "unknown";
   if (row.closed) return "no";
   const start = minute(row.businessHours?.start);
@@ -30,7 +30,7 @@ function lunchOnDay(row) {
     intervals = intervals.flatMap(([a, b]) => [[a, Math.min(b, left)], [Math.max(a, right), b]])
       .filter(([a, b]) => a < b);
   }
-  if (intervals.some(([a, b]) => a < 810 && b > 690)) return "yes";
+  if (intervals.some(([a, b]) => fullNoon ? a <= 720 && b >= 750 : a < 810 && b > 690)) return "yes";
   // An overnight interval reaching the following day's lunch needs manual verification.
   return end > 1440 + 690 ? "unknown" : "no";
 }
@@ -43,6 +43,14 @@ export function weekdayLunch(rows) {
   });
   if (states.includes("yes")) return "yes";
   return states.every((s) => s === "no") ? "no" : "unknown";
+}
+
+// A positive result at different times or on different days is not corroboration.
+export function noonDays(rows) {
+  return weekdays.filter(day => {
+    const matching = rows.length === 1 && rows[0].day === "매일" ? rows : rows.filter(r => r.day === day);
+    return matching.length === 1 && lunchOnDay(matching[0], true) === "yes";
+  }).join("");
 }
 
 // A calendar week can include a public holiday. Keep that distinct from
@@ -124,8 +132,9 @@ export function naverDetails(state, id, now) {
     ...r, closed: !r.businessHours && /정기휴무.*매주/.test(r.description ?? ""),
     uncertain: !!r.description && !/정기휴무.*매주/.test(r.description),
   }));
+  const meals = parseMenu(id, state);
   return { name: info.name, address: info.roadAddress || info.address, location: info.point,
-    lunch: weekdayLunch(rows), hours: hourSummary(rows), meal: parseMenu(id, state)[0], announcement: ownerOpening(state, id, now) };
+    lunch: weekdayLunch(rows), days: noonDays(rows), hours: hourSummary(rows), meal: meals[0], meals, announcement: ownerOpening(state, id, now) };
 }
 
 function kakaoSpan(value) {
@@ -146,10 +155,12 @@ export function kakaoDetails(data, id) {
   const regular = data.open_hours?.all?.periods?.find(p=>p.period_title === "기본 영업시간");
   const hours = regular?.days?.length ? hourSummary(regular.days.map(dayRow)) : hourSummary(rows);
   const items = (data.menu?.menus?.items ?? []).map((r) => ({ name: r.name, price: r.price, repr: r.is_recommend === true }));
+  const meals = lunchMenus(items, 4, String(data.summary.name ?? ""));
+  const regularDays = regular?.days?.length ? noonDays(regular.days.map(dayRow)) : noonDays(rows);
   return { name: data.summary.name, address: data.summary.address?.road || data.summary.address?.disp,
     location: { lat: data.summary.point?.lat, lng: data.summary.point?.lon },
     lunch: weekdayLunch(rows), hours: hours && (regular?.days?.length ? "기본 " : "조회 주간 ") + hours,
-    meal: lunchMenus(items, 1, String(data.summary.name ?? ""))[0] };
+    days: [...noonDays(rows)].filter(day => regularDays.includes(day)).join(""), meal: meals[0], meals };
 }
 
 export async function inspectPlace(http, row, now) {

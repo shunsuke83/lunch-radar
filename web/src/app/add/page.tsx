@@ -14,12 +14,12 @@ const max = 20;
 
 export default function AddPlace() {
   const [input, setInput] = useState("");
-  const [view, setView] = useState<"submit" | "review">("submit");
+  const [view, setView] = useState<"submit" | "review" | "approved">("submit");
   const [results, setResults] = useState<Result[]>([]);
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState("");
   useEffect(() => {
-    const sync = () => setView(window.location.hash === "#review" ? "review" : "submit");
+    const sync = () => setView(window.location.hash === "#approved" ? "approved" : window.location.hash === "#review" ? "review" : "submit");
     const frame = window.requestAnimationFrame(sync);
     window.addEventListener("hashchange", sync);
     return () => {
@@ -84,7 +84,7 @@ export default function AddPlace() {
         <LinkButton target="_self" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "") + "/"} variant="ghost">
           <ArrowLeft aria-hidden className="size-size-icon-sm" /> 맛집 목록
         </LinkButton>
-        <SegmentedControl label="등록 메뉴" value={view}
+        <SegmentedControl label="등록 메뉴" value={view==="approved" ? "review" : view}
           options={[{ value: "submit", label: "맛집 등록" }, { value: "review", label: "관리자 승인" }]}
           onChange={(v) => {
             if (busy) return;
@@ -92,7 +92,7 @@ export default function AddPlace() {
             window.history.replaceState(null, "", v === "review" ? "#review" : window.location.pathname);
           }} />
       </nav>
-      {view === "review" ? <Review /> : <>
+      {view !== "submit" ? <Review key={view} initialStatus={view==="approved" ? "approved" : "pending"} /> : <>
         <PageHeader title="지도 링크로 맛집 등록" description="네이버지도나 카카오맵에서 공유한 매장 링크를 붙여넣어 주세요." />
         <section className="flex flex-col gap-stack-lg rounded-sm border border-border-default bg-surface-default p-inline-lg sm:p-inline-xxl">
           <label className="flex min-w-0 flex-col gap-group-sm" htmlFor="map-links">

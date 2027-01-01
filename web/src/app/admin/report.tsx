@@ -12,10 +12,11 @@ const original = (d: Details) => {
   const price = d.verification?.price ?? d.price;
   return (d.verification?.menu || d.menuName || "메뉴 미확인") + (price ? " · "+price.toLocaleString("ko-KR")+"원" : "");
 };
-const colors = { "승인 추천":"green", "조건부":"orange", "보류 권고":"red", "중복":"purple", "미검토":"gray" } as const;
-const choices = [...verdicts, "미검토"] as const;
+const colors = { "승인 추천":"green", "조건부":"orange", "보류 권고":"red", "중복":"purple", "재확인":"orange", "미검토":"gray" } as const;
+const choices = [...verdicts, "재확인", "미검토"] as const;
 const version = (row:Row) => row.id + "/" + row.changed;
-const verdict = (row:Row) => row.details.advice?.verdict ?? "미검토";
+const verdict = (row:Row) => row.assessment.reviewExpired ? "재확인" :
+  row.details.advice?.verdict ?? row.assessment.suggestion?.verdict ?? "미검토";
 const priceOf = (row: Row) => row.details.advice?.price ?? row.details.verification?.price ?? row.details.price ?? Infinity;
 function meal(d: Details) {
   return d.advice ? d.advice.menu+" · "+d.advice.price.toLocaleString("ko-KR")+"원" : original(d);
@@ -44,7 +45,7 @@ type Props = {
   download: (rows:Row[])=>void; save: (updates: NoteUpdate[])=>Promise<boolean>;
 };
 export function Report({rows,total,approved,busy,logout,refresh,download,save,register,decision}:Props) {
-  const [grade,setGrade] = useState("B");
+  const [grade,setGrade] = useState(rows.some(r=>r.assessment.grade==="A") ? "A·B" : rows.some(r=>r.assessment.grade==="B") ? "B" : "전체");
   const [chip,setChip] = useState("전체");
   const [sort,setSort] = useState("review");
   const [query,setQuery] = useState("");
@@ -60,10 +61,10 @@ export function Report({rows,total,approved,busy,logout,refresh,download,save,re
       window.scrollTo(0, 0);
     }
   }, [confirming]);
-  const graded = rows.filter(row=>grade==="전체" || row.assessment.grade===grade);
+  const graded = rows.filter(row=>grade==="전체" || grade.split("·").includes(row.assessment.grade));
   const visible = graded.filter(row=>{
     const d = row.details;
-    return (chip==="전체" || chip===verdict(row)) && [row.id,d.name,d.address,d.menuName,d.verification?.menu,d.advice?.menu,d.advice?.reason]
+    return (chip==="전체" || chip===verdict(row)) && [row.id,d.name,d.address,d.menuName,d.verification?.menu,d.advice?.menu,d.advice?.reason,row.assessment.suggestion?.reason]
       .join(" ").replace(/\s/g,"").toLowerCase().includes(query.replace(/\s/g,"").toLowerCase());
   }).sort((a,b)=>{
     const walk = (a.details.verification?.walk ?? Infinity) - (b.details.verification?.walk ?? Infinity);
@@ -83,7 +84,7 @@ export function Report({rows,total,approved,busy,logout,refresh,download,save,re
   function edit(row: Row) {
     const d = row.details, a = d.advice;
     setDraft([row.id,d.name,a?.verdict || "",a?.menu || d.verification?.menu || d.menuName,a?.price || d.verification?.price || d.price,
-      a?.hours || d.verification?.hours,a?.reason,a?.other].join(" | "));
+      a?.hours || d.verification?.hours,a?.reason,a?.other ?? d.verification?.peer?.key].join(" | "));
     setError("");
   }
   async function record() {
@@ -135,7 +136,8 @@ export function Report({rows,total,approved,busy,logout,refresh,download,save,re
     <div className="flex flex-wrap items-center justify-between gap-group-sm">
       <h2 className="typography-headline-md">{grade==="전체"?"전체":grade+"등급"} · {graded.length}건</h2>
       <div className="flex flex-wrap items-center gap-group-sm">
-        <span className="text-text-secondary typography-body-sm-regular">승인 대기 {total}건 · 게시 대기 {approved}건{rows.length<total && " · 불러온 "+rows.length+"건 기준"}</span>
+        <span className="text-text-secondary typography-body-sm-regular">승인 대기 {total}건{rows.length<total && " · 불러온 "+rows.length+"건 기준"}</span>
+        <LinkButton target="_self" href={(process.env.NEXT_PUBLIC_BASE_PATH ?? "")+"/add/#approved"}>게시 대기 {approved}건</LinkButton>
         <Button aria-label="목록 새로고침" disabled={busy} onClick={()=>{reset();refresh();}}><RotateCw aria-hidden className="size-size-icon-sm"/></Button>
         <Button disabled={busy} onClick={logout}>로그아웃</Button>
       </div>
@@ -149,13 +151,13 @@ export function Report({rows,total,approved,busy,logout,refresh,download,save,re
       <SearchField className="w-full sm:w-auto sm:flex-1" aria-label="후보 검색" placeholder="상호 · 메뉴 · 주소 · 검토 사유" value={query}
         onChange={e=>{reset();setQuery(e.target.value);}}/>
       <FilterSelect label="등급" value={grade} onChange={v=>{reset();setGrade(v);setChip("전체");}}
-        options={["전체","A","B","C","D","E"].map(value=>({value,label:value}))}/>
+        options={["전체","A·B","A","B","C","D","E"].map(value=>({value,label:value}))}/>
       <FilterSelect label="정렬" value={sort} onChange={setSort}
         options={[{value:"review",label:"추천 순"},{value:"walk",label:"도보 거리순"},{value:"price",label:"가격순"},{value:"id",label:"접수번호순"}]}/>
       <Button disabled={busy || !visible.length} onClick={()=>download(visible)}>Excel {visible.length}건</Button>
     </div>
     <p className="typography-body-sm-regular text-text-secondary">
-      도보는 회사에서 출발하는 편도 경로입니다. 가격은 표시된 메뉴 기준이며, 공휴일과 임시 휴무는 지도에서 확인하세요. 검토 의견은 작성 시점의 기록입니다.
+      자동 추천은 두 지도의 지점·점심 메뉴·가격이 일치하고, 회사에서 편도 10분 이내에 12,000원 이하로 식사할 수 있는 곳을 우선합니다. 저장한 검토 의견이 우선하며 7일 후에는 재확인이 필요합니다.
     </p>
     {!!visible.length && <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-group-sm rounded-sm border border-border-default bg-surface-default px-inline-md py-stack-sm shadow-default-sm">
       <span role="status" className="typography-label-md-medium">선택 가능 {eligible.length}곳 · 선택 {selected.length}곳</span>
@@ -173,7 +175,7 @@ export function Report({rows,total,approved,busy,logout,refresh,download,save,re
           <span className="col-span-3">영업시간 · 휴게</span><span className="col-span-4">검토 의견</span>
         </div>
         {visible.map(row=>{
-          const d=row.details, v=d.verification, a=d.advice;
+          const d=row.details, v=d.verification, a=d.advice, peer=v?.peer;
           const id = version(row), checked = picked.includes(id) && row.assessment.canRegister;
           const blocked = a?.verdict==="중복" || !!v?.duplicate || row.assessment.lunch==="no";
           return <article key={id} aria-label={d.name || row.key}
@@ -191,7 +193,7 @@ export function Report({rows,total,approved,busy,logout,refresh,download,save,re
               <p className="text-text-secondary">#{row.id} · {row.assessment.grade}등급 · 도보 {v?.walk ? v.walk+"m"+(v.minutes?" / "+v.minutes+"분":"") : "미확인"}</p>
               <div className="flex flex-wrap gap-group-xs">
                 <LinkButton href={row.url}>{row.key.startsWith("naver:")?"네이버":"카카오"}</LinkButton>
-                <OtherLink place={a?.other}/>
+                <OtherLink place={a?.other ?? peer?.key}/>
                 {!blocked && <Button aria-expanded={editing===id} disabled={busy || selected.length>0}
                   onClick={()=>setEditing(editing===id ? undefined : id)}>{editing===id ? "닫기" : "개별 검토"}</Button>}
               </div>
@@ -207,9 +209,15 @@ export function Report({rows,total,approved,busy,logout,refresh,download,save,re
             <div className="flex min-w-0 flex-col items-start gap-stack-xs lg:col-span-4">
               <div className="flex flex-wrap items-center gap-group-sm">
                 <Tag color={colors[verdict(row)]}>{verdict(row)}</Tag>
-                {a && <span className="typography-body-sm-regular text-text-secondary">{date(a.at)} 검토</span>}
+                {a && <span className="typography-body-sm-regular text-text-secondary">{date(a.at)} 검토{row.assessment.reviewExpired && " · 이전 의견 "+a.verdict}</span>}
+                {!a && row.assessment.suggestion && <span className="text-text-secondary">자동 제안 {v && date(v.at)}</span>}
               </div>
-              <p>{a?.reason || row.assessment.blockers.join(" · ") || "점심 메뉴와 원본 지도를 확인하세요."}</p>
+              <p>{a?.reason || row.assessment.suggestion?.reason || row.assessment.blockers.join(" · ") || "점심 메뉴와 원본 지도를 확인하세요."}</p>
+              {row.assessment.reviewExpired && <p className="text-text-warning-default">지도에서 다시 확인하고 검토 의견을 갱신하세요.</p>}
+              {peer?.key && (!a?.other || peer.key===a.other) && <p className="text-text-secondary">
+                {peer.key.startsWith("naver:")?"네이버":"카카오"} 대조 · {peer.menu || "메뉴 미확인"} · {peer.price ? peer.price.toLocaleString("ko-KR")+"원" : "가격 미확인"}
+                <br/>{peer.hours || "영업시간 미확인"}
+              </p>}
               <details className="w-full text-text-secondary">
                 <summary className="cursor-pointer">주소와 조회 기록</summary>
                 <p>{d.address || "주소 미확인"}</p>

@@ -31,6 +31,17 @@ export function checkedEvidence(v, now) {
       /^[월화수목금토일매휴무미확인익게주조회간기본 ·~:,/()0-9-]+$/.test(v.hours)) {
     out.hours = v.hours;
   }
+  if (v.identity === "match" && typeof v.days === "string" && /^월?화?수?목?금?$/.test(v.days)) out.days = v.days;
+  if (v.identity === "match" && v.peer) {
+    const p = v.peer;
+    if (["unavailable", "ambiguous", "unmatched"].includes(p.state)) out.peer = {state:p.state};
+    else if (p.state === "matched" && typeof p.key === "string") {
+      const key = fromKey(p.key).key;
+      const {lunch, days, hours, menu, price} = checkedEvidence({identity:"match", lunch:p.lunch,
+        days:p.days, hours:p.hours, menu:p.menu, price:p.price}, now);
+      out.peer = {state:"matched", key, lunch, days, hours, menu, price};
+    } else throw new InputError("대조 지도를 확인해 주세요.");
+  }
   if (recent(v.opened, now)) out.opened = v.opened;
   return out;
 }
@@ -52,6 +63,39 @@ export function checkedAdvice(input, now) {
     out.other = fromKey(input.other).key;
   }
   return out;
+}
+
+// Keep a generated suggestion separate from a saved review. It cannot grant
+// eligibility, replace a meal, or change the queue state.
+function suggest(d, grade, blockers) {
+  const v = d.verification;
+  if (d.advice || !d.discovery || d.hold || !v) return;
+  if (v.duplicate) return {verdict:"중복", reason:"기존 목록에 같은 지점 후보가 있습니다."};
+  if (v.lunch === "no" || v.identity === "different") return {verdict:"보류 권고", reason:blockers.join(" · ")};
+  if (!["A","B"].includes(grade)) return;
+  if (!v.peer) return v.days === undefined ? undefined : {verdict:"조건부",reason:"대조 지도 정보가 없어 원본 확인이 필요합니다."};
+  const peer = v.peer;
+  if (blockers.length) return {verdict:"조건부", reason:blockers.join(" · ")};
+  if (peer.state !== "matched") {
+    const reason = {ambiguous:"다른 지도에서 같은 지점 후보가 여러 곳입니다.", unavailable:"다른 지도 조회에 실패했습니다.",
+      unmatched:"다른 지도에서 같은 지점을 특정하지 못했습니다."}[peer.state];
+    return {verdict:"조건부", reason:reason + " 원본을 확인하세요."};
+  }
+  const reasons = [];
+  const common = [...(v.days || "")].filter(day=>peer.days?.includes(day)).join("");
+  if (peer.lunch !== "yes" || !common || !v.hours || !peer.hours) reasons.push("두 지도에서 같은 평일의 12시~12시 30분 영업을 확인해 주세요.");
+  const label = name => name?.normalize("NFKC").replace(/\s/g, "");
+  if (!v.menu || !v.price || !peer.menu || !peer.price) reasons.push("두 지도의 대표 메뉴 또는 가격이 부족합니다.");
+  else if (label(v.menu) !== label(peer.menu)) reasons.push("두 지도의 대표 메뉴가 다릅니다.");
+  else if (v.price !== peer.price) reasons.push("같은 메뉴의 가격이 다릅니다.");
+  if (!v.minutes || v.minutes > 10) reasons.push(v.minutes ? "편도 10분을 넘습니다." : "도보 시간이 없습니다.");
+  if (v.price > 12000) reasons.push("한 끼 12,000원을 넘습니다.");
+  if (d.category === "주점" || !/점심|런치|1인|정식|백반|밥|찌개|국수|순두부|탕|국$|냉면|돈[까가]스|카츠|포케|샐러드|라멘|라면|우동|짜장|짬뽕|한그릇|덮밥|카레|파스타/.test(v.menu || "")) {
+    reasons.push("점심에 한 사람이 주문할 수 있는 식사인지 확인하세요.");
+  }
+  if (reasons.length) return {verdict:peer.lunch === "no" ? "보류 권고" : "조건부", reason:reasons.join(" ")};
+  const days = common === "월화수목금" ? "월~금" : [...common].join("·");
+  return {verdict:"승인 추천", reason:"두 지도의 지점·메뉴·가격이 일치합니다. " + days + " 12시~12시 30분 영업 · 편도 " + v.minutes + "분"};
 }
 
 export function assessment(d, now) {
@@ -94,7 +138,10 @@ export function assessment(d, now) {
   if (advice) {
     if (advice.verdict !== "승인 추천") blockers.push(advice.verdict + " · 개별 검토");
     if (advice.at + week <= now) blockers.push("검토 의견 갱신 필요");
+    if (advice.other && v?.peer?.key && advice.other !== v.peer.key) blockers.push("검토 의견과 대조 지도 지점이 다름");
   }
+  const suggestion = suggest(d, grade, blockers);
+  if (suggestion && suggestion.verdict !== "승인 추천" && !blockers.length) blockers.push("지도 대조 · 개별 검토");
   // The report previews the stored review. The legacy selection shows the
   // original menu, so it cannot silently apply a different meal or price.
   let canRegister = ["A", "B"].includes(grade) && !blockers.length && !!info && !d.hold;
@@ -103,7 +150,8 @@ export function assessment(d, now) {
   }
   if (advice && (advice.menu !== meal || advice.price !== price)) blockers.push("검토 메뉴·가격과 원본이 다름");
   const ready = canRegister && !blockers.length;
-  return { kind, grade, parts, score, lunch, blockers, ready, canRegister, opened };
+  return { kind, grade, parts, score, lunch, blockers, ready, canRegister, opened, suggestion,
+    reviewExpired: !!advice && advice.at + week <= now };
 }
 
 export function registrationDraft(d) {
@@ -124,7 +172,8 @@ export function needsConfirmation(d) {
 export function summary(rows, now) {
   const stats = { active: 0, manual: 0, opening: 0, changed: 0, ordinary: 0, held: 0, archived: 0,
     due: 0, oldestDays: 0, over7: 0, checked: 0, matched: 0, mismatch: 0, duplicate: 0, prior: 0,
-    walk: 0, meal: 0, yes: 0, no: 0, unknown: 0, failed: 0, A: 0, B: 0, C: 0, D: 0, E: 0, ready: 0 };
+    walk: 0, meal: 0, yes: 0, no: 0, unknown: 0, failed: 0, A: 0, B: 0, C: 0, D: 0, E: 0, ready: 0,
+    checkable: 0, recommended: 0, conditional: 0, defer: 0, repeat: 0, unreviewed: 0, expired: 0, suggested: 0, compared: 0 };
   for (const row of rows) {
     const d = row.details, v = d.verification;
     const status = reviewStatus(row, now);
@@ -134,6 +183,12 @@ export function summary(rows, now) {
     const a = assessment(d, now);
     stats.active++; stats[a.kind]++; stats[a.grade]++; stats[a.lunch]++;
     if (a.ready) stats.ready++;
+    if (a.canRegister) stats.checkable++;
+    if (a.suggestion) stats.suggested++;
+    if (v?.peer?.state === "matched") stats.compared++;
+    const verdict = d.advice?.verdict || a.suggestion?.verdict;
+    const bucket = { "승인 추천":"recommended", "조건부":"conditional", "보류 권고":"defer", "중복":"repeat" }[verdict];
+    stats[a.reviewExpired ? "expired" : bucket || "unreviewed"]++;
     stats.oldestDays = Math.max(stats.oldestDays, Math.floor((now - row.created) / day));
     if (now - row.created >= week) stats.over7++;
     if (v) stats.checked++;
