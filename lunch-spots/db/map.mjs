@@ -25,7 +25,7 @@ export function restaurantToRow(r, scope) {
     slug: r.slug,
     name: r.name,
     region,
-    district: r.district ?? r.area ?? null,
+    district: r.district ?? null,
     area: r.area ?? null,
     in_office: in_office ? 1 : 0,
     in_region: in_region ? 1 : 0,
@@ -63,7 +63,13 @@ export function restaurantToRow(r, scope) {
     walk_minutes: r.walkMinutes ?? null,
     walk_from_map: r.walkFromMap == null ? null : r.walkFromMap ? 1 : 0,
     mention_count: r.mentionCount ?? 0,
-    legacy_slugs: j(legacy_slugs),
+    legacy_slugs: j(legacy_slugs ?? r.legacySlugs),
+    availability: r.availability ?? null,
+    permit_id: r.permitId ?? null,
+    naver_verified_name: r.naver?.verifiedName ?? null,
+    curated_geo_fixed_from: j(r.curated?.geoFixedFrom),
+    curated_restored_from: j(r.curated?.restoredFrom),
+    walk_validation: j(r.walkValidation),
     added_at: r.addedAt,
     updated_at: r.updatedAt,
     deleted_at: null,
@@ -85,12 +91,16 @@ export function rowToRestaurant(row) {
     updatedAt: row.updated_at,
     mentionCount: row.mention_count ?? 0,
   };
+  if (row.availability != null) r.availability = row.availability;
+  if (row.permit_id != null) r.permitId = row.permit_id;
+  if (row.walk_validation != null) r.walkValidation = JSON.parse(row.walk_validation);
+  if (row.legacy_slugs != null) r.legacySlugs = JSON.parse(row.legacy_slugs);
   if (row.area) r.area = row.area;
   if (row.district) r.district = row.district;
   if (row.category) r.category = row.category;
   if (row.subcategory) r.subcategory = row.subcategory;
   if (row.price_range) r.priceRange = row.price_range;
-  if (row.notes) r.notes = row.notes;
+  if (row.notes != null) r.notes = row.notes;
   if (row.walk_meters != null) r.walkMeters = row.walk_meters;
   if (row.walk_minutes != null) r.walkMinutes = row.walk_minutes;
   if (row.walk_from_map != null) r.walkFromMap = Boolean(row.walk_from_map);
@@ -98,7 +108,7 @@ export function rowToRestaurant(row) {
   if (hours) r.hours = hours;
   const menu = parseJ(row.menu);
   if (menu) r.menu = menu;
-  if (row.address) r.address = row.address;
+  if (row.address != null) r.address = row.address;
   if (row.lat != null && row.lng != null) r.location = { lat: row.lat, lng: row.lng };
   if (row.kakao_id && row.kakao_url) {
     r.place = {
@@ -110,12 +120,15 @@ export function rowToRestaurant(row) {
   if (row.naver_place_id) {
     r.naver = {
       placeId: row.naver_place_id,
+      ...(row.naver_verified_name ? { verifiedName: row.naver_verified_name } : {}),
       url: row.naver_url || `https://map.naver.com/p/entry/place/${row.naver_place_id}`,
     };
   }
   if (row.curated_by) {
     r.curated = {
       by: row.curated_by,
+      ...(row.curated_geo_fixed_from != null ? { geoFixedFrom: JSON.parse(row.curated_geo_fixed_from) } : {}),
+      ...(row.curated_restored_from != null ? { restoredFrom: JSON.parse(row.curated_restored_from) } : {}),
       ...(row.curated_url ? { url: row.curated_url } : {}),
     };
   }
@@ -180,6 +193,12 @@ export const PLACE_COLUMNS = [
   "walk_from_map",
   "mention_count",
   "legacy_slugs",
+  "availability",
+  "permit_id",
+  "naver_verified_name",
+  "curated_geo_fixed_from",
+  "curated_restored_from",
+  "walk_validation",
   "added_at",
   "updated_at",
   "deleted_at",

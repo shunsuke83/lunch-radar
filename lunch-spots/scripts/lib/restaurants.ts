@@ -83,6 +83,7 @@ export type Restaurant = {
   walkFromMap?: boolean;
   /** Walking minutes from Kakao walk routing when available. */
   walkMinutes?: number;
+  walkValidation?: { key: string; checkedAt: string };
   hours?: OpeningHours;
   menu?: MenuItem[];
   /** Street address; the enrich script geocodes it when the name search misses. */

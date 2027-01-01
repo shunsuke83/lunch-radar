@@ -27,7 +27,7 @@ npm run catalog:enrich -- --dry-run
 
 ## 자동 갱신 범위
 
-[Refresh existing lunch spots](../.github/workflows/refresh-lunch.yml)는 한국 시간 매일 11:17, 14:43 및 main 브랜치의 수동 실행을 지원합니다.
+[Refresh existing lunch spots](../.github/workflows/refresh-lunch.yml)는 한국 시간 매일 00:17, 14:43 및 main 브랜치의 수동 실행을 지원합니다.
 
 - 기존 매장의 이름과 좌표로 반경 100m 이내에서 일치하는 지점을 확인합니다. 기존 지도 ID를 변경하지 않으며 중복 ID와 복수 후보는 연결하지 않습니다. 카카오 REST 키가 없으면 키가 필요한 위치 검색과 도보 경로 조회를 건너뜁니다.
 - 평점과 리뷰는 기본 7일 간격으로 재확인합니다. 영업시간이 비어 있으면 상호·위치가 일치하는 네이버 상세 정보에서 정규 시간표와 누락된 메뉴를 확인합니다. 기존 시간표와 다른 내용은 첫 예약 작업에서 검토 후보로 표시합니다.
@@ -37,7 +37,7 @@ npm run catalog:enrich -- --dry-run
 
 ## 갱신 오류 대응
 
-정기 실행과 수동 실행은 같은 판정 기준을 사용합니다. GitHub Actions에서 `Check map service DNS on this runner`와 `Refresh map details for existing restaurants`를 확인하세요. DNS 진단은 각 호스트의 IPv4·IPv6 주소 개수와 응답 시간을 기록합니다. DNS 해석에 성공해도 실제 HTTPS 연결이 실패할 수 있습니다.
+정기 실행과 수동 실행은 같은 판정 기준을 사용합니다. GitHub Actions에서 `Check map service DNS on this runner`와 `Collect verified changes without publishing`를 확인하세요. DNS 진단은 각 호스트의 IPv4·IPv6 주소 개수와 응답 시간을 기록합니다. DNS 해석에 성공해도 실제 HTTPS 연결이 실패할 수 있습니다.
 
 | 표시 | 해석과 조치 |
 | --- | --- |
@@ -45,7 +45,7 @@ npm run catalog:enrich -- --dry-run
 | `UND_ERR_CONNECT_TIMEOUT`, `ETIMEDOUT` | 연결 단계의 시간 초과입니다. 호스트, GitHub 실행 리전과 같은 시각의 성공 이력을 비교합니다. |
 | `REQUEST_TIMEOUT` | 응답 본문 읽기를 포함한 요청이 12초 제한에 도달했습니다. |
 | `HTTP_401`, `HTTP_403` | 해당 호스트의 인증 및 권한 설정을 검토합니다. 카카오 REST 키는 Actions 비밀값으로만 전달합니다. |
-| `HTTP_429` | 요청 한도와 호출 주기를 확인합니다. 해당 호스트는 이번 실행에서 추가 호출하지 않습니다. |
+| `HTTP_429` | 요청 한도와 호출 주기를 확인합니다. 호스트별로 Retry-After를 저장합니다. 유효한 대기 정보가 없으면 6시간 쉬고 다음 작업에서 다시 확인합니다. |
 | 평점 패널 `HTTP_404` | 개별 장소의 평점 페이지를 찾을 수 없습니다. 기존 점수와 ID를 보존하고 지점을 확인합니다. 폐업으로 간주하지 않습니다. |
 | `INVALID_PAGE`, `INVALID_JSON`, `INVALID_DATA` | 응답 형식과 매장 식별 조건을 확인합니다. 오류 원문, 쿼리, 인증 헤더는 기록하지 않습니다. |
 

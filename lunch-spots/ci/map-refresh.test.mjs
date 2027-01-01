@@ -132,11 +132,11 @@ function refresh(t, mode) {
     globalThis.fetch = async (url) => {
       const u = new URL(url);
       if (u.host === "dapi.kakao.com") return new Response("never-print", { status: 403 });
-      if (u.host === "m.place.naver.com" && u.searchParams.get("query") === "국수") {
+      if (u.host === "m.place.naver.com" && u.pathname === "/restaurant/42/home") {
         if (process.env.MODE === "outage") return new Response("never-print", { status: 429 });
         if (process.env.MODE === "invalid") return new Response("<html>never-print</html>");
-        const match = { name: "국수", id: "42", x: 127.03, y: 37.49, visitorReviewCount: 100 };
-        return new Response("window.__APOLLO_STATE__=" + JSON.stringify({ "PlaceListBusinessesItem:42": match }) + ";window.x=1;");
+        const match = { name: "국수", id: "42", coordinate: { x: 127.03, y: 37.49 }, visitorReviewsTotal: 100 };
+        return new Response("window.__APOLLO_STATE__=" + JSON.stringify({ "PlaceDetailBase:42": match }) + ";window.x=1;");
       }
       process.exit(9);
     };

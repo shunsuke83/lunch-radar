@@ -5,6 +5,7 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -49,7 +50,7 @@ import {
   writeStoredExplorer,
   type ExplorerState,
 } from "@/lib/filter-url";
-import { sampleRestaurants } from "@/lib/pick-lunch";
+import { pickable, sampleRestaurants } from "@/lib/pick-lunch";
 import {
   getVisitMarks,
   recordedSlugSet,
@@ -144,7 +145,6 @@ function useRegion(region: string, office: Restaurant[]): RegionState & { retry:
       };
     }
 
-    setLoaded((prev) => ({ ...prev, [region]: { status: "loading" } }));
     fetchJson<RegionListFile>(listUrl)
       .then(expandRegionRows)
       .then(
@@ -200,7 +200,7 @@ function useIsLg(): boolean {
 /** Same function identity on every render, always calling the latest handler: keeps memoized rows from re-rendering. */
 function useStableCallback<A extends unknown[], R>(fn: (...args: A) => R): (...args: A) => R {
   const ref = useRef(fn);
-  ref.current = fn;
+  useLayoutEffect(() => { ref.current = fn; }, [fn]);
   return useCallback((...args: A) => ref.current(...args), []);
 }
 
@@ -233,7 +233,8 @@ export function LunchExplorer({ catalog, regions }: Props) {
   const [visits, setVisits] = useState<Record<string, VisitMark>>({});
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [viewer, setViewer] = useState<GeoPoint | null>(null);
-  const [geoError, setGeoError] = useState<string | null>(null);
+  const [locationError, setGeoError] = useState<string | null>(null);
+  const geoError = hydrated && !navigator.geolocation ? "이 브라우저에서는 위치를 쓸 수 없습니다." : locationError;
   const [weatherRainy, setWeatherRainy] = useState(false);
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null);
   const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number; z: number } | null>(null);
@@ -259,40 +260,42 @@ export function LunchExplorer({ catalog, regions }: Props) {
   );
 
   useEffect(() => {
-    const fromUrl = parseExplorerSearch(window.location.search);
-    const hasUrl = Object.keys(fromUrl).length > 0;
-    const fromStore = hasUrl ? null : readStoredExplorer();
-    const patch = hasUrl ? fromUrl : (fromStore ?? {});
-    if (patch.region && !knownRegions.has(patch.region)) delete patch.region;
-    if (patch.region) setRegion(patch.region);
-    if (patch.view) setView(patch.view);
-    if (patch.filters) {
-      const next = { ...EMPTY_FILTERS, ...patch.filters };
-      const regionId = patch.region ?? OFFICE_REGION;
-      if (regionId !== OFFICE_REGION) {
-        next.near = false;
-        if (next.sort === "distance") next.sort = "reviews";
+    const frame = window.requestAnimationFrame(() => {
+      const fromUrl = parseExplorerSearch(window.location.search);
+      const hasUrl = Object.keys(fromUrl).length > 0;
+      const fromStore = hasUrl ? null : readStoredExplorer();
+      const patch = hasUrl ? fromUrl : (fromStore ?? {});
+      if (patch.region && !knownRegions.has(patch.region)) delete patch.region;
+      if (patch.region) setRegion(patch.region);
+      if (patch.view) setView(patch.view);
+      if (patch.filters) {
+        const next = { ...EMPTY_FILTERS, ...patch.filters };
+        const regionId = patch.region ?? OFFICE_REGION;
+        if (regionId !== OFFICE_REGION) {
+          next.near = false;
+          if (next.sort === "distance") next.sort = "reviews";
+        }
+        setFilters(next);
       }
-      setFilters(next);
-    }
-    if (patch.place) {
-      const slug = (patch.region ?? OFFICE_REGION) === OFFICE_REGION
-        ? aliases.get(patch.place) ?? patch.place : patch.place;
-      setSelectedSlug(slug);
-      setDetailSlug(slug);
-    }
-    if (patch.map) setMapCenter(patch.map);
-    setVisits(getVisitMarks(aliases));
-    setWishlist(getWishlist(aliases));
-    setHydrated(true);
-    queueMicrotask(() => {
-      skipUrlWrite.current = false;
+      if (patch.place) {
+        const slug = (patch.region ?? OFFICE_REGION) === OFFICE_REGION
+          ? aliases.get(patch.place) ?? patch.place : patch.place;
+        setSelectedSlug(slug);
+        setDetailSlug(slug);
+      }
+      if (patch.map) setMapCenter(patch.map);
+      setVisits(getVisitMarks(aliases));
+      setWishlist(getWishlist(aliases));
+      setHydrated(true);
+      queueMicrotask(() => {
+        skipUrlWrite.current = false;
+      });
     });
+    return () => window.cancelAnimationFrame(frame);
   }, [knownRegions, aliases]);
 
   useEffect(() => {
     if (!isOffice || !catalog.office) {
-      setWeatherRainy(false);
       return;
     }
     let cancelled = false;
@@ -312,7 +315,6 @@ export function LunchExplorer({ catalog, regions }: Props) {
     if (filters.sort !== "nearby" || isOffice) return;
     if (viewer) return;
     if (!navigator.geolocation) {
-      setGeoError("이 브라우저에서는 위치를 쓸 수 없습니다.");
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -354,15 +356,6 @@ export function LunchExplorer({ catalog, regions }: Props) {
     writeStoredExplorer(explorerState);
   }, [explorerState, hydrated]);
 
-  // Clear picks when the filter result set changes (B11).
-  useEffect(() => {
-    setPicks([]);
-  }, [deferred, region]);
-
-  useEffect(() => {
-    if (view !== "map") setMapViewportCount(null);
-  }, [view]);
-
   useEffect(() => {
     const onPop = () => {
       // Detail drawer pushed its own history entry — close it and stop.
@@ -381,6 +374,9 @@ export function LunchExplorer({ catalog, regions }: Props) {
       skipUrlWrite.current = true;
       setRegion(next.region);
       setView(next.view);
+      setPicks([]);
+      setPickHint(null);
+      setMapViewportCount(null);
       setFilters(next.filters);
       setSelectedSlug(next.place && next.region === OFFICE_REGION
         ? aliases.get(next.place) ?? next.place : next.place ?? null);
@@ -421,27 +417,24 @@ export function LunchExplorer({ catalog, regions }: Props) {
 
   // Drop filter values that do not exist in the current region (B17).
   // Wait for hydrate so we do not validate a restored 시·군·구 against the default office region (N1).
-  useEffect(() => {
-    if (!hydrated) return;
-    if (state.status !== "ready") return;
-    setFilters((prev) => {
-      let next = prev;
-      const cats = new Set(facets.categories);
-      if (prev.category !== "all" && !cats.has(prev.category)) next = { ...next, category: "all" };
-      const tags = new Set(facets.tags.map((t) => t.value));
-      if (prev.tag !== "all" && !tags.has(prev.tag)) next = { ...next, tag: "all" };
-      const themes = new Set(facets.themes.map((t) => t.value));
-      if (prev.theme !== "all" && !themes.has(prev.theme)) next = { ...next, theme: "all" };
-      // Districts only exist on nationwide regions; never clear using office facets.
-      if (!isOffice && regionInfo) {
-        const districts = new Set(regionInfo.districts.map((d) => d.name));
-        if (prev.district !== "all" && !districts.has(prev.district)) {
-          next = { ...next, district: "all" };
-        }
+  if (hydrated && state.status === "ready") {
+    const prev = filters;
+    let next = prev;
+    const cats = new Set(facets.categories);
+    if (prev.category !== "all" && !cats.has(prev.category)) next = { ...next, category: "all" };
+    const tags = new Set(facets.tags.map((t) => t.value));
+    if (prev.tag !== "all" && !tags.has(prev.tag)) next = { ...next, tag: "all" };
+    const themes = new Set(facets.themes.map((t) => t.value));
+    if (prev.theme !== "all" && !themes.has(prev.theme)) next = { ...next, theme: "all" };
+    // Districts only exist on nationwide regions; never clear using office facets.
+    if (!isOffice && regionInfo) {
+      const districts = new Set(regionInfo.districts.map((d) => d.name));
+      if (prev.district !== "all" && !districts.has(prev.district)) {
+        next = { ...next, district: "all" };
       }
-      return next === prev ? prev : next;
-    });
-  }, [hydrated, state.status, facets, regionInfo, isOffice]);
+    }
+    if (next !== prev) setFilters(next);
+  }
 
   const sort =
     !isOffice && deferred.sort === "distance"
@@ -507,10 +500,12 @@ export function LunchExplorer({ catalog, regions }: Props) {
 
   const updateFilters = (next: FilterState) => {
     setPickHint(null);
+    setPicks([]);
     setFilters(next);
   };
   const reset = () => {
     setPickHint(null);
+    setPicks([]);
     setFilters(EMPTY_FILTERS);
   };
   const changeRegion = (next: string) => {
@@ -531,6 +526,7 @@ export function LunchExplorer({ catalog, regions }: Props) {
   const changeView = (next: "list" | "map") => {
     pushNav.current = true;
     setView(next);
+    setMapViewportCount(null);
   };
   const selectPlace = (slug: string) => {
     setSelectedSlug((prev) => {
@@ -577,24 +573,15 @@ export function LunchExplorer({ catalog, regions }: Props) {
     view === "map" && mapBounds
       ? restaurants.filter((r) => inBounds(r, mapBounds))
       : restaurants;
-  const rollPoolOrAll = (rollPool.length ? rollPool : restaurants).filter((r) => !r.availability);
-  const openAwarePool = () => {
-    if (now == null || !weekday) return rollPoolOrAll;
-    const open = rollPoolOrAll.filter((r) => r.hours && isOpenAt(r.hours, now, weekday));
-    if (open.length) return open;
-    // Prefer unknown hours over known-closed; never fall back to closed places (B11).
-    const unknown = rollPoolOrAll.filter((r) => !r.hours);
-    return unknown.length ? unknown : open;
-  };
+  const unverified = () => pickable(rollPool, () => false, true);
   const rollPicks = () => {
-    const pool = openAwarePool();
-    if (!pool.length) {
-      setPicks([]);
-      setPickHint("지금 영업 중인 곳이 없어요.");
-      return;
-    }
-    setPickHint(null);
+    const pool = pickable(rollPool, (r) => now != null && !!weekday && !!r.hours && isOpenAt(r.hours, now, weekday));
     setPicks(sampleRestaurants(pool, 3));
+    setPickHint(pool.length ? null : "지금 영업 중으로 확인된 곳이 없어요.");
+  };
+  const rollUnverified = () => {
+    setPicks(sampleRestaurants(unverified(), 3));
+    setPickHint("영업시간이 확인되지 않은 매장이에요. 방문 전에 영업 여부를 확인해 주세요.");
   };
 
   const markVisit = (slug: string, mark: VisitMark | null) => {
@@ -617,11 +604,9 @@ export function LunchExplorer({ catalog, regions }: Props) {
     return restaurants.find((r) => r.slug === detailSlug) ?? source.find((r) => r.slug === detailSlug) ?? null;
   }, [detailSlug, restaurants, source]);
 
-  useEffect(() => {
-    if (selectedSlug && !restaurants.some((r) => r.slug === selectedSlug)) {
-      setSelectedSlug(null);
-    }
-  }, [restaurants, selectedSlug]);
+  if (selectedSlug && state.status === "ready" && !restaurants.some((r) => r.slug === selectedSlug)) {
+    setSelectedSlug(null);
+  }
 
   const onListReset = useStableCallback(reset);
   const onListSelect = useStableCallback(selectPlace);
@@ -754,7 +739,12 @@ export function LunchExplorer({ catalog, regions }: Props) {
         ) : null}
 
         {pickHint ? (
-          <p className="text-text-secondary typography-body-sm-regular">{pickHint}</p>
+          <div role="status" className="flex flex-wrap items-center gap-group-sm">
+            <p className="text-text-secondary typography-body-sm-regular">{pickHint}</p>
+            {unverified().length > 0 && (
+              <Button size="md" onClick={rollUnverified}>영업시간 미확인 매장 뽑기</Button>
+            )}
+          </div>
         ) : null}
 
         {picks.length ? (
@@ -768,7 +758,7 @@ export function LunchExplorer({ catalog, regions }: Props) {
                 <Button size="md" onClick={rollPicks}>
                   다시 뽑기
                 </Button>
-                <Button size="md" onClick={() => setPicks([])} aria-label="추천 닫기">
+                <Button size="md" onClick={() => { setPicks([]); setPickHint(null); }} aria-label="추천 닫기">
                   닫기
                 </Button>
               </div>

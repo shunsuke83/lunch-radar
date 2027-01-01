@@ -1,41 +1,80 @@
 name: Refresh existing lunch spots
 
 on:
-  # The second run retries missing or stale details if the first run was delayed or skipped.
+  # Exercise the production runner when the workflow itself changes. Keep the
+  # candidate in the temporary workspace; never push data from a smoke run.
+  push:
+    branches: [main]
+    paths: [".github/workflows/refresh-lunch.yml"]
   schedule:
-    - cron: "17 2 * * *" # 11:17 Asia/Seoul
-    - cron: "43 5 * * *" # 14:43 Asia/Seoul
+    - cron: "17 15 * * *" # 00:17 KST, allow for long scheduler delays
+    - cron: "43 5 * * *" # 14:43 KST, catch up
   workflow_dispatch:
+    inputs:
+      slot:
+        description: Same-day slot or an explicit manual refresh
+        type: choice
+        options: [morning, afternoon, manual]
+        default: morning
+  # Completion of the independently scheduled local DB check is a second wake-up.
+  workflow_run:
+    workflows: ["D1 shadow mirror"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: refresh-lunch
-  cancel-in-progress: false
+  group: lunch-map-automation
+  queue: max
+
+env:
+  LUNCH_MAP_COOLDOWN: ${{ github.workspace }}/lunch-spots/.cache/operations/limits.json
+  LUNCH_RUN_DIR: ${{ github.workspace }}/lunch-spots/.cache/run
+  LUNCH_SLOT: ${{ github.event_name == 'push' && 'manual' || inputs.slot || (github.event.schedule == '43 5 * * *' && 'afternoon') || 'morning' }}
 
 jobs:
-  refresh:
-    if: github.ref == 'refs/heads/main'
+  scan:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event == 'schedule'))
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    permissions:
-      contents: write
-      actions: write
+    timeout-minutes: 30
+    outputs:
+      skip: ${{ steps.start.outputs.skip }}
+      base: ${{ steps.start.outputs.base }}
+      retry: ${{ steps.scan.outputs.retry }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: lunch-spots/package-lock.json
-
-      - run: npm ci
-        working-directory: lunch-spots
-
+      - uses: actions/cache/restore@v5
+        with:
+          path: lunch-spots/.cache/operations
+          key: lr-map-v2-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          restore-keys: lr-map-v2-
+      - name: Check the Seoul date and last completed slot
+        id: start
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          export RUN_CREATED="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at || true)"
+          node --experimental-strip-types lunch-spots/scripts/run-record.ts start
       # No secrets or IP addresses in this step. A resolver failure must not skip the other hosts.
       - name: Check map service DNS on this runner
         working-directory: lunch-spots
+        if: steps.start.outputs.skip != 'true'
         timeout-minutes: 1
         continue-on-error: true
         run: |
@@ -54,12 +93,83 @@ jobs:
           }));
           NODE
 
-      - name: Refresh map details for existing restaurants
-        id: enrich
+      - name: Collect verified changes without publishing
+        if: steps.start.outputs.skip != 'true'
+        id: scan
         working-directory: lunch-spots
         env:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
-        run: npm run -s catalog:enrich
+          LUNCH_BASE: ${{ steps.start.outputs.base }}
+        run: |
+          npm run -s catalog:enrich
+          echo "retry=$(jq -r .retry "$LUNCH_RUN_DIR/attempt.json")" >> "$GITHUB_OUTPUT"
+          cp ../web/data/restaurants.json "$LUNCH_RUN_DIR/candidate.json"
+          cd ..
+          node scripts/check-sensitive.mjs
+      - uses: actions/cache/save@v5
+        if: always() && hashFiles('lunch-spots/.cache/operations/*.json') != ''
+        with:
+          path: lunch-spots/.cache/operations
+          key: lr-map-v2-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+      - name: Save this run's staged public catalog
+        if: steps.scan.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          include-hidden-files: true
+          name: refresh-stage-${{ github.run_attempt }}
+          path: lunch-spots/.cache/run/*.json
+          retention-days: 1
+          if-no-files-found: error
+      - name: Retain the initial result even on failure or duplicate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          include-hidden-files: true
+          name: refresh-scan-${{ github.run_attempt }}
+          retention-days: 21
+          path: |
+            lunch-spots/.cache/run/start.json
+            lunch-spots/.cache/run/attempt.json
+
+  publish:
+    needs: scan
+    if: needs.scan.outputs.skip == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: write
+    env:
+      LUNCH_BASE: ${{ needs.scan.outputs.base }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: lunch-spots/package-lock.json
+      - uses: actions/cache/restore@v5
+        with:
+          path: lunch-spots/.cache/operations
+          key: lr-map-v2-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+          restore-keys: lr-map-v2-
+      - uses: actions/download-artifact@v4
+        with:
+          name: refresh-stage-${{ github.run_attempt }}
+          path: lunch-spots/.cache/run
+      - name: Prevent applying a stale candidate
+        run: |
+          test "$(git rev-parse HEAD)" = "$LUNCH_BASE"
+          test "$(jq -r .base "$LUNCH_RUN_DIR/attempt.json")" = "$LUNCH_BASE"
+          cp "$LUNCH_RUN_DIR/candidate.json" web/data/restaurants.json
+      - name: Retry only transient Kakao failures once on this fresh runner
+        if: needs.scan.outputs.retry == 'true'
+        env:
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+        working-directory: lunch-spots
+        run: npm run -s catalog:enrich -- --recover
 
       - name: Check office data quality
         working-directory: lunch-spots
@@ -79,14 +189,14 @@ jobs:
 
       - name: Commit catalog
         id: commit
-        if: steps.diff.outputs.changed == 'true'
+        if: github.event_name != 'push' && steps.diff.outputs.changed == 'true'
         run: |
           node scripts/check-sensitive.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web/data/restaurants.json
           git commit -m "Refresh existing lunch catalog (${{ steps.diff.outputs.count }} spots)"
-          git push
+          git push origin HEAD:main
 
       # GITHUB_TOKEN pushes do not trigger push workflows. Submit both
       # requests independently so one dispatch failure cannot skip the other.
@@ -104,44 +214,34 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy-cf-pages.yml --ref main
 
-      - name: Summarize refresh
+      - name: Record publication and deployment requests
         if: always()
         env:
-          RESULT: ${{ steps.enrich.outputs.refresh_result }}
-          PREVIOUS: ${{ steps.diff.outputs.previous }}
-          CURRENT: ${{ steps.diff.outputs.count }}
-          WORKFLOWS: ${{ github.server_url }}/${{ github.repository }}/actions/workflows
-        run: |
-          {
-            echo "### 기존 매장 정보 갱신 및 배포 요청"
-            echo
-            echo "- 항목별 갱신 결과 ${RESULT:-미완료}"
-            echo "- 정보 보강 / 검증: ${{ steps.enrich.outcome }} / ${{ steps.diff.outcome }}"
-            echo "- 음식점 수: ${PREVIOUS:-미확인} → ${CURRENT:-미확인} · 커밋: ${{ steps.commit.outcome }}"
-            echo "- [GitHub Pages]($WORKFLOWS/deploy-pages.yml) 요청: ${{ steps.pages.outcome }}"
-            echo "- [Cloudflare Pages]($WORKFLOWS/deploy-cf-pages.yml) 요청: ${{ steps.cloudflare.outcome }}"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  review-hours:
-    # One seventh of linked listings on the first daily run, after refresh and deployment requests.
-    if: github.event.schedule == '17 2 * * *'
-    needs: refresh
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: lunch-spots/package-lock.json
-      - run: npm ci
+          VERIFIED: ${{ steps.diff.outcome }}
+          CHANGED: ${{ steps.diff.outputs.changed }}
+          COMMIT: ${{ steps.commit.outcome }}
+          PAGES: ${{ steps.pages.outcome }}
+          CLOUDFLARE: ${{ steps.cloudflare.outcome }}
+        run: HEAD_SHA=$(git rev-parse HEAD) node --experimental-strip-types lunch-spots/scripts/run-record.ts finish
+      - name: Review existing opening hours after publication
+        if: env.LUNCH_SLOT == 'morning'
         working-directory: lunch-spots
-      - name: Review regular opening hours without publishing
-        working-directory: lunch-spots
+        timeout-minutes: 8
         run: npm run -s catalog:quality -- --review-hours
+      - uses: actions/cache/save@v5
+        if: always() && hashFiles('lunch-spots/.cache/operations/*.json') != ''
+        with:
+          path: lunch-spots/.cache/operations
+          key: lr-map-v2-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}
+      - name: Save refresh results for the weekly report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          include-hidden-files: true
+          name: refresh-results-${{ github.run_attempt }}
+          retention-days: 21
+          path: |
+            lunch-spots/.cache/run/attempt.json
+            lunch-spots/.cache/run/recovery.json
+            lunch-spots/.cache/run/hours.json
+            lunch-spots/.cache/run/receipt.json

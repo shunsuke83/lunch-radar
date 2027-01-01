@@ -5,15 +5,13 @@ import { MapHttp } from "../lunch-spots/scripts/lib/map-http.ts";
 import { inspectPlace } from "./lunch-details.mjs";
 import { previousOccupant } from "./premises.mjs";
 import { catalogIndex } from "./catalog-index.mjs";
-import { candidate, dailyLimit, dateKST, duplicate, radius } from "./discovery-rules.mjs";
+import { candidate, dailyLimit, dateKST, duplicate, radius, evidenceScore, isOrdinary, ordinaryLimit } from "./discovery-rules.mjs";
 import { collect, firstKakaoPage, matchPermit, lookupHistory } from "./discovery-sources.mjs";
 import { inCatalog, InputError } from "./places.mjs";
 import { call } from "./runner-api.mjs";
 
 const issued = (row) => !!row.permit && !row.permit.changedOnly;
 const score = (row) => Number(issued(row)) + Number(!!row.newOpening);
-const priorityScore = (row) => 4 * score(row) + (row.announcement?.date ? 5 : row.announcement ? 3 : 0) +
-  Number(!!row.permit?.changedOnly);
 export function rankCandidates({ raw, licenses }, { office, rows, index }, now) {
   const stats = { input: raw.length, invalid: 0, catalog: 0, repeated: 0 };
   const groups = [];
@@ -41,7 +39,7 @@ export function rankCandidates({ raw, licenses }, { office, rows, index }, now) 
     }
     groups.push(group);
   }
-  const priority = (a, b) => priorityScore(b.row) - priorityScore(a.row) ||
+  const priority = (a, b) => evidenceScore(b.row, now) - evidenceScore(a.row, now) ||
     (b.row.permit?.modified ?? b.row.permit?.date ?? "").localeCompare(a.row.permit?.modified ?? a.row.permit?.date ?? "") ||
     a.meters - b.meters || a.row.key.localeCompare(b.row.key);
   const picks = [];
@@ -52,7 +50,7 @@ export function rankCandidates({ raw, licenses }, { office, rows, index }, now) 
       const best = group.items.sort(priority)[0];
       const naver = group.items.find((p) => p.row.key.startsWith("naver:"));
       // Prefer the Naver listing for its owner feed when provider evidence and ID agree.
-      if (naver && best.row.key.startsWith("kakao:") && priorityScore(naver.row) === priorityScore(best.row) &&
+      if (naver && best.row.key.startsWith("kakao:") && evidenceScore(naver.row, now) === evidenceScore(best.row, now) &&
           naver.row.permit?.id === best.row.permit?.id) picks.push(naver);
       else picks.push(best);
     }
@@ -143,7 +141,7 @@ export async function screen(picks, { catalog, now, remaining, request, inspect,
       rows.push(row);
     }
   }
-  rows.sort((a, b) => priorityScore(b) - priorityScore(a) || Number(b.lunch === "yes") - Number(a.lunch === "yes"));
+  rows.sort((a, b) => Number(isOrdinary(a)) - Number(isOrdinary(b)) || evidenceScore(b, now) - evidenceScore(a, now) || Number(b.lunch === "yes") - Number(a.lunch === "yes"));
   return { rows, stats, deferred: picks.length - offset };
 }
 
@@ -205,6 +203,7 @@ async function main() {
   const action = scanMode(process.env, process.argv, state);
   const dryRun = action === "preview";
   if (action === "full") return report("자동 접수 한도 도달 · 오늘 " + state.today + "곳 · 자동 발견 승인 대기 " + state.pending + "곳", true);
+  if (state) report("자동 발견 대기 " + state.pending + "곳 · 일반 후보 일일 상한 " + ordinaryLimit(state.pending) + "곳");
   const catalog = catalogIndex();
   report(dateKST(now) + " 한국 시간 · 반경 " + radius + "m · 등록 및 보류 " + catalog.count + "건 대조");
   const key = process.env.KAKAO_REST_API_KEY?.trim();

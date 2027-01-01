@@ -56,7 +56,7 @@ export function mergeOfficeRegion(officeR, regionR, regionId) {
     officeR?.slug ||
     regionR?.slug;
   const legacy = new Set();
-  for (const s of [officeR?.slug, regionR?.slug, ...(officeR?.legacySlugs ?? [])]) {
+  for (const s of [officeR?.slug, regionR?.slug, ...(officeR?.legacySlugs ?? []), ...(regionR?.legacySlugs ?? [])]) {
     if (s && s !== slug) legacy.add(s);
   }
   const base = {
@@ -84,7 +84,10 @@ export function mergeOfficeRegion(officeR, regionR, regionId) {
   if (officeR?.menu) base.menu = officeR.menu;
   if (officeR?.hours) base.hours = officeR.hours;
   if (officeR?.notes) base.notes = officeR.notes;
-  if (officeR?.curated) base.curated = officeR.curated;
+  if (officeR?.curated) base.curated = { ...regionR?.curated, ...officeR.curated };
+  if (!base.collections.length) delete base.collections;
+  if (legacy.size) base.legacySlugs = [...legacy];
+  else delete base.legacySlugs;
   if (officeR?.category) base.category = officeR.category;
   else if (regionR?.category) base.category = regionR.category;
   if (officeR?.subcategory) base.subcategory = officeR.subcategory;
@@ -215,6 +218,11 @@ export function buildPlaceRows() {
     bySlug.set(row.restaurant.slug, row);
   }
 
+  const expected = office.restaurants.length + [...regions.values()].reduce((n, x) => n + x.restaurants.length, 0) - overlapKeys.length;
+  if (yangjaeMerges.length || bySlug.size !== expected ||
+      new Set([...bySlug.values()].map((x) => x.restaurant.slug)).size !== expected) {
+    throw new Error("Unexpected catalog ID collision. Resolve duplicates before writing.");
+  }
   const placeRows = [];
   for (const m of bySlug.values()) {
     placeRows.push(
@@ -256,39 +264,48 @@ export async function importCatalog({ dryRun: dry = false, backend = "local" } =
 
   const db = openDb(backend);
   const now = new Date().toISOString();
-  db.query("DELETE FROM place_changes");
-  db.query("DELETE FROM runs");
-  db.query("DELETE FROM places");
-  db.query("DELETE FROM meta");
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    db.query("DELETE FROM place_changes");
+    db.query("DELETE FROM runs");
+    db.query("DELETE FROM places");
+    db.query("DELETE FROM meta");
 
-  const runId = `import-${now}`;
-  db.query(
-    `INSERT INTO runs (id, kind, started_at, finished_at, status, summary) VALUES (?, ?, ?, ?, ?, ?)`,
-    [runId, "import", now, now, "ok", JSON.stringify(built.stats)],
-  );
-
-  const sql = insertPlaceSql();
-  for (const row of built.placeRows) {
-    db.query(sql, placeParams(row));
-  }
-
-  const metaEntries = [
-    ["schema_version", "1"],
-    ["catalog_source", built.officeMeta.source ?? ""],
-    ["office", JSON.stringify(built.officeMeta.office ?? null)],
-    ["imported_at", now],
-  ];
-  for (const [key, value] of metaEntries) {
+    const runId = `import-${now}`;
     db.query(
-      `INSERT INTO meta (key, value, updated_at) VALUES (?, ?, ?)
-       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-      [key, value ?? "", now],
+      `INSERT INTO runs (id, kind, started_at, finished_at, status, summary) VALUES (?, ?, ?, ?, ?, ?)`,
+      [runId, "import", now, now, "ok", JSON.stringify(built.stats)],
     );
-  }
 
-  const count = db.query(`SELECT COUNT(*) AS n FROM places`).results[0].n;
-  db.close?.();
-  return { dryRun: false, imported: count, db: db.path || db.kind, ...built.stats, reportPath };
+    const sql = insertPlaceSql();
+    for (const row of built.placeRows) {
+      db.query(sql, placeParams(row));
+    }
+
+    const metaEntries = [
+      ["schema_version", "2"],
+      ["catalog_source", built.officeMeta.source ?? ""],
+      ["office", JSON.stringify(built.officeMeta.office ?? null)],
+      ["imported_at", now],
+    ];
+    for (const [key, value] of metaEntries) {
+      db.query(
+        `INSERT INTO meta (key, value, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        [key, value ?? "", now],
+      );
+    }
+
+    const count = db.query(`SELECT COUNT(*) AS n FROM places`).results[0].n;
+    if (count !== built.stats.places) throw new Error("Catalog row count changed during import");
+    db.exec("COMMIT");
+    return { dryRun: false, imported: count, db: db.path || db.kind, ...built.stats, reportPath };
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  } finally {
+    db.close?.();
+  }
 }
 
 const isCli = process.argv[1] && path.resolve(process.argv[1]).includes("import-catalog");

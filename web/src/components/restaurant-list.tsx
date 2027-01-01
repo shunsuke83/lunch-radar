@@ -462,8 +462,9 @@ export const RestaurantList = memo(function RestaurantList({
   visits,
   desktop,
 }: Props) {
-  const [limit, setLimit] = useState(PAGE_SIZE);
-  useEffect(() => setLimit(PAGE_SIZE), [restaurants]);
+  const [page, setPage] = useState({ rows: restaurants, size: PAGE_SIZE });
+  const limit = page.rows === restaurants ? page.size : PAGE_SIZE;
+  const showMore = () => setPage({ rows: restaurants, size: limit + PAGE_SIZE });
   useEffect(() => {
     if (!scrollOnSelect || !selectedSlug) return;
     const el = document.getElementById(`place-${selectedSlug}`);
@@ -539,7 +540,7 @@ export const RestaurantList = memo(function RestaurantList({
         {cardList}
         {restaurants.length > limit ? (
           <div className="flex justify-center border-t border-border-default px-inline-lg py-stack-lg">
-            <Button onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+            <Button onClick={showMore}>
               더 보기 ({limit.toLocaleString("ko-KR")} / {restaurants.length.toLocaleString("ko-KR")})
             </Button>
           </div>
@@ -584,7 +585,7 @@ export const RestaurantList = memo(function RestaurantList({
       </ul>
       {restaurants.length > limit ? (
         <div className="flex justify-center border-t border-border-default px-inline-lg py-stack-lg">
-          <Button onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+          <Button onClick={showMore}>
             더 보기 ({limit.toLocaleString("ko-KR")} / {restaurants.length.toLocaleString("ko-KR")})
           </Button>
         </div>

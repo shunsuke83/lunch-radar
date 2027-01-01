@@ -1,6 +1,6 @@
 import { addressKey, compareSite, premises } from "./premises.mjs";
-import { discoveryIntake, intakeGuard } from "./discovery-intake.mjs";
-import { branch, duplicate, midnight } from "./discovery-rules.mjs";
+import { discoveryIntake, intakeGuard, ordinaryGuard } from "./discovery-intake.mjs";
+import { branch, duplicate, midnight, isOrdinary } from "./discovery-rules.mjs";
 import { authorizeRunner, digest } from "./auth.mjs";
 import { lookup } from "./lookup.mjs";
 import { checkAssets, fromKey, identity, InputError, resolveLink, samePlace, validate } from "./places.mjs";
@@ -49,6 +49,7 @@ async function insertPending(db, placeKey, details, now) {
       }
     }
   }
+  const general = details.discovery && isOrdinary(details.discovery);
   return run(db, "INSERT INTO lr_submissions (place_key,status,details,name_key,created,changed) " +
     "SELECT ?,'pending',?,?,?,? WHERE (SELECT count(*) FROM lr_submissions WHERE status='pending') < 500 " +
     "AND NOT EXISTS (SELECT 1 FROM lr_submissions WHERE name_key=? AND name_key<>'' AND status IN ('pending','approved','published') " +
@@ -56,10 +57,11 @@ async function insertPending(db, placeKey, details, now) {
     "AND ((? <> '' AND json_extract(details,'$.address')=?) OR " +
     "((json_extract(details,'$.location.lat')-?)*111000*(json_extract(details,'$.location.lat')-?)*111000+" +
     "(json_extract(details,'$.location.lng')-?)*89000*(json_extract(details,'$.location.lng')-?)*89000 <= 2500))) " +
-    (details.discovery ? intakeGuard : "") +
+    (details.discovery ? intakeGuard : "") + (general ? ordinaryGuard : "") +
     "ON CONFLICT(place_key) DO NOTHING",
     placeKey, JSON.stringify(details), key.name, now, now, key.name, JSON.stringify(separate), details.address || "", details.address || "",
-    key.lat ?? null, key.lat ?? null, key.lng ?? null, key.lng ?? null, ...(details.discovery ? [midnight(now)] : [])).run();
+    key.lat ?? null, key.lat ?? null, key.lng ?? null, key.lng ?? null, ...(details.discovery ? [midnight(now)] : []),
+    ...(general ? [midnight(now)] : [])).run();
 }
 
 async function publicLink(env, body, submit, now, request) {

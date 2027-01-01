@@ -1,6 +1,18 @@
 import { addressKey, previousOccupant } from "./premises.mjs";
-import { candidate, dailyLimit, backlogLimit, duplicate, branch, midnight } from "./discovery-rules.mjs";
+import { candidate, dailyLimit, backlogLimit, duplicate, branch, midnight, ordinaryLimit, isOrdinary, backlogTiers } from "./discovery-rules.mjs";
 import { checkAssets, InputError } from "./places.mjs";
+
+const auto = "json_extract(details,'$.discovery') IS NOT NULL";
+const ordinary = auto + " AND coalesce(json_extract(details,'$.discovery.newOpening'),0)=0" +
+  " AND json_extract(details,'$.discovery.announcement') IS NULL AND json_extract(details,'$.discovery.permit') IS NULL";
+const countPending = "(SELECT count(*) FROM lr_submissions WHERE status='pending' AND " + auto + ")";
+// Repeat this check in the INSERT so racing jobs cannot oversubscribe either quota.
+export const ordinaryGuard = " AND (SELECT count(*) FROM lr_submissions WHERE created>=? AND " + ordinary +
+  ") < CASE " + backlogTiers.map(([min, cap]) => "WHEN " + countPending + " >= " + min + " THEN " + cap).join(" ") + " ELSE 0 END ";
+export async function ordinaryCount(db, now) {
+  return (await db.prepare("SELECT count(*) AS n FROM lr_submissions WHERE created>=? AND " + ordinary)
+    .bind(midnight(now)).first()).n;
+}
 
 // Count all automatic intakes today, even ones the administrator has already processed.
 export async function capacity(db, now) {
@@ -27,6 +39,7 @@ export async function discoveryIntake(env, body, now, save) {
   if (!Array.isArray(rows) || !Number.isFinite(office?.lat) || !Number.isFinite(office?.lng)) throw new Error("Office index unavailable");
   const preflight = body.dryRun && body.preflight === true;
   const results = [], accepted = [];
+  let ordinaryToday = await ordinaryCount(db, now);
   for (const input of body.rows) {
     let found;
     try { found = candidate(input, office, now); }
@@ -54,14 +67,21 @@ export async function discoveryIntake(env, body, now, save) {
     const previous = previousOccupant(details, [...rows, ...history]);
     if (previous) details.discovery.previous = previous;
     if (!preflight && accepted.length >= limits.remaining) { results.push("limit"); continue; }
+    const general = isOrdinary(details.discovery);
+    if (!preflight && general && ordinaryToday >= ordinaryLimit(limits.pending + accepted.length)) {
+      results.push("limit");
+      continue;
+    }
     if (!body.dryRun) {
       const saved = await save(db, key, details, now);
       if (!saved.meta.changes) {
         const left = await capacity(db, now);
-        results.push(!left.remaining ? "limit" : "queued");
+        const full = general && await ordinaryCount(db, now) >= ordinaryLimit(left.pending);
+        results.push(!left.remaining || full ? "limit" : "queued");
         continue;
       }
     }
+    if (general) ordinaryToday++;
     accepted.push({ place_key: key, details: JSON.stringify(details) });
     results.push(body.dryRun ? "eligible" : "submitted");
   }

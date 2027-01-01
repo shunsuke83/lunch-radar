@@ -39,10 +39,12 @@ export function Review() {
   }
   useEffect(() => {
     const active = window.sessionStorage.getItem(session);
-    if (active) {
+    if (!active) return;
+    const timer = window.setTimeout(() => {
       setToken(active);
       void load("pending", active);
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   async function load(state: Status, secret: string, filter: Source = "all", before?: number, notice = "") {
