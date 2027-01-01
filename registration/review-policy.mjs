@@ -93,14 +93,21 @@ export function assessment(d, now) {
   const advice = d.advice;
   if (advice) {
     if (advice.verdict !== "승인 추천") blockers.push(advice.verdict + " · 개별 검토");
-    if (advice.menu !== meal || advice.price !== price) blockers.push("검토 메뉴·가격과 원본이 다름");
     if (advice.at + week <= now) blockers.push("검토 의견 갱신 필요");
   }
-  let ready = ["A", "B"].includes(grade) && !blockers.length && !!info && !d.hold;
-  if (ready) {
-    try { validate(proposed(d)); } catch { ready = false; blockers.push("필수 정보 확인"); }
+  // The report previews the stored review. The legacy selection shows the
+  // original menu, so it cannot silently apply a different meal or price.
+  let canRegister = ["A", "B"].includes(grade) && !blockers.length && !!info && !d.hold;
+  if (canRegister) {
+    try { validate(registrationDraft(d)); } catch { canRegister = false; blockers.push("필수 정보 확인"); }
   }
-  return { kind, grade, parts, score, lunch, blockers, ready, opened };
+  if (advice && (advice.menu !== meal || advice.price !== price)) blockers.push("검토 메뉴·가격과 원본이 다름");
+  const ready = canRegister && !blockers.length;
+  return { kind, grade, parts, score, lunch, blockers, ready, canRegister, opened };
+}
+
+export function registrationDraft(d) {
+  return d.advice ? { ...d, menuName: d.advice.menu, price: d.advice.price } : proposed(d);
 }
 
 export function proposed(d) {
