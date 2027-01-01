@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T14:00:34.441Z",
+  "updatedAt": "2027-01-01T21:45:07.412Z",
   "source": "catalog",
   "restaurants": [
     {
@@ -1607,7 +1607,11 @@
       },
       "naverReviews": 376,
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48759307949177,127.03204768921393",
+        "checkedAt": "2027-01-01T21:44:57.620Z"
+      }
     },
     {
       "slug": "진스시-양재역",
@@ -1664,7 +1668,11 @@
       },
       "naverReviews": 1361,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4875248504576,127.031121610146",
+        "checkedAt": "2027-01-01T21:44:58.036Z"
+      }
     },
     {
       "slug": "카츠공방-양재점",
@@ -1722,7 +1730,11 @@
       },
       "naverReviews": 3291,
       "walkMinutes": 10,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.482102933610655,127.03904052950806",
+        "checkedAt": "2027-01-01T21:44:58.452Z"
+      }
     },
     {
       "slug": "태국식당356-양재역",
@@ -1780,7 +1792,11 @@
       "naverReviews": 749,
       "naverScore": 4.44,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.484108455792175,127.0366106613926",
+        "checkedAt": "2027-01-01T21:44:58.863Z"
+      }
     },
     {
       "slug": "하쿠라멘-양재역",
@@ -1836,7 +1852,11 @@
       "naverReviews": 240,
       "naverScore": 4.44,
       "walkMinutes": 4,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.485397655844,127.037069214264",
+        "checkedAt": "2027-01-01T21:44:59.277Z"
+      }
     },
     {
       "slug": "화차이",
@@ -1892,7 +1912,11 @@
       },
       "naverReviews": 627,
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48369628344809,127.03791523079846",
+        "checkedAt": "2027-01-01T21:44:59.676Z"
+      }
     },
     {
       "slug": "후토루-양재점",
@@ -1948,7 +1972,11 @@
       },
       "naverReviews": 634,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48333414022644,127.03478429203255",
+        "checkedAt": "2027-01-01T21:45:00.082Z"
+      }
     },
     {
       "slug": "곰작골나주곰탕-양재점",
@@ -2009,7 +2037,11 @@
         "url": "https://map.naver.com/p/entry/place/1257299870"
       },
       "naverReviews": 953,
-      "walkMinutes": 7
+      "walkMinutes": 7,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4848053599516,127.038117050005",
+        "checkedAt": "2027-01-01T21:45:00.505Z"
+      }
     },
     {
       "slug": "금강수림",
@@ -2061,7 +2093,11 @@
       "naverReviews": 854,
       "naverScore": 4.43,
       "walkMinutes": 2,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.485259699086775,127.03443015314183",
+        "checkedAt": "2027-01-01T21:45:00.908Z"
+      }
     },
     {
       "slug": "누룩목-양재본점",
@@ -2113,7 +2149,11 @@
       "naverReviews": 1357,
       "naverScore": 4.91,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4874048749132,127.031654123031",
+        "checkedAt": "2027-01-01T21:45:01.309Z"
+      }
     },
     {
       "slug": "다돈식당",
@@ -2170,7 +2210,11 @@
       },
       "naverReviews": 2552,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4889442290356,127.033356520433",
+        "checkedAt": "2027-01-01T21:45:01.707Z"
+      }
     },
     {
       "slug": "돈까스하우스",
@@ -2226,7 +2270,11 @@
       },
       "naverReviews": 139,
       "walkMinutes": 4,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4860077905814,127.036581059719",
+        "checkedAt": "2027-01-01T21:45:02.116Z"
+      }
     },
     {
       "slug": "돈스라",
@@ -2285,7 +2333,11 @@
       "naverReviews": 619,
       "naverScore": 4.34,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4856829286614,127.03209775387",
+        "checkedAt": "2027-01-01T21:45:02.536Z"
+      }
     },
     {
       "slug": "린참치",
@@ -2344,7 +2396,11 @@
       "naverReviews": 1610,
       "naverScore": 4.87,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4873734165416,127.031365779778",
+        "checkedAt": "2027-01-01T21:45:02.937Z"
+      }
     },
     {
       "slug": "말죽거리-해장국",
@@ -2396,7 +2452,11 @@
       "naverCheckedAt": "2026-12-28T14:54:27.184Z",
       "naverReviews": 80,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48355202703171,127.0382102570792",
+        "checkedAt": "2027-01-01T21:45:03.335Z"
+      }
     },
     {
       "slug": "석문어-양재점",
@@ -2453,7 +2513,11 @@
       "naverReviews": 2253,
       "naverScore": 4.96,
       "walkMinutes": 7,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4849299869448,127.030969024108",
+        "checkedAt": "2027-01-01T21:45:03.740Z"
+      }
     },
     {
       "slug": "소노야-양재역점",
@@ -2512,7 +2576,11 @@
       "naverReviews": 1418,
       "naverScore": 4.27,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48279784526058,127.03543981277616",
+        "checkedAt": "2027-01-01T21:45:04.152Z"
+      }
     },
     {
       "slug": "손수동-양재",
@@ -2570,7 +2638,11 @@
       },
       "naverReviews": 1005,
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4836098615133,127.037681142771",
+        "checkedAt": "2027-01-01T21:45:04.548Z"
+      }
     },
     {
       "slug": "수정골한상",
@@ -2627,7 +2699,11 @@
       "naverReviews": 145,
       "naverScore": 4.82,
       "walkMinutes": 4,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48656264964146,127.0341107648152",
+        "checkedAt": "2027-01-01T21:45:04.961Z"
+      }
     },
     {
       "slug": "스파게티스토리",
@@ -2682,7 +2758,11 @@
       },
       "naverReviews": 684,
       "walkMinutes": 5,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4861645915202,127.036498595982",
+        "checkedAt": "2027-01-01T21:45:05.376Z"
+      }
     },
     {
       "slug": "양재동김밥-도시미점",
@@ -2736,7 +2816,11 @@
         "lng": 127.0378121
       },
       "walkMinutes": 8,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4840812,127.0378121",
+        "checkedAt": "2027-01-01T21:45:05.787Z"
+      }
     },
     {
       "slug": "예당",
@@ -2793,7 +2877,11 @@
       },
       "naverReviews": 331,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.48890107089672,127.03303537425661",
+        "checkedAt": "2027-01-01T21:45:06.188Z"
+      }
     },
     {
       "slug": "오대산산채전문점",
@@ -2845,7 +2933,11 @@
       "naverReviews": 678,
       "naverScore": 4.11,
       "walkMinutes": 9,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.484589515538545,127.03964672849978",
+        "checkedAt": "2027-01-01T21:45:06.584Z"
+      }
     },
     {
       "slug": "오향절면",
@@ -2903,7 +2995,11 @@
       },
       "naverReviews": 1298,
       "walkMinutes": 4,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.4858188353278,127.03574313196",
+        "checkedAt": "2027-01-01T21:45:06.989Z"
+      }
     },
     {
       "slug": "옥된장-양재점",
@@ -2960,7 +3056,11 @@
       "naverReviews": 8460,
       "naverScore": 4.91,
       "walkMinutes": 7,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "walkValidation": {
+        "key": "historic-v1|37.48487,127.03472|37.485772416584844,127.03101912183975",
+        "checkedAt": "2027-01-01T21:45:07.401Z"
+      }
     },
     {
       "slug": "인덕원비빔국수-양재직영점",
@@ -13156,10 +13256,27 @@
       },
       "permitId": "3210000-101-2026-00468",
       "naverReviews": 3,
-      "naverCheckedAt": "2027-01-01T09:48:54.845Z",
+      "naverCheckedAt": "2027-01-01T21:43:08.913Z",
       "walkMeters": 338,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "hours": {
+        "open": "11:00",
+        "close": "22:00",
+        "breakStart": "15:30",
+        "breakEnd": "17:00",
+        "closedDays": [
+          "일"
+        ],
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "21:00",
+            "breakStart": "15:30",
+            "breakEnd": "17:00"
+          }
+        }
+      }
     },
     {
       "slug": "naver-2077155452",
@@ -13242,10 +13359,24 @@
       },
       "permitId": "3210000-101-2024-00236",
       "naverReviews": 129,
-      "naverCheckedAt": "2027-01-01T09:49:01.866Z",
+      "naverCheckedAt": "2027-01-01T21:43:12.317Z",
       "walkMeters": 370,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "hours": {
+        "open": "08:30",
+        "close": "20:30",
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "19:00"
+          },
+          "일": {
+            "open": "11:00",
+            "close": "19:00"
+          }
+        }
+      }
     },
     {
       "slug": "naver-3765171253",
@@ -13371,7 +13502,7 @@
       "permitId": "3210000-101-2000-15408",
       "naverReviews": 296,
       "naverScore": 4.95,
-      "naverCheckedAt": "2027-01-01T09:49:12.438Z",
+      "naverCheckedAt": "2027-01-01T21:43:15.652Z",
       "place": {
         "kakaoId": "722933712",
         "kakaoUrl": "https://place.map.kakao.com/722933712",
@@ -13387,7 +13518,13 @@
       },
       "walkMeters": 350,
       "walkMinutes": 6,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "hours": {
+        "open": "11:00",
+        "close": "21:00",
+        "breakStart": "15:00",
+        "breakEnd": "17:00"
+      }
     },
     {
       "slug": "naver-2015868552",
@@ -13484,7 +13621,7 @@
       "permitId": "3220000-101-2026-01106",
       "naverReviews": 53,
       "naverScore": 4.98,
-      "naverCheckedAt": "2027-01-01T09:49:19.467Z",
+      "naverCheckedAt": "2027-01-01T21:43:19.125Z",
       "place": {
         "kakaoId": "408581105",
         "kakaoUrl": "https://place.map.kakao.com/408581105",
@@ -13500,7 +13637,21 @@
       },
       "walkMeters": 1080,
       "walkMinutes": 17,
-      "walkFromMap": true
+      "walkFromMap": true,
+      "hours": {
+        "open": "10:00",
+        "close": "21:00",
+        "byDay": {
+          "토": {
+            "open": "11:00",
+            "close": "20:00"
+          },
+          "일": {
+            "open": "11:00",
+            "close": "20:00"
+          }
+        }
+      }
     },
     {
       "slug": "naver-1106978299",
